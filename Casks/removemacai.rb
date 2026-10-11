@@ -1,6 +1,6 @@
 cask "removemacai" do
-  version "1.0.3"
-  sha256 "adb7b8b0f16f6704b976f55f715f89b965fad7f4e09d358de5d28a37bfad8250"
+  version "1.1.0"
+  sha256 "6119e9b5e6ec2517a30778e2cc34090e29ff872878d94ec53cd69485b9aab7e2"
 
   url "https://github.com/omlahore/RemoveMacAI/releases/download/v#{version}/RemoveMacAI.zip"
   name "RemoveMacAI"

@@ -2,7 +2,7 @@ class Omp < Formula
   desc "AI coding agent for the terminal"
   homepage "https://omp.sh"
   license "MIT"
-  version "18.8.9"
+  version "18.9.2"
 
   livecheck do
     url :stable
@@ -11,23 +11,23 @@ class Omp < Formula
 
   on_macos do
     on_arm do
-      url "https://github.com/can1357/oh-my-pi/releases/download/v18.8.9/omp-darwin-arm64"
-      sha256 "1d084cfbb9587fa1ff76fa77f06ee8680b6a70f92cd207f4a7942e2bd45ae665"
+      url "https://github.com/can1357/oh-my-pi/releases/download/v18.9.2/omp-darwin-arm64"
+      sha256 "f0426c1c71f10aa94d9ac5e5b74e384b1286b2947d3325be8e19fdb0f0e04088"
     end
     on_intel do
-      url "https://github.com/can1357/oh-my-pi/releases/download/v18.8.9/omp-darwin-x64"
-      sha256 "aa3da0d293fd9b6242884cf88965aae27c37fd233e131434ee4c76159f6d82c5"
+      url "https://github.com/can1357/oh-my-pi/releases/download/v18.9.2/omp-darwin-x64"
+      sha256 "d8e224bd6cab142b4ee8136975493fdca80d5641a48b30b5efbcf090e3104ab9"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/can1357/oh-my-pi/releases/download/v18.8.9/omp-linux-arm64"
-      sha256 "c639c57b0b622cbdb48b62a58960f4b6a5b3801300c45cc0f1b50b09ad61450b"
+      url "https://github.com/can1357/oh-my-pi/releases/download/v18.9.2/omp-linux-arm64"
+      sha256 "5dcd64f584cfebae84315d9e6122997f794b0870d336860b6d99b271ac68ff9f"
     end
     on_intel do
-      url "https://github.com/can1357/oh-my-pi/releases/download/v18.8.9/omp-linux-x64"
-      sha256 "cacc12d5cdd46ff207f3452b36a0d0cfa7c5b8aee0d403aa83c5ab1f46bccb58"
+      url "https://github.com/can1357/oh-my-pi/releases/download/v18.9.2/omp-linux-x64"
+      sha256 "647237242329897c3a7c0f3591fdd9cafe4a4e13872baa9bbdfe45b84f9d8992"
     end
   end
 
