@@ -13,41 +13,22 @@
             "hash": "fdede932a03eec1a183b428a60a1bc49411338ff30a20eef6dcd9fa00928e77c"
         }
     },
-    "pre_install": "if (!(is_admin)) { error \"$app requires admin rights to install\"; break }",
-    "installer": {
-        "script": "Start-Process -Wait msiexec \"/i `\"$dir\\Setup.RemoteDesktopManager.win-$architecture.$version.msi`\" /qn /norestart INSTALLDIR=\\\"$dir\\\"\""
-    },
-    "uninstaller": {
-        "script": [
-            "if (!(is_admin)) { error \"$app requires admin rights to uninstall\"; break }",
-            "$msi = Get-ChildItem \"$dir\\Setup.RemoteDesktopManager.win-*.msi\" | Select-Object -First 1",
-            "if ($msi) {",
-            "    Start-Process -Wait msiexec \"/x `\"$($msi.FullName)`\" /qn /norestart\"",
-            "}"
+    "bin": "RemoteDesktopManager.exe",
+    "shortcuts": [
+        [
+            "RemoteDesktopManager.exe",
+            "Remote Desktop Manager"
         ]
-    },
+    ],
     "notes": [
-        "Remote Desktop Manager 已安装！",
+        "Remote Desktop Manager（便携式 MSI 提取版，安装/升级/卸载均无需管理员）",
         "",
-        "特性：",
-        "  - 统一的远程连接管理",
-        "  - 凭据管理和安全存储",
-        "  - 支持多种连接协议（RDP, SSH, VNC, 等）",
-        "  - 团队协作和共享功能",
-        "",
-        "版本：2026.2.13.0",
-        "",
-        "注意：",
-        "  - 安装需要管理员权限",
-        "  - 首次安装时会自动计算 hash 并验证",
-        "  - 如果下载失败，请手动访问官网下载",
+        "  - 主程序：RemoteDesktopManager.exe",
+        "  - 配置数据存于 %LOCALAPPDATA%\\Devolutions，升级不受影响",
+        "  - 请勿使用应用内自动更新，统一用 scoop update RemoteDesktopManager",
         "",
         "官网：https://devolutions.net/remote-desktop-manager/",
-        "文档：https://docs.devolutions.net/RDM/",
-        "论坛：https://forum.devolutions.net/",
-        "",
-        "更新：scoop update RemoteDesktopManager",
-        "卸载：scoop uninstall RemoteDesktopManager"
+        "文档：https://docs.devolutions.net/RDM/"
     ],
     "checkver": {
         "url": "https://devolutions.net/remote-desktop-manager/download/",

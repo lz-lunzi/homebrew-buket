@@ -20,9 +20,10 @@
         "foreach ($p in $chain) { icacls $p /remove:g '*S-1-5-11' | Out-Null; icacls $p /remove:g '*S-1-1-0' | Out-Null }"
     ],
     "installer": {
-        "script": "$boot = Get-Item \"$dir\\VirtualBox-*-Win.exe\" | Select-Object -First 1; Start-Process -Wait $boot.FullName -ArgumentList '--silent','--msiparams',\"INSTALLDIR=`\"$dir`\"\""
+        "script": "$boot = Get-Item \"$dir\\VirtualBox-*-Win.exe\" | Select-Object -First 1; Start-Process -Wait $boot.FullName -ArgumentList '--silent','--msiparams',\"INSTALLDIR=`\"$dir`\" REBOOT=ReallySuppress\""
     },
     "post_install": [
+        "warn '安装/升级完成：需重启 Windows 使新内核驱动 (VBoxSup/VBoxNetLwf/VBoxUSBMon) 生效，未重启前启动虚拟机可能崩溃'",
         "$chain = @(); $acc = [System.IO.Path]::GetPathRoot($dir).TrimEnd('\\')",
         "foreach ($seg in ($dir.Substring($acc.Length).Trim('\\').Split('\\'))) { $acc = Join-Path $acc $seg; $chain += $acc }",
         "foreach ($p in $chain) { if ($p -ne $dir -and $p -ne (Split-Path $dir -Parent)) { icacls $p /grant '*S-1-5-11:(OI)(CI)M' | Out-Null } }"
