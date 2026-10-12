@@ -1,0 +1,63 @@
+class MicrosoftEdge < Formula
+  desc "微软官方 Chromium 内核网页浏览器"
+  homepage "https://www.microsoft.com/edge"
+  version "155.0.4283.45"
+  license :cannot_represent
+
+  livecheck do
+    url "https://packages.microsoft.com/repos/edge/pool/main/m/microsoft-edge-stable/"
+    regex(/microsoft-edge-stable[._-]v?(\d+(?:\.\d+)+)-1_amd64\.deb/i)
+  end
+
+  depends_on :linux
+  depends_on arch: :x86_64
+
+  url "https://packages.microsoft.com/repos/edge/pool/main/m/microsoft-edge-stable/microsoft-edge-stable_#{version}-1_amd64.deb"
+  sha256 "35ac88189ed91b60cff446fb6020ca60513ce20f985010d3c5b996115e3ec4a4"
+
+  def install
+    # Homebrew 无 .deb 解包支持，deb 会以原始文件形式留在 buildpath，手动 ar + tar 解出
+    deb = Dir[buildpath/"*.deb"].first
+    odie "构建目录中未找到 deb 文件" unless deb
+
+    pkg = buildpath/"pkg"
+    pkg.mkpath
+    Dir.chdir(pkg) do
+      safe_system "ar", "x", File.expand_path(deb)
+      data_tar = Dir["data.tar.*"].first
+      odie "deb 中未找到 data.tar" unless data_tar
+      safe_system "tar", "-xf", data_tar
+    end
+
+    # 主体在 /opt/microsoft/msedge：wrapper 脚本 microsoft-edge 通过 readlink 定位真实二进制 msedge
+    app = pkg/"opt/microsoft/msedge"
+    libexec.install Dir[app/"*"]
+    bin.install_symlink libexec/"microsoft-edge" => "microsoft-edge"
+    bin.install_symlink libexec/"microsoft-edge" => "microsoft-edge-stable"
+
+    # 桌面入口（Exec / Icon 改为 Homebrew prefix 内路径；deb 未带 hicolor 图标，用包内 logo）
+    applications = share/"applications"
+    applications.install pkg/"usr/share/applications/microsoft-edge.desktop"
+    applications.install pkg/"usr/share/applications/com.microsoft.Edge.desktop"
+    inreplace applications.glob("*.desktop"),
+              "Exec=/usr/bin/microsoft-edge-stable", "Exec=#{bin}/microsoft-edge-stable"
+    inreplace applications.glob("*.desktop"),
+              "Icon=microsoft-edge", "Icon=#{libexec}/product_logo_256.png"
+
+    man1.install pkg/"usr/share/man/man1/microsoft-edge.1.gz"
+    man1.install pkg/"usr/share/man/man1/microsoft-edge-stable.1.gz"
+  end
+
+  def caveats
+    <<~EOS
+      运行需系统提供的桌面库（libgtk-3、libnss3、libasound2 等），请用系统包管理器安装。
+      若启动报 chrome-sandbox 权限错误，可执行：
+        sudo chown root:root #{libexec}/chrome-sandbox && sudo chmod 4755 #{libexec}/chrome-sandbox
+      或临时使用 `microsoft-edge --no-sandbox`。
+    EOS
+  end
+
+  def test
+    assert_match version.to_s, shell_output("#{bin}/microsoft-edge --version")
+  end
+end
