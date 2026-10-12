@@ -17,7 +17,7 @@
 `.github/workflows/auto-update.yml`
 
 - **触发条件**：
-  - 每天 09:00 (北京时间) 自动运行
+  - 每天 01:00 (北京时间，UTC 17:00) 自动运行
   - 支持手动触发 (`workflow_dispatch`)
 
 - **更新流程**：
@@ -30,7 +30,12 @@
 ### 支持的自动更新
 
 #### Formula
-agentsync、bifrost、codebuddy-code、litellm、nine_remote、nine_router、octop、octopus、oh-my-openagent、omniroute、omp、pm2、qodercli、relayplane、trae-cli
+
+- 多架构二进制（`update_multiarch.rb`）：bifrost、kilocode、multica-cli、octopus、omp、orca、prime-agent
+- 专用脚本：cline（`update_cline.rb`）、octop（`update_octop.rb`）、trae-cli（`update_trae.rb`）
+- 其余跨平台 formula：`brew bump-formula-pr` 逐个检测更新
+
+> ⚠️ **qodercli**：livecheck 已 skip（无公开版本 API），版本需手动更新。
 
 #### Cask
 ai-gateway、codebuddy-cn、flclash、github-store、nyro、otty、quotio、skills-manage、skills-manager、v2rayn、xterminal、z-code、zenflow

@@ -2,7 +2,7 @@ class Orca < Formula
   desc "IDE for orchestrating AI coding agents across terminals and worktrees"
   homepage "https://onorca.dev/"
   license "MIT"
-  version "1.4.217"
+  version "1.4.224"
 
   livecheck do
     url :stable
@@ -11,23 +11,23 @@ class Orca < Formula
 
   on_macos do
     on_arm do
-      url "https://github.com/stablyai/orca/releases/download/v#{version}/Orca-#{version}-arm64-mac.zip"
-      sha256 "87dee962eaaa40e567b27b914611ce57525354abaf64af381c6a6983afe30c21"
+      url "https://github.com/stablyai/orca/releases/download/v1.4.224/Orca-1.4.224-arm64-mac.zip"
+      sha256 "dedaaf3d5022a406271c0d09a4bea5da3b17c2edf60e919c7e4ab1283ad7a814"
     end
     on_intel do
-      url "https://github.com/stablyai/orca/releases/download/v#{version}/Orca-#{version}-mac.zip"
-      sha256 "c3dd5237c195ea02eac3c423e5555b4a75a252125b4b0df0e6b5c99fdb1aefe0"
+      url "https://github.com/stablyai/orca/releases/download/v1.4.224/Orca-1.4.224-mac.zip"
+      sha256 "1797b960562976a43ad943ddda4e3dace13db31b4d18874d760d87476ce13d0c"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/stablyai/orca/releases/download/v1.4.217/orca-linux-arm64.AppImage"
-      sha256 "daf3be3c52beca2723ddd4e3bc42452bf93099719ee29dc73791090af1c693ce"
+      url "https://github.com/stablyai/orca/releases/download/v1.4.224/orca-linux-arm64.AppImage"
+      sha256 "287c34e64bda1348cd46445194bd06d0e0ea6f35d775f7405c0a61147147b34d"
     end
     on_intel do
-      url "https://github.com/stablyai/orca/releases/download/v1.4.217/orca-linux.AppImage"
-      sha256 "b82943d14e015f6a3caa158c35115a014e3679b32251c346aa753a08a57b3082"
+      url "https://github.com/stablyai/orca/releases/download/v1.4.224/orca-linux.AppImage"
+      sha256 "b1fe9102d987d35d97eb6d9c274a93d9e951aadbe864fc2251a315023f60c746"
     end
   end
 
@@ -36,7 +36,10 @@ class Orca < Formula
       prefix.install Dir["*.app"]
       bin.install_symlink prefix/"Orca.app/Contents/MacOS/Orca" => "orca"
     else
-      bin.install Dir.glob("orca-linux*.AppImage").first => "orca"
+      # AppImages need FUSE at runtime; extract-and-run works everywhere
+    # (CI containers, systems without libfuse) at a small startup cost.
+      libexec.install Dir.glob("orca-linux*.AppImage").first => "orca.AppImage"
+      (bin/"orca").write_env_script libexec/"orca.AppImage", APPIMAGE_EXTRACT_AND_RUN: "1"
     end
   end
 

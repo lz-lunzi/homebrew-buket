@@ -2,6 +2,7 @@ class TraeCli < Formula
   desc "AI-powered coding assistant for terminal"
   homepage "https://trae.cn"
   license "MIT"
+  version "0.121.3"
 
   livecheck do
     url "https://lf-cdn.trae.com.cn/obj/trae-com-cn/trae-cli/trae-cli_latest_version.txt"
@@ -10,15 +11,15 @@ class TraeCli < Formula
 
   on_macos do
     on_arm do
-      url "https://lf-cdn.trae.com.cn/obj/trae-com-cn/trae-cli/trae-cli_0.120.52_darwin_arm64.tar.gz"
-      sha256 "3bd7f60b68c38b847120ab63955f81907f34dab5f34377a9faf0c1fb04b055fd"
+      url "https://lf-cdn.trae.com.cn/obj/trae-com-cn/trae-cli/trae-cli_0.121.3_darwin_arm64.tar.gz"
+      sha256 "30fd43892949dba6d1bff5fb464c8ec3a936b61cb97ed5a9d5af3a97b6e3f3f8"
     end
   end
 
   on_linux do
     on_intel do
-      url "https://lf-cdn.trae.com.cn/obj/trae-com-cn/trae-cli/trae-cli_0.120.52_linux_amd64.tar.gz"
-      sha256 "b92505d7ebfe1956387f4c9368bc66cfbdeb3b5e81ce773e2b0cbca2fb3e4c39"
+      url "https://lf-cdn.trae.com.cn/obj/trae-com-cn/trae-cli/trae-cli_0.121.3_linux_amd64.tar.gz"
+      sha256 "87251d035f6b182adeecff7b5a5cca5ea729c3ef10c264c2561ac84b5c935126"
     end
   end
 

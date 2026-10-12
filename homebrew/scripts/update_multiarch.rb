@@ -42,31 +42,52 @@ if (m = content.match(/^(  version ")[^"]+(")/))
   changed += 1
 end
 
-assets.each do |asset|
+# Parse asset names into (pkg, arch) pairs up front so overlapping names can
+# be disambiguated when matching url lines: the plain "mac" asset must not
+# claim the "arm64-mac" line, "orca-linux" must not claim the
+# "orca-linux-arm64" line, etc.
+parsed = assets.map do |asset|
   name = asset["name"]
   next if name.end_with?(".blockmap", ".sha256", ".txt")
 
-  if (m = name.match(ASSET_RE))
-    pkg, arch = m[:pkg], m[:arch]
-  elsif (m = name.match(PLAIN_RE))
-    pkg, arch = m[:pkg], m[:arch]
-  else
-    next
-  end
+  m = name.match(ASSET_RE) || name.match(PLAIN_RE)
+  next if m.nil?
   # Skip non-binary assets (SHA256SUMS, checksums, yml manifests, notices)
-  next if pkg.match?(/sha256|checksum|latest|notice/i)
+  next if m[:pkg].match?(/sha256|checksum|latest|notice/i)
+
+  [asset, m[:pkg], m[:arch]]
+end.compact
+
+pair_re = /^(\s*)url "([^"]+)"\n(\s*)sha256 "[^"]+"/
+
+parsed.each do |asset, pkg, arch|
 
   url = asset["browser_download_url"]
   sha256 = asset["digest"].sub(/^sha256:/, "")
 
-  line_re = /^(\s*)url "([^"]*#{Regexp.escape(pkg)}[^"]*#{Regexp.escape(arch)}[^"]*)"\n(\s*)sha256 "[^"]+"/
-  unless (line_m = content.match(line_re))
-    puts "  WARN: no url+sha256 pair matches #{name} (pkg=#{pkg} arch=#{arch})"
+  candidates = content.enum_for(:scan, pair_re).map { Regexp.last_match }
+
+  # A url line matches this asset when it contains both pkg and arch, and no
+  # longer pkg-prefix / longer arch from another asset also appears in it.
+  line_m = candidates.find do |cm|
+    line = cm[2]
+    next false unless line.include?(pkg) && line.include?(arch)
+
+    parsed.none? do |_, pkg2, arch2|
+      next false if pkg2 == pkg && arch2 == arch
+
+      (pkg2.length > pkg.length && pkg2.start_with?(pkg) && line.include?(pkg2)) ||
+        (arch2.length > arch.length && line.include?(arch2))
+    end
+  end
+
+  unless line_m
+    puts "  WARN: no url+sha256 pair matches #{asset["name"]} (pkg=#{pkg} arch=#{arch})"
     next
   end
 
   content.sub!(line_m[0], "#{line_m[1]}url \"#{url}\"\n#{line_m[3]}sha256 \"#{sha256}\"")
-  puts "  #{name}: -> #{sha256[0, 12]}..."
+  puts "  #{asset["name"]}: -> #{sha256[0, 12]}..."
   changed += 1
 end
 
