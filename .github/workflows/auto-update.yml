@@ -46,6 +46,7 @@ jobs:
           ruby homebrew/scripts/update_multiarch.rb Formula/orca.rb stablyai/orca
           ruby homebrew/scripts/update_multiarch.rb Formula/multica-cli.rb multica-ai/multica
           ruby homebrew/scripts/update_trae.rb Formula/trae-cli.rb
+          ruby homebrew/scripts/update_docker.rb Formula/docker-engine.rb
           ruby homebrew/scripts/update_octop.rb Formula/octop.rb TencentCloud/Octop
           ruby homebrew/scripts/update_cline.rb Formula/cline.rb
           ruby homebrew/scripts/update_ima.rb Casks/ima.rb

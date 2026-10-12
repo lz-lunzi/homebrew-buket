@@ -34,7 +34,7 @@ jobs:
       - name: Install and test Linux-capable formulae
         run: |
           # Multi-arch binary formulae: the Linux-specific risk surface.
-          formulae=(bifrost cline kilocode multica-cli octop octopus omp orca prime-agent qodercli trae-cli)
+          formulae=(bifrost cline docker-engine kilocode multica-cli octop octopus omp orca prime-agent qodercli trae-cli)
           failed=()
           for f in "${formulae[@]}"; do
             echo "==> $f"
