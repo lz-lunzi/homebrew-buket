@@ -25,8 +25,12 @@ class DockerEngine < Formula
 
   def install
     # 官方静态包结构为 docker/ 目录：dockerd、docker、containerd、runc、
-    # containerd-shim-runc-v2、docker-init、docker-proxy、ctr
-    bin.install Dir["docker/*"]
+    # containerd-shim-runc-v2、docker-init、docker-proxy、ctr。
+    # tgz 只含一个顶层目录，Homebrew stage 会把 cwd 切入其中，
+  # 二进制直接位于 cwd，故两种布局都兼容
+    bins = Dir["docker/*"]
+    bins = Dir["*"] if bins.empty?
+    bin.install bins
   end
 
   def caveats

@@ -29,10 +29,12 @@ class Octop < Formula
 
   def install
     # Portable zip layout: Octop-<plat>/{start.sh,runtime,packages,launch.py}
-    libexec.install Dir["Octop-*"]
-    staging = Pathname.new(Dir[libexec/"Octop-*"].first)
-    chmod 0755, staging/"start.sh"
-    (bin/"octop").write_exec_script staging/"start.sh"
+    # zip 只含一个顶层目录时，Homebrew stage 会把 cwd 切入该目录，
+    # 因此优先匹配顶层目录，兜底用当前目录内容
+    root = Dir["Octop-*"].first || "."
+    libexec.install Dir[File.join(root, "*")]
+  chmod 0755, libexec/"start.sh"
+    (bin/"octop").write_exec_script libexec/"start.sh"
   end
 
   def caveats

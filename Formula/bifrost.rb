@@ -32,7 +32,11 @@ class Bifrost < Formula
   end
 
   def install
-    bin.install Dir.glob("*/bifrost").first
+    # 压缩包只含一个顶层目录时，Homebrew stage 会把 cwd 切入该目录，
+  # 因此用递归 glob 同时兼容“有/无顶层目录”两种布局
+    bifrost = Dir.glob("**/bifrost").first
+    odie "bifrost binary not found in archive" unless bifrost
+    bin.install bifrost
   end
 
   def caveats
