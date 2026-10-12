@@ -9,19 +9,18 @@ class Qodercli < Formula
   end
 
   on_macos do
-    on_arm do
+    # 官方仅提供 darwin-arm64 构建
+      depends_on arch: :arm
       url "https://qoder-ide.oss-accelerate.aliyuncs.com/qodercli/releases/1.0.5/qodercli-darwin-arm64.tar.gz"
-      sha256 "e786a451169c83190813fb6b5680e2c481a4d7649459ca5944e5020853366c23"
-    end
+    sha256 "e786a451169c83190813fb6b5680e2c481a4d7649459ca5944e5020853366c23"
   end
 
   on_linux do
-    on_intel do
-      # Requires AVX2 support
+    # 官方仅提供 x86_64 构建
+      depends_on arch: :x86_64
       url "https://qoder-ide.oss-accelerate.aliyuncs.com/qodercli/releases/1.0.5/qodercli-linux-x64.tar.gz"
       sha256 "cc0eea07226db1b0b01083d88e6a73bfb7412e8c693947b940789d2da2888b5f"
     end
-  end
 
   def install
     bin.install "qodercli"

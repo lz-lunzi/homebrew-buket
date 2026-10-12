@@ -15,7 +15,7 @@ cask "escrcpy" do
     strategy :github_latest
   end
 
-  depends_on macos: :catalina
+  depends_on macos: :ventura
 
   app "Escrcpy.app"
 

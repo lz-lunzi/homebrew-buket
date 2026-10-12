@@ -9,13 +9,10 @@ class VisualStudioCode < Formula
   end
 
   depends_on :linux
+  depends_on arch: :x86_64
 
-  on_linux do
-    on_intel do
-      url "https://vscode.download.prss.microsoft.com/dbazure/download/stable/2a59476c9bfcb90b3ddc372c36762471b7dfad1c/code_1.141.0-1791276758_amd64.deb"
-      sha256 "d0ff4f7702957d897d2e06956f8d42a08250c5df8339de3bec8190e56f726277"
-    end
-  end
+  url "https://vscode.download.prss.microsoft.com/dbazure/download/stable/2a59476c9bfcb90b3ddc372c36762471b7dfad1c/code_1.141.0-1791276758_amd64.deb"
+  sha256 "d0ff4f7702957d897d2e06956f8d42a08250c5df8339de3bec8190e56f726277"
 
   def install
     # Homebrew 无 .deb 解包支持，deb 会以原始文件形式留在 buildpath，手动 ar + tar 解出
