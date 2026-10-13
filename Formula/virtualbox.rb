@@ -1,0 +1,58 @@
+class Virtualbox < Formula
+  desc "Powerful x86 virtualization for enterprise as well as home use"
+  homepage "https://www.virtualbox.org/"
+  url "https://download.virtualbox.org/virtualbox/7.2.20/VirtualBox-7.2.20-175154-Linux_amd64.run"
+  version "7.2.20"
+  sha256 "14676e58ae57c543b9f3883fed8d266d9ec595083202c2a3acfc3cf350a21086"
+  license "GPL-2.0-only"
+
+  livecheck do
+    skip "下载地址同时包含版本号与 build 号（如 175154），无法从版本号推导，需手动更新"
+  end
+
+  depends_on arch: :x86_64
+  depends_on :linux
+
+  # 官方 Linux 分发为 makeself 自解压安装器；此处解包后取用户态文件树。
+  def install
+    run = Dir["VirtualBox-*.run"].first
+    odie "未找到 VirtualBox .run 安装器" unless run
+
+    # --noexec 只解出安装脚本与内层 VirtualBox.tar.bz2，不执行安装
+    system "sh", run, "--noexec", "--target", "unpacked"
+    Dir.chdir("unpacked") do
+      safe_system "tar", "-xjf", "VirtualBox.tar.bz2"
+      # 内层 tar 解出后与安装脚本同目录，一并装入 libexec；去掉重复的大 tar
+      libexec.install Dir["*"].reject { |f| f.end_with?(".tar.bz2") }
+    end
+
+    %w[VirtualBox VBoxManage VBoxHeadless VBoxSDL VBoxBalloonCtrl VBoxAutostart
+       VBoxBugReport VBoxDTrace].each do |exe|
+      bin.install_symlink libexec/exe if (libexec/exe).exist?
+    end
+
+    if (libexec/"virtualbox.desktop").exist?
+      (share/"applications").install libexec/"virtualbox.desktop"
+      inreplace share/"applications/virtualbox.desktop",
+                "Exec=/usr/bin/VirtualBox", "Exec=#{bin}/VirtualBox"
+    end
+  end
+
+  def caveats
+    <<~EOS
+      VirtualBox 需要 root 加载内核模块 vboxdrv 并创建 /dev/vboxdrv，Homebrew
+      无权限自动完成。请手动执行一次（会提示输入 sudo 密码）：
+        sudo #{opt_libexec}/vboxdrv.sh setup
+
+      若使用 USB 设备，可将当前用户加入 vboxusers 组后重新登录：
+        sudo groupadd -f vboxusers && sudo usermod -aG vboxusers "$USER"
+
+      重装/升级后需重新执行 vboxdrv.sh setup。若内核头文件缺失导致编译失败，
+      请先安装对应发行版的内核头（如 linux-headers / kernel-devel）。
+    EOS
+  end
+
+  test do
+    assert_match version.to_s, shell_output("#{bin}/VBoxManage --version")
+  end
+end
