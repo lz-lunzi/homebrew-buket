@@ -9,6 +9,9 @@ class DockerEngine < Formula
     regex(/docker[._-]v?(\d+(?:\.\d+)+)\.tgz/i)
   end
 
+  deprecate! date: "2026-10-13", because: "moved to homebrew/core", replacement_formula: "docker-engine"
+  disable! date: "2027-10-13", because: "moved to homebrew/core", replacement_formula: "docker-engine"
+
   depends_on :linux
 
   # 默认 x86_64；ARM Linux 在下方 on_linux 块中覆盖
