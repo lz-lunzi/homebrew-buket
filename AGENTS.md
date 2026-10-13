@@ -17,16 +17,17 @@ Formula/              Homebrew formula (.rb)
 Casks/                Homebrew cask (.rb)
 bucket/               Scoop manifests (.json)
 
-homebrew/scripts/     Homebrew 辅助脚本 (.rb)
+homebrew/scripts/     Homebrew 辅助脚本 (.rb/.py)
 scoop/scripts/        Scoop 辅助脚本 (.ps1)
+scripts/              跨平台工具（brew + scoop 共用），如 parity_audit.py
 
 .github/workflows/
-├── homebrew/         Homebrew CI
-│   ├── auto-retire.yml    检测官方重复包，自动 deprecate/disable
-│   └── auto-update.yml    bump formulae + casks 版本
-└── scoop/            Scoop CI
-    ├── ci.yml             manifest 格式测试
-    └── excavator.yml      4 小时自动更新 checkver/autoupdate
+├── auto-retire.yml     检测官方重复包，自动 deprecate/disable
+├── auto-update.yml     bump formulae + casks 版本
+├── linux-ci.yml        Linux 上安装/测试多架构 formula
+├── parity-audit.yml    跨平台缺口检测 + 自动补充开 PR
+├── scoop-ci.yml        manifest 格式测试
+└── scoop-excavator.yml 4 小时自动更新 checkver/autoupdate
 ```
 
 ## 使用
@@ -49,6 +50,7 @@ brew install --cask <cask>
 - Scoop workflow 引用 `scoop/scripts/*.ps1`
 - Scoop ps1 脚本用 `$PSScriptRoot/../../bucket` 找 manifests
 - Homebrew workflow 引用 `homebrew/scripts/*.rb`（相对 repo root）
+- 跨平台工具放 `scripts/`，workflow 用 `python3 scripts/<tool>.py` 调用
 
 ## 添加包
 
@@ -57,6 +59,17 @@ brew install --cask <cask>
 **macOS GUI 应用:** `Casks/<name>.rb` (Homebrew cask)
 
 同一软件跨平台：两边都加，文件名可不同（Homebrew 用 snake_case，Scoop 用 kebab-case）。
+
+### 跨平台对齐（parity）
+
+加包时必须三平台一起看，上游发什么平台就补什么平台，别只补当前系统那一边：
+
+- 上游有 Linux 构建 → 加 `Formula/<name>.rb`（GUI 用 AppImage + `depends_on :linux`，见 `Formula/orca.rb`）
+- 上游有 macOS dmg → 加 `Casks/<name>.rb`；若官方 `homebrew/cask/<name>` 已有，则**不要**重复（会被 auto-retire 弃用），交给官方
+- 上游有 Windows zip/exe → 加 `bucket/<name>.json`
+- 同名跨平台 CLI 尽量同名（大小写、`-`/`_` 允许不同）
+
+用 `python3 scripts/parity_audit.py` 全量自检：它把 上游 release 资产 vs 本仓覆盖 做矩阵，列出缺口、同仓库多命名、version/url 不一致。`--emit` 可按上游资产自动生成缺失的 formula/cask/manifest 骨架（`--out` 指定目录，默认写仓库，CI 里开 PR 供 review）。
 
 ## Scoop 便携化（Portable）规范
 

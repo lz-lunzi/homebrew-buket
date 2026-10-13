@@ -1,0 +1,72 @@
+name: Cross-platform parity audit
+
+# Detects packages that upstream ships for a platform this repo does not cover
+# (e.g. a Linux AppImage with no Formula, or a macOS dmg with no Cask) and, on
+# schedule/manual runs, generates the missing entries and opens a PR for review.
+
+on:
+  schedule:
+    # daily at China time 02:00 (UTC 18:00 previous day)
+    - cron: '0 18 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'Formula/**'
+      - 'Casks/**'
+      - 'bucket/**'
+      - 'scripts/parity_audit.py'
+      - '.github/workflows/parity-audit.yml'
+  pull_request:
+    paths:
+      - 'Formula/**'
+      - 'Casks/**'
+      - 'bucket/**'
+      - 'scripts/parity_audit.py'
+      - '.github/workflows/parity-audit.yml'
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: parity-audit
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    env:
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Audit cross-platform coverage
+        run: |
+          python3 scripts/parity_audit.py | tee parity-report.md
+          {
+            echo '```'
+            cat parity-report.md
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Emit missing entries
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        run: python3 scripts/parity_audit.py --emit | tee -a parity-report.md
+
+      - name: Open PR with generated entries
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        uses: peter-evans/create-pull-request@v6
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          commit-message: "auto: supplement missing cross-platform entries"
+          title: "auto: 补齐跨平台缺失条目"
+          body-path: parity-report.md
+          branch: auto/parity-supplement
+          delete-branch: true
+          add-paths: |
+            Formula
+            Casks
+            bucket

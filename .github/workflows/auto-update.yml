@@ -45,6 +45,7 @@ jobs:
           ruby homebrew/scripts/update_multiarch.rb Formula/prime-agent.rb PrimeIntellect-ai/prime-agent
           ruby homebrew/scripts/update_multiarch.rb Formula/orca.rb stablyai/orca
           ruby homebrew/scripts/update_multiarch.rb Formula/multica-cli.rb multica-ai/multica
+          ruby homebrew/scripts/update_multiarch.rb Formula/flclash.rb chen08209/FlClash
           ruby homebrew/scripts/update_trae.rb Formula/trae-cli.rb
           ruby homebrew/scripts/update_docker.rb Formula/docker-engine.rb
           ruby homebrew/scripts/update_octop.rb Formula/octop.rb TencentCloud/Octop
@@ -59,7 +60,7 @@ jobs:
             name="$(basename "$f" .rb)"
             echo "==> $name"
             if grep -qE '^\s*disable!\s' "$f"; then echo "  retired (moved to homebrew/core), skip"; continue; fi
-            if grep -qE '^\s*on_macos\s+do' "$f"; then echo "  multi-arch binary (handled by update_multiarch.rb), skip"; continue; fi
+            if grep -qE '^\s*on_(macos|linux)\s+do' "$f"; then echo "  multi-arch binary (handled by update_multiarch.rb), skip"; continue; fi
             if grep -q 'Virtualenv' "$f"; then echo "  virtualenv formula (resources must match), skip"; continue; fi
             ver=$(brew livecheck "$name" 2>/dev/null | sed $'s/\x1b\\[[0-9;]*m//g' | awk -F'==> ' '{print $2}' | tr -d '[:space:]')
             if [ -z "$ver" ]; then echo "  no livecheck result"; continue; fi

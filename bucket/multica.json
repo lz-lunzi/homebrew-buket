@@ -1,0 +1,45 @@
+{
+    "version": "0.6.1",
+    "description": "Multica Desktop - local agent runtime and management tool for the Multica platform",
+    "homepage": "https://github.com/multica-ai/multica",
+    "license": "Apache-2.0",
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/multica-ai/multica/releases/download/v0.6.1/multica-desktop-0.6.1-windows-x64.exe",
+            "hash": "022c24b69a1a66e1f823cc68f19b0d1d8441fd543fbe3b89d56932b3dacbb69a",
+            "installer": {
+                "script": [
+                    "7z x -o\"$dir\\_tmp\" \"$dir\\$fname\" | Out-Null",
+                    "7z x -o\"$dir\" \"$dir\\_tmp\\`$PLUGINSDIR\\app-64.7z\" | Out-Null",
+                    "Remove-Item \"$dir\\_tmp\" -Recurse -Force",
+                    "Remove-Item \"$dir\\$fname\" -Force"
+                ]
+            }
+        }
+    },
+    "shortcuts": [
+        [
+            "Multica.exe",
+            "Multica"
+        ]
+    ],
+    "checkver": {
+        "github": "https://github.com/multica-ai/multica"
+    },
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/multica-ai/multica/releases/download/v$version/multica-desktop-$version-windows-x64.exe"
+            }
+        }
+    },
+    "notes": [
+        "Multica Desktop 是 Multica 平台的本地 agent runtime 与桌面管理工具。",
+        "",
+        "安装器为 electron-builder NSIS 包，已通过 7z 强解为绿色版（见 installer.script）。",
+        "应用数据默认写入 %APPDATA%\\Multica；如需便携化可建立 Junction",
+        "（参考 bucket/clash-verge-rev.json 的 APPDATA 迁移写法）。",
+        "",
+        "官网：https://github.com/multica-ai/multica"
+    ]
+}

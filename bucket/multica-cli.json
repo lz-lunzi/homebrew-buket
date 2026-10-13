@@ -1,0 +1,39 @@
+{
+    "version": "0.6.1",
+    "description": "Multica CLI - local agent runtime and management tool for the Multica platform",
+    "homepage": "https://github.com/multica-ai/multica",
+    "license": "Apache-2.0",
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/multica-ai/multica/releases/download/v0.6.1/multica-cli-0.6.1-windows-amd64.zip",
+            "hash": "55fef9e457b105f97898c75b30b4a9e8c4595ca12cb2b4498d9fbdafed82400f"
+        },
+        "arm64": {
+            "url": "https://github.com/multica-ai/multica/releases/download/v0.6.1/multica-cli-0.6.1-windows-arm64.zip",
+            "hash": "45d0b590a52a028de07b0ef029bd630f19fbd80bb6ff10a423b57e50c890f88b"
+        }
+    },
+    "bin": "multica.exe",
+    "checkver": {
+        "github": "https://github.com/multica-ai/multica"
+    },
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/multica-ai/multica/releases/download/v$version/multica-cli-$version-windows-amd64.zip"
+            },
+            "arm64": {
+                "url": "https://github.com/multica-ai/multica/releases/download/v$version/multica-cli-$version-windows-arm64.zip"
+            }
+        }
+    },
+    "notes": [
+        "Multica CLI 安装成功！",
+        "",
+        "用法：",
+        "  multica         - 启动本地 agent runtime / 管理工具",
+        "  multica version - 查看版本",
+        "",
+        "官网：https://github.com/multica-ai/multica"
+    ]
+}

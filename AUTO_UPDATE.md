@@ -31,7 +31,7 @@
 
 #### Formula
 
-- 多架构二进制（`update_multiarch.rb`）：bifrost、kilocode、multica-cli、octopus、omp、orca、prime-agent
+- 多架构二进制（`update_multiarch.rb`）：bifrost、flclash、kilocode、multica-cli、octopus、omp、orca、prime-agent
 - 专用脚本：cline（`update_cline.rb`）、octop（`update_octop.rb`）、trae-cli（`update_trae.rb`）
 - 其余跨平台 formula：`brew bump-formula-pr` 逐个检测更新
 
@@ -71,6 +71,38 @@ brew upgrade
 brew upgrade omp
 brew upgrade --cask github-store
 ```
+
+## 跨平台缺口审计
+
+### 配置文件
+
+- 脚本：`scripts/parity_audit.py`
+- 工作流：`.github/workflows/parity-audit.yml`
+
+### 作用
+
+把每个包「上游 release 实际发布的平台」与「本仓库覆盖的平台」做矩阵对比，找出漏配：
+
+- 上游有 Linux 构建但本仓无 `Formula/<name>.rb`
+- 上游有 macOS dmg 但本仓无 `Casks/<name>.rb`（且官方 `homebrew/cask` 也没有）
+- 上游有 Windows 包但本仓无 `bucket/<name>.json`
+- 同一上游仓库在本仓用了多个不同命名
+- cask/formula/manifest 声明 `version` 与 URL 里嵌的版本不一致
+
+npm / pypi 源视为天然跨平台；`formulae.brew.sh` / 官方 Scoop bucket 已有的包不算缺口（避免与 auto-retire 冲突）。
+
+### 运行方式
+
+```bash
+python3 scripts/parity_audit.py            # markdown 报告
+python3 scripts/parity_audit.py --json     # 机器可读
+python3 scripts/parity_audit.py --only flclash karing multica
+python3 scripts/parity_audit.py --emit --out /tmp/out   # 只生成到临时目录
+```
+
+`--emit` 会按上游资产生成缺失条目的骨架（含 sha256），生成物带 `TODO` 需人工确认。
+工作流在**每日定时 / 手动触发**时执行 `--emit` 并开 PR 供 review，不会直接改 main；
+PR 事件只做只读检查并写入 Step Summary。
 
 ## 自动退役机制
 
