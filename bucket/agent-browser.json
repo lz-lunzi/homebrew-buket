@@ -1,11 +1,11 @@
 {
-    "version": "0.39.0",
+    "version": "0.39.1",
     "description": "AI 代理的无头浏览器自动化 CLI 工具",
     "homepage": "https://github.com/vercel-labs/agent-browser",
     "license": "Apache-2.0",
     "depends": "nodejs-lts",
-    "url": "https://registry.npmjs.org/agent-browser/-/agent-browser-0.39.0.tgz",
-    "hash": "f2fa3b29b14ec35675af41afe4284faccd135434f18986bfc3226ce934ed87ac",
+    "url": "https://registry.npmjs.org/agent-browser/-/agent-browser-0.39.1.tgz",
+    "hash": "9efb4de1a5406f1b32dfcca2890e272053caace3369b6294d47240384e0a4732",
     "installer": {
         "script": "npm install --production --prefix $dir $dir\\agent-browser-0.7.6.tgz"
     },
