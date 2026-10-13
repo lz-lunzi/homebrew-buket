@@ -1,5 +1,5 @@
 {
-    "version": "0.121.3",
+    "version": "0.209.1",
     "description": "Trae CLI - 字节跳动推出的 AI 编程命令行工具",
     "homepage": "https://trae.cn",
     "license": {
@@ -8,32 +8,48 @@
     },
     "architecture": {
         "64bit": {
-            "url": "https://lf-cdn.trae.com.cn/obj/trae-com-cn/trae-cli/trae-cli_0.121.3_windows_amd64.zip",
-            "hash": "e16c09e6af4e94096628bc6f30488fce9039adc00fd71196564698e5b67f6389"
+            "url": [
+                "https://lf-cdn.trae.com.cn/obj/trae-com-cn/trae-cli/v2/releases/0.209.1/traex-windows-x86_64.exe.gz",
+                "https://lf-cdn.trae.com.cn/obj/trae-com-cn/trae-cli/v2/releases/0.209.1/traex-code-mode-host-windows-x86_64.exe.gz"
+            ],
+            "hash": [
+                "b794b482ef9212c72ab985575b869c08d26d0f54a761d7ac45d83ea8aa7bfac4",
+                "a5e51385d77d79888eab83e0e44adbed6f76b2a6c98f2c35efd489b3883273e3"
+            ]
         },
         "arm64": {
-            "url": "https://lf-cdn.trae.com.cn/obj/trae-com-cn/trae-cli/trae-cli_0.121.3_windows_arm64.zip",
-            "hash": "a0905d5176e5c81fb53566c5a6a749adcae01163a749f16ab5b016847664c728"
+            "url": [
+                "https://lf-cdn.trae.com.cn/obj/trae-com-cn/trae-cli/v2/releases/0.209.1/traex-windows-aarch64.exe.gz",
+                "https://lf-cdn.trae.com.cn/obj/trae-com-cn/trae-cli/v2/releases/0.209.1/traex-code-mode-host-windows-aarch64.exe.gz"
+            ],
+            "hash": [
+                "30b0c71e41f75bc2d130537053a589f6d3422ff2085f80c8f9c8c1d20c72f477",
+                "9baa5d8c8eea9f7b4e6008bd018da5fb957ee5278dceb7a4150c96db6c412161"
+            ]
         }
     },
-    "bin": "trae-cli.exe",
-    "shortcuts": [
-        [
-            "trae-cli.exe",
-            "Trae CLI"
-        ]
+    "post_install": [
+        "Get-ChildItem \"$dir\\traex-windows-*.exe\" | Rename-Item -NewName 'traex.exe'",
+        "Get-ChildItem \"$dir\\traex-code-mode-host-windows-*.exe\" | Rename-Item -NewName 'traex-code-mode-host.exe'"
     ],
+    "bin": "traex.exe",
     "checkver": {
-        "url": "https://lf-cdn.trae.com.cn/obj/trae-com-cn/trae-cli/trae-cli_latest_version.txt",
-        "regex": "v([\\d.]+)"
+        "url": "https://lf-cdn.trae.com.cn/obj/trae-com-cn/trae-cli/v2/public/stable/latest.json",
+        "jsonpath": "$.version"
     },
     "autoupdate": {
         "architecture": {
             "64bit": {
-                "url": "https://lf-cdn.trae.com.cn/obj/trae-com-cn/trae-cli/trae-cli_$version_windows_amd64.zip"
+                "url": [
+                    "https://lf-cdn.trae.com.cn/obj/trae-com-cn/trae-cli/v2/releases/$version/traex-windows-x86_64.exe.gz",
+                    "https://lf-cdn.trae.com.cn/obj/trae-com-cn/trae-cli/v2/releases/$version/traex-code-mode-host-windows-x86_64.exe.gz"
+                ]
             },
             "arm64": {
-                "url": "https://lf-cdn.trae.com.cn/obj/trae-com-cn/trae-cli/trae-cli_$version_windows_arm64.zip"
+                "url": [
+                    "https://lf-cdn.trae.com.cn/obj/trae-com-cn/trae-cli/v2/releases/$version/traex-windows-aarch64.exe.gz",
+                    "https://lf-cdn.trae.com.cn/obj/trae-com-cn/trae-cli/v2/releases/$version/traex-code-mode-host-windows-aarch64.exe.gz"
+                ]
             }
         },
         "hash": {
@@ -44,10 +60,9 @@
         "Trae CLI 安装成功！",
         "",
         "可用命令：",
-        "  trae-cli   / traecli   - AI 编程助手",
-        "  trae-agent             - Agent 模式",
-        "  ta                     - 简写别名",
+        "  traex                  - AI 编程助手",
         "",
+        "Code Mode 依赖同目录下的 traex-code-mode-host.exe（已随包安装）。",
         "官网：https://trae.cn",
         "更新：scoop update trae-cli",
         "卸载：scoop uninstall trae-cli"
