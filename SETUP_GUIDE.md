@@ -18,7 +18,7 @@ git commit -m "Initial commit: Add qodercli formula and cask"
 ## 3. 关联远程仓库并推送
 
 ```bash
-git remote add origin https://github.com/你的用户名/homebrew-buket.git
+git remote add origin https://github.com/lz-lunzi/homebrew-buket.git
 git branch -M main
 git push -u origin main
 ```

@@ -105,6 +105,23 @@ brew install --cask v2rayn
 brew install litellm
 ```
 
+## Tap 白名单（只允许本 tap）
+
+本机把 Homebrew 第三方 tap 写死为**只允许 `lz-lunzi/homebrew-buket`**，其他一律禁止添加。两道闸：
+
+1. **shell 层拦截**：`scripts/brew-tap-guard.sh` 包装 `brew`，`brew tap <其他>` 直接报错退出。
+   在 `~/.zshrc` 里 source 即可生效：
+
+   ```bash
+   source "$HOME/Code/homebrew-buket/scripts/brew-tap-guard.sh"
+   ```
+
+2. **Homebrew trust 层**：`~/.homebrew/trust.json` 只保留 `lz-lunzi/buket` 的条目，
+   未受信任的第三方 tap 公式不会被加载。
+
+> 说明：`command brew tap ...` 或直接调用 `/opt/homebrew/bin/brew` 可绕过 shell 层，
+> 但 trust 层仍会拦下第三方公式。
+
 ## 升级
 
 ```bash

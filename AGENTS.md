@@ -40,10 +40,20 @@ scoop install mybucket/<app>
 
 **macOS / Linux (Homebrew):**
 ```bash
-brew tap user/homebrew-buket
+brew tap lz-lunzi/homebrew-buket
 brew install <formula>
 brew install --cask <cask>
 ```
+
+## Tap 白名单
+
+本机 Homebrew 只允许 `lz-lunzi/homebrew-buket` 一个第三方 tap，其他一律禁止添加：
+
+- shell 层：`source scripts/brew-tap-guard.sh`（包装 `brew`，拦截其他 `brew tap`）
+- trust 层：`~/.homebrew/trust.json` 只信任 `lz-lunzi/buket`
+
+公式/cask 里不要依赖其他第三方 tap（例如 `hudochenkov/sshpass`、`xiaomiku01/tap`）；
+官方已有（如 `homebrew/core/sshpass`）就直接交给官方，不要在本仓重复。
 
 ## 路径约定
 
