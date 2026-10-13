@@ -1,0 +1,50 @@
+{
+    "version": "0.2.27",
+    "description": "The world's strongest free coding agent",
+    "homepage": "https://freebuff.com",
+    "license": "MIT",
+    "depends": "nodejs-lts",
+    "url": "https://registry.npmjs.org/freebuff/-/freebuff-0.2.27.tgz",
+    "hash": "b48dfb41f1cc49ad9cfced97b30523e8b854cb79429c9da6bd969c68b1195b3d",
+    "installer": {
+        "script": [
+            "Write-Host 'Installing freebuff globally via npm...' -ForegroundColor Green",
+            "npm install -g freebuff",
+            "if ($LASTEXITCODE -eq 0) {",
+            "  Write-Host 'freebuff installed successfully!' -ForegroundColor Green",
+            "  Write-Host 'Testing freebuff command...' -ForegroundColor Yellow",
+            "  freebuff --version",
+            "  if ($LASTEXITCODE -ne 0) {",
+            "    Write-Warning 'freebuff command test failed, but installation succeeded'",
+            "  }",
+            "} else {",
+            "  Write-Error 'Failed to install freebuff via npm'",
+            "  exit 1",
+            "}"
+        ]
+    },
+    "uninstaller": {
+        "script": [
+            "Write-Host 'Uninstalling freebuff globally...' -ForegroundColor Yellow",
+            "npm uninstall -g freebuff",
+            "Write-Host 'freebuff uninstalled successfully!' -ForegroundColor Green"
+        ]
+    },
+    "bin": "freebuff",
+    "notes": [
+        "此软件包通过 npm 全局安装 freebuff。",
+        "安装后直接使用 'freebuff' 命令（首次运行会自动下载对应平台二进制）。",
+        "更新: scoop update freebuff",
+        "卸载: scoop uninstall freebuff"
+    ],
+    "checkver": {
+        "url": "https://registry.npmjs.org/freebuff/latest",
+        "jsonpath": "$.version"
+    },
+    "autoupdate": {
+        "url": "https://registry.npmjs.org/freebuff/-/freebuff-$version.tgz",
+        "hash": {
+            "mode": "download"
+        }
+    }
+}
