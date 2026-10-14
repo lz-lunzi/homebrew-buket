@@ -1,26 +1,47 @@
 class Freebuff < Formula
-  desc "The world's strongest free coding agent"
+  desc "World's strongest free coding agent"
   homepage "https://freebuff.com"
 
-  url "https://registry.npmjs.org/freebuff/-/freebuff-0.2.27.tgz"
-  sha256 "b48dfb41f1cc49ad9cfced97b30523e8b854cb79429c9da6bd969c68b1195b3d"
+  # GitHub release assets time out on mainland-China networks, so a GitHub
+  # proxy mirror is the primary source. The fallbacks use GitHub's
+  # version-less "latest/download" URL, which always serves the current
+  # release asset and needs no updates when bumping.
+  url "https://ghfast.top/https://github.com/CodebuffAI/codebuff-community/releases/download/freebuff-v0.2.27/freebuff-darwin-arm64.tar.gz"
+  mirror "https://gh-proxy.com/https://github.com/CodebuffAI/codebuff-community/releases/latest/download/freebuff-darwin-arm64.tar.gz"
+  mirror "https://github.com/CodebuffAI/codebuff-community/releases/latest/download/freebuff-darwin-arm64.tar.gz"
+  # Explicit version: URL-based inference reads the "64" in "arm64" instead.
+  version "0.2.27"
+  sha256 "e518f6a19bbdfb6dc31a74888c6cf99844db985fbb336027681500c9046be0e3"
   license "MIT"
 
-  depends_on "node"
-
+  # The upstream npm package is only a wrapper that downloads this same
+  # release binary on first run; only a darwin-arm64 build is relevant to
+  # this tap's Apple-Silicon audience.
   livecheck do
     url "https://registry.npmjs.org/freebuff/latest"
     regex(/"version":\s*"?(\d+(?:\.\d+)+)"?/i)
   end
 
+  depends_on arch: :arm64
+  depends_on :macos
+
   def install
-    system "npm", "install", *std_npm_args
-    bin.install_symlink libexec.glob("bin/*")
+    bin.install "freebuff"
+    # The binary resolves tree-sitter.wasm next to its own executable path.
+    bin.install "tree-sitter.wasm"
+  end
+
+  def caveats
+    <<~EOS
+      freebuff ships the self-contained release binary directly, so there is
+      no first-run download from github.com (which times out on many CN
+      networks) and no Node dependency. Version is managed by Homebrew:
+
+        brew upgrade freebuff
+    EOS
   end
 
   test do
-    # 首次运行需联网下载 ~50MB 平台二进制，CI 环境不保证可用，
-    # 只验证安装产物完整。
-    assert_predicate bin/"freebuff", :executable?
+    assert_match version.to_s, shell_output("#{bin}/freebuff --version")
   end
 end
