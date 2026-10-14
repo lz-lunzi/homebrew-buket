@@ -1,0 +1,115 @@
+{
+    "version": "2026.10.12-d47ca18",
+    "description": "Cursor CLI (Cursor Agent) — 终端 AI 编程智能体 (my-bucket build: 数据目录 junction 到 <scoop>\\config\\cursor-agent)",
+    "homepage": "https://cursor.com/docs/cli",
+    "license": {
+        "identifier": "Proprietary",
+        "url": "https://cursor.com/terms-of-service"
+    },
+    "architecture": {
+        "64bit": {
+            "url": "https://downloads.cursor.com/lab/2026.10.12-d47ca18/windows/x64/agent-cli-package.zip",
+            "hash": "43ebf568c0be49c1f2308545bebceefbb8fe19b6b67a91151b146bb0c06f961c"
+        },
+        "arm64": {
+            "url": "https://downloads.cursor.com/lab/2026.10.12-d47ca18/windows/arm64/agent-cli-package.zip",
+            "hash": "16f5b3bcd1d1ba3645cf721fb79103b6cca6c546f33b9f639ef7a2f7ac59dd269"
+        }
+    },
+    "extract_dir": "dist-package",
+    "pre_install": [
+        "# Mirror the official installer: 'agent' is the primary command, 'cursor-agent' the legacy alias",
+        "if (Test-Path \"$dir\\cursor-agent.cmd\") { Copy-Item \"$dir\\cursor-agent.cmd\" \"$dir\\agent.cmd\" -Force }",
+        "if (Test-Path \"$dir\\cursor-agent.ps1\") { Copy-Item \"$dir\\cursor-agent.ps1\" \"$dir\\agent.ps1\" -Force }"
+    ],
+    "bin": [
+        "cursor-agent.cmd",
+        "agent.cmd"
+    ],
+    "post_install": [
+        "# Persist CLI data: junction %LOCALAPPDATA%\\cursor-agent into <scoop>\\config\\cursor-agent",
+        "$scoopRoot = if ($env:SCOOP) { $env:SCOOP } else { Split-Path (Split-Path (Split-Path $dir)) }",
+        "$target = Join-Path $scoopRoot 'config\\cursor-agent'",
+        "$userData = Join-Path $env:LOCALAPPDATA 'cursor-agent'",
+        "New-Item -ItemType Directory -Force -Path $target | Out-Null",
+        "if (Test-Path $userData) {",
+        "    $item = Get-Item $userData -Force",
+        "    if (-not $item.LinkType) {",
+        "        # catch-up copy of the real data dir; skip 'versions' (official-installer payload, hundreds of MB)",
+        "        robocopy $userData $target /E /XJ /XD \"$userData\\versions\" /R:1 /W:1 /NFL /NDL /NP | Out-Null",
+        "        if ($LASTEXITCODE -ge 8) {",
+        "            Write-Warning 'cursor-cli: robocopy failed; data junction skipped'",
+        "        } else {",
+        "            $backup = \"$userData.local-backup\"",
+        "            if (Test-Path $backup) {",
+        "                Write-Warning \"cursor-cli: $backup already exists; resolve manually and re-install\"",
+        "            } else {",
+        "                try {",
+        "                    Rename-Item -Path $userData -NewName 'cursor-agent.local-backup' -ErrorAction Stop",
+        "                    New-Item -ItemType Junction -Path $userData -Target $target -ErrorAction Stop | Out-Null",
+        "                    Write-Host \"cursor-cli: data junction $userData -> $target (old dir kept at $backup)\" -ForegroundColor Green",
+        "                } catch {",
+        "                    Write-Warning \"cursor-cli: cannot move $userData (some app holds it open); junction skipped -- close it and re-install\"",
+        "                }",
+        "            }",
+        "        }",
+        "    } elseif ($item.Target -eq $target) { Write-Host 'cursor-cli: data junction already in place' -ForegroundColor Green }",
+        "    else { Write-Warning \"cursor-cli: $userData is $($item.LinkType) -> $($item.Target); left untouched\" }",
+        "} else {",
+        "    New-Item -ItemType Junction -Path $userData -Target $target -Force -ErrorAction SilentlyContinue | Out-Null",
+        "    Write-Host \"cursor-cli: data junction $userData -> $target (fresh)\" -ForegroundColor Green",
+        "}"
+    ],
+    "pre_uninstall": [
+        "# Detach the junction; the data itself stays in <scoop>\\config\\cursor-agent",
+        "$userData = Join-Path $env:LOCALAPPDATA 'cursor-agent'",
+        "if ((Test-Path $userData) -and (Get-Item $userData -ErrorAction SilentlyContinue).LinkType) {",
+        "    Remove-Item $userData -Force -ErrorAction SilentlyContinue",
+        "}"
+    ],
+    "notes": [
+        "Cursor CLI (Cursor Agent) 安装成功！",
+        "",
+        "命令：",
+        "  agent                  # 主命令（与官方安装器一致）",
+        "  cursor-agent           # 兼容旧命令名",
+        "",
+        "用法：",
+        "  agent                      # 交互式会话",
+        "  agent -p \"修复登录 bug\"     # 非交互 / CI 模式",
+        "  agent ls                   # 历史会话",
+        "",
+        "数据目录：",
+        "  %LOCALAPPDATA%\\cursor-agent 已 junction 到 <scoop>\\config\\cursor-agent",
+        "  （若存在官方安装器留下的旧目录，会自动迁移，旧目录保留为 cursor-agent.local-backup）",
+        "  登录态与 Cursor 编辑器共享，位于 %APPDATA%\\Cursor（不随 Scoop 迁移，卸载不受影响）",
+        "",
+        "更新：scoop update cursor-cli（更新前先关闭正在运行的 agent）",
+        "卸载：scoop uninstall cursor-cli（junction 会被摘除，数据保留在 <scoop>\\config\\cursor-agent）",
+        "",
+        "官方安装方式（非 Scoop，装到 %LOCALAPPDATA%\\cursor-agent）：",
+        "  irm 'https://cursor.com/install?win32=true' | iex",
+        "",
+        "文档：https://cursor.com/docs/cli"
+    ],
+    "checkver": {
+        "url": "https://cursor.com/install?win32=true",
+        "regex": "downloads\\.cursor\\.com/lab/([\\w.-]+)/"
+    },
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://downloads.cursor.com/lab/$version/windows/x64/agent-cli-package.zip",
+                "hash": {
+                    "mode": "download"
+                }
+            },
+            "arm64": {
+                "url": "https://downloads.cursor.com/lab/$version/windows/arm64/agent-cli-package.zip",
+                "hash": {
+                    "mode": "download"
+                }
+            }
+        }
+    }
+}

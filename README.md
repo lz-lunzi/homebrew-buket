@@ -61,6 +61,34 @@ Homebrew Tap 仓库，包含实用工具的 Casks 和 Formulas
 - 实时代码分析：自动检测代码问题并提供优化建议
 - AI 辅助调试：智能诊断错误并提供解决方案
 
+### Cursor CLI - 终端 AI 编程智能体
+
+[Cursor CLI](https://cursor.com/docs/cli)（命令 `agent` / `cursor-agent`）把 Cursor 编辑器里的 Agent 能力搬进终端，交互式会话与非交互模式两用。
+
+**主要功能：**
+- Agent / Plan / Ask 三种模式，与编辑器一致
+- 非交互模式 `agent -p "..."`：脚本与 CI 自动化
+- 会话管理：`agent ls` / `agent resume` / `--continue`
+- Cloud Agent 移交：消息前加 `&`，网页/手机接着跑
+- 沙箱控制与 sudo 密码安全传递
+
+**安装（macOS、Linux、WSL）：**
+
+```bash
+curl https://cursor.com/install -fsS | bash
+```
+
+**安装（Windows，本 bucket）：**
+
+```powershell
+scoop bucket add mybucket https://github.com/lz-lunzi/homebrew-buket
+scoop install cursor-cli
+```
+
+或官方安装脚本（非 Scoop）：`irm 'https://cursor.com/install?win32=true' | iex`
+
+> macOS / Linux 由官方 `homebrew/cask/cursor-cli` 提供（`brew install --cask cursor-cli`），本 tap 按规约不重复收录，避免被 auto-retire 弃用。
+
 ### v2rayN - 多平台代理客户端
 
 [v2rayN](https://github.com/2dust/v2rayN) 是一款支持多平台的 GUI 代理客户端，支持 Xray 和 sing-box 等核心。
@@ -239,6 +267,7 @@ brew install litellm
 - [Z Code 官网](https://zcode-ai.com/cn)
 - [Quotio GitHub](https://github.com/nguyenphutrong/quotio)
 - [CodeBuddy 官网](https://www.codebuddy.ai/ide)
+- [Cursor CLI 文档](https://cursor.com/docs/cli)
 - [v2rayN GitHub](https://github.com/2dust/v2rayN)
 - [Qoder CLI 文档](https://docs.qoder.com/cli)
 - [LiteLLM GitHub](https://github.com/BerriAI/litellm)
