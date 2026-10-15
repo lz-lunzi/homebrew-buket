@@ -25,9 +25,8 @@ class Vscode < Formula
   depends_on :linux
 
   def install
-    ohai "buildpath listing: #{Dir[buildpath/'*'].inspect}"
-    appdir = Dir[buildpath/"VSCode-linux-*"].first
-    ohai "appdir: #{appdir.inspect}"
+    # Homebrew may already strip the single top-level dir on unpack; fall back to buildpath.
+    appdir = Dir[buildpath/"VSCode-linux-*"].first || buildpath
     libexec.install Dir[appdir/"*"]
     bin.install_symlink libexec/"bin/code" => "code"
     bin.install_symlink libexec/"bin/code-tunnel" => "code-tunnel"
