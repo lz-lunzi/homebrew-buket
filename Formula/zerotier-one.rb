@@ -23,7 +23,7 @@ class ZerotierOne < Formula
   end
 
   def install
-    # Homebrew 无 .deb 解包支持，手动 ar + tar 解出（同 visual-studio-code）。
+    # Homebrew 无 .deb 解包支持，手动 ar + tar 解出（同 vscode）。
     deb = Dir["*.deb"].first
     odie "构建目录中未找到 deb 文件" unless deb
 

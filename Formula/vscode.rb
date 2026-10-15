@@ -43,7 +43,7 @@ class Vscode < Formula
       Name=Visual Studio Code
       Comment=Code Editing. Redefined.
       GenericName=Text Editor
-      Exec=#{bin}/code %F
+      Exec=#{bin}/code --ozone-platform=wayland %F
       Icon=#{share}/pixmaps/vscode.png
       Type=Application
       StartupNotify=false
@@ -54,7 +54,7 @@ class Vscode < Formula
 
       [Desktop Action new-empty-window]
       Name=New Empty Window
-      Exec=#{bin}/code --new-window %F
+      Exec=#{bin}/code --ozone-platform=wayland --new-window %F
       Icon=#{share}/pixmaps/vscode.png
     EOS
   end
@@ -62,6 +62,8 @@ class Vscode < Formula
   def caveats
     <<~EOS
       GUI 启动需系统提供桌面库（libgtk-3、libnss3、libasound2 等）。
+      桌面入口默认强制原生 Wayland（--ozone-platform=wayland，禁止 X11/XWayland）。
+      Xorg 会话下如需回退 X11，编辑 #{share}/applications/code.desktop 去掉该参数。
       容器 / root 下启动报 chrome-sandbox 权限错误时，加 `code --no-sandbox`：
         sudo chown root:root #{libexec}/chrome-sandbox && sudo chmod 4755 #{libexec}/chrome-sandbox
     EOS

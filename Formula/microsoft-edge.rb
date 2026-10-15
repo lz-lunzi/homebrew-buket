@@ -40,7 +40,8 @@ class MicrosoftEdge < Formula
     applications.install pkg/"usr/share/applications/microsoft-edge.desktop"
     applications.install pkg/"usr/share/applications/com.microsoft.Edge.desktop"
     inreplace applications.glob("*.desktop"),
-              "Exec=/usr/bin/microsoft-edge-stable", "Exec=#{bin}/microsoft-edge-stable"
+              "Exec=/usr/bin/microsoft-edge-stable",
+              "Exec=#{bin}/microsoft-edge-stable --ozone-platform=wayland"
     inreplace applications.glob("*.desktop"),
               "Icon=microsoft-edge", "Icon=#{libexec}/product_logo_256.png"
 
@@ -51,6 +52,8 @@ class MicrosoftEdge < Formula
   def caveats
     <<~EOS
       运行需系统提供的桌面库（libgtk-3、libnss3、libasound2 等），请用系统包管理器安装。
+      桌面入口默认强制原生 Wayland（--ozone-platform=wayland，禁止 X11/XWayland）。
+      Xorg 会话下如需回退 X11，编辑 #{share}/applications/*.desktop 去掉该参数。
       若启动报 msedge-sandbox 权限错误（SUID sandbox helper），可执行：
         sudo chown root:root #{libexec}/msedge-sandbox && sudo chmod 4755 #{libexec}/msedge-sandbox
       或临时使用 `microsoft-edge --no-sandbox`。
