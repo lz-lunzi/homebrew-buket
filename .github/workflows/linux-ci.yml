@@ -34,7 +34,7 @@ jobs:
       - name: Install and test Linux-capable formulae
         run: |
           # Multi-arch binary formulae: the Linux-specific risk surface.
-          formulae=(bifrost cline docker-engine kilocode multica-cli octop octopus omp orca prime-agent qodercli trae-cli vscode)
+          formulae=(bifrost cline docker-engine github-store kilocode microsoft-edge multica-cli octop octopus omp orca prime-agent qodercli trae-cli vscode)
           failed=()
           for f in "${formulae[@]}"; do
             echo "==> $f"
@@ -43,7 +43,7 @@ jobs:
               continue
             fi
             # Only formulas with a test block can be tested.
-            if grep -q 'def test' "Formula/$f.rb" && ! brew test "$GITHUB_REPOSITORY/$f"; then
+            if grep -q 'test do' "Formula/$f.rb" && ! brew test "$GITHUB_REPOSITORY/$f"; then
               failed+=("$f (test)")
             fi
           done

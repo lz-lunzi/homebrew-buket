@@ -57,7 +57,7 @@ class MicrosoftEdge < Formula
     EOS
   end
 
-  def test
+  test do
     assert_match version.to_s, shell_output("#{bin}/microsoft-edge --version")
   end
 end

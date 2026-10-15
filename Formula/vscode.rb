@@ -33,6 +33,30 @@ class Vscode < Formula
 
     bash_completion.install libexec/"resources/completions/bash/code"
     zsh_completion.install libexec/"resources/completions/zsh/_code"
+
+    # 图标 + 桌面入口，使 code 出现在应用菜单/停靠栏
+    (share/"pixmaps").install libexec/"resources/app/resources/linux/code.png" => "vscode.png"
+    applications = share/"applications"
+    applications.mkpath
+    (applications/"code.desktop").write <<~EOS
+      [Desktop Entry]
+      Name=Visual Studio Code
+      Comment=Code Editing. Redefined.
+      GenericName=Text Editor
+      Exec=#{bin}/code %F
+      Icon=#{share}/pixmaps/vscode.png
+      Type=Application
+      StartupNotify=false
+      StartupWMClass=code
+      Categories=Development;TextEditor;IDE;
+      MimeType=text/plain;inode/directory;application/x-code-workspace;
+      Actions=new-empty-window;
+
+      [Desktop Action new-empty-window]
+      Name=New Empty Window
+      Exec=#{bin}/code --new-window %F
+      Icon=#{share}/pixmaps/vscode.png
+    EOS
   end
 
   def caveats
