@@ -10,6 +10,8 @@ class PiCodingAgent < Formula
   license "MIT"
 
   depends_on "node"
+  depends_on "fd"
+  depends_on "ripgrep"
 
   def install
     system "npm", "install", *std_npm_args
