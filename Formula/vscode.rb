@@ -71,6 +71,8 @@ class Vscode < Formula
       如启动报 chrome-sandbox 权限错误（属主非 root 时会出现），执行：
         sudo chown root:root #{libexec}/chrome-sandbox
       或临时加 `code --no-sandbox` 绕过（不推荐，降低安全性）。
+      装中文语言包后界面仍是英文：编辑 ~/.vscode/argv.json 加一行 "locale": "zh-cn"，
+      并完全重启 VSCode（argv.json 仅在启动时读取）。
     EOS
   end
 
