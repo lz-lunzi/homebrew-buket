@@ -1,0 +1,50 @@
+class Vscode < Formula
+  desc "微软官方代码编辑器（Linux 官方构建）"
+  homepage "https://code.visualstudio.com/"
+  version "1.141.2"
+  license "MIT"
+
+  livecheck do
+    url "https://update.code.visualstudio.com/api/releases/stable"
+    strategy :json do |json|
+      json.first
+    end
+  end
+
+  on_linux do
+    on_arm do
+      url "https://vscode.download.prss.microsoft.com/dbazure/download/stable/16507d91be0dc1ce4f94c04d4d0430210b8685d9/code-stable-arm64-1791980381.tar.gz"
+      sha256 "75f365cc814a1239f63c1782ff5478054bb728d6468db442ec06a32fa579b2ec"
+    end
+    on_intel do
+      url "https://vscode.download.prss.microsoft.com/dbazure/download/stable/16507d91be0dc1ce4f94c04d4d0430210b8685d9/code-stable-x64-1791980416.tar.gz"
+      sha256 "e4128203adfe936e57b0f53b4abdde4a006b0e15ccf0ea35cf8f1201b3afde6c"
+    end
+  end
+
+  depends_on :linux
+
+  def install
+    ohai "buildpath listing: #{Dir[buildpath/'*'].inspect}"
+    appdir = Dir[buildpath/"VSCode-linux-*"].first
+    ohai "appdir: #{appdir.inspect}"
+    libexec.install Dir[appdir/"*"]
+    bin.install_symlink libexec/"bin/code" => "code"
+    bin.install_symlink libexec/"bin/code-tunnel" => "code-tunnel"
+
+    bash_completion.install libexec/"resources/completions/bash/code"
+    zsh_completion.install libexec/"resources/completions/zsh/_code"
+  end
+
+  def caveats
+    <<~EOS
+      GUI 启动需系统提供桌面库（libgtk-3、libnss3、libasound2 等）。
+      容器 / root 下启动报 chrome-sandbox 权限错误时，加 `code --no-sandbox`：
+        sudo chown root:root #{libexec}/chrome-sandbox && sudo chmod 4755 #{libexec}/chrome-sandbox
+    EOS
+  end
+
+  test do
+    assert_match version.to_s, shell_output("#{bin}/code --version")
+  end
+end
