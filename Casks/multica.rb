@@ -1,13 +1,13 @@
 cask "multica" do
-  version "0.6.1"
+  version "0.6.2"
 
   on_arm do
-    sha256 "3d00a6d3753b9825c5546bdf9a7f9e19a5f27e6cee60d3499a363de72b38418b"
+    sha256 "dd68b700168664c0aa0d5e94fe8efcbdd12f3e27d54e019c42c748ff7fead290"
 
     url "https://github.com/multica-ai/multica/releases/download/v#{version}/multica-desktop-#{version}-mac-arm64.dmg"
   end
   on_intel do
-    sha256 "b318a02f6410d05cc8444584ca97b623f33858b099b1d254fd353d2fe8499b80"
+    sha256 "292bcdc381a9cd570fe269db20825c9f460901fac0d32c5de8a499408f2e9947"
 
     url "https://github.com/multica-ai/multica/releases/download/v#{version}/multica-desktop-#{version}-mac-x64.dmg"
   end
