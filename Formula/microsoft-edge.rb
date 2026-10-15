@@ -51,8 +51,8 @@ class MicrosoftEdge < Formula
   def caveats
     <<~EOS
       运行需系统提供的桌面库（libgtk-3、libnss3、libasound2 等），请用系统包管理器安装。
-      若启动报 chrome-sandbox 权限错误，可执行：
-        sudo chown root:root #{libexec}/chrome-sandbox && sudo chmod 4755 #{libexec}/chrome-sandbox
+      若启动报 msedge-sandbox 权限错误（SUID sandbox helper），可执行：
+        sudo chown root:root #{libexec}/msedge-sandbox && sudo chmod 4755 #{libexec}/msedge-sandbox
       或临时使用 `microsoft-edge --no-sandbox`。
     EOS
   end
