@@ -61,14 +61,14 @@ class Virtualbox < Formula
     <<~EOS
       VirtualBox 需要 root 加载内核模块 vboxdrv 并创建 /dev/vboxdrv，Homebrew
       无权限自动完成。请手动执行一次（会提示输入 sudo 密码）：
-        sudo #{opt_libexec}/vboxdrv.sh setup
-
-      若使用 USB 设备，可将当前用户加入 vboxusers 组后重新登录：
+        sudo env INSTALL_DIR=#{opt_libexec} LD_LIBRARY_PATH=#{opt_libexec} \
+          #{opt_libexec}/vboxdrv.sh setup
+      （重装/升级后需重新执行；当前用户需在 vboxusers 组内才能访问设备：）
         sudo groupadd -f vboxusers && sudo usermod -aG vboxusers "$USER"
 
-      重装/升级后需重新执行 vboxdrv.sh setup。若内核头文件缺失导致编译失败，
-      请先安装对应发行版的内核头（如 linux-headers / kernel-devel）。
-      未加载内核模块时 GUI 仍可启动，但无法开机任何虚拟机。
+      若内核头文件缺失导致编译失败，请先安装对应发行版的内核头
+      （如 linux-headers / kernel-devel）。未加载内核模块时 GUI 仍可启动，
+      但无法开机任何虚拟机。usermod 加组后需注销重登生效。
     EOS
   end
 
