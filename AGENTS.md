@@ -45,6 +45,20 @@ brew install <formula>
 brew install --cask <cask>
 ```
 
+## 本机软件统一 Brew 维护原则（mac + Linux）
+
+**mac 和 Linux 两平台统一用 Homebrew 维护软件**（Windows 仍走 Scoop）。架构范围：mac 全部 M 系列即 arm64 only；Linux 目前只考虑 x86_64，暂无 ARM Linux。
+
+所有机器上软件一律由 brew 唯一维护，禁止 npm -g、pip --user、手动二进制、wrapper 脚本等第二份副本。安装/升级时按以下优先级判定来源：
+
+1. **官方有且是同一软件且覆盖本机平台** → 用官方裸名（`brew install <name>`）。
+2. **重名不同物**（官方同名包是别的软件/项目，只是撞名）→ 不算重复，保留本 tap，用全名 `lz-lunzi/buket/<name>` 装卸升级。
+3. **官方只收录部分平台**（如 core 只收录了 mac 版，Linux 没有）→ 缺失平台侧用本 tap；同名软件两平台来源不同属正常，升级时各侧各管。
+4. **官方滞后需跟踪最新版** → 登记到 `.github/workflows/auto-retire.yml` 例外名单，用全名升级（如 pi-coding-agent）。
+- **已有污染清理**：发现 `which <cmd>` 指向非 brew 路径时，删除该副本，`hash -r` 后确认 `which` 指向 brew 路径。
+- **版本一致性**：mac / Linux 同名软件版本应一致，以 brew 侧为准；升级用 `brew upgrade`，不要绕过 brew 单独升一份。
+- **例外记录**：brew 及官方都没有的软件才允许其他渠道安装，但要在本文件记录原因和路径。
+
 ## Tap 白名单
 
 本机 Homebrew 只允许 `lz-lunzi/homebrew-buket` 一个第三方 tap，其他一律禁止添加：
