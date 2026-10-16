@@ -72,10 +72,11 @@ Homebrew Tap 仓库，包含实用工具的 Casks 和 Formulas
 - Cloud Agent 移交：消息前加 `&`，网页/手机接着跑
 - 沙箱控制与 sudo 密码安全传递
 
-**安装（macOS、Linux、WSL）：**
+**安装（macOS arm64 / Linux，本 tap 的 Formula）：**
 
 ```bash
-curl https://cursor.com/install -fsS | bash
+brew tap lz-lunzi/homebrew-buket
+brew install cursor-cli
 ```
 
 **安装（Windows，本 bucket）：**
@@ -85,9 +86,37 @@ scoop bucket add mybucket https://github.com/lz-lunzi/homebrew-buket
 scoop install cursor-cli
 ```
 
-或官方安装脚本（非 Scoop）：`irm 'https://cursor.com/install?win32=true' | iex`
+**安装（官方脚本，全平台，含 WSL / Intel Mac）：**
 
-> macOS / Linux 由官方 `homebrew/cask/cursor-cli` 提供（`brew install --cask cursor-cli`），本 tap 按规约不重复收录，避免被 auto-retire 弃用。
+```bash
+curl https://cursor.com/install -fsS | bash        # macOS / Linux / WSL
+```
+
+```powershell
+irm 'https://cursor.com/install?win32=true' | iex   # Windows PowerShell
+```
+
+> Formula 只覆盖 macOS arm64 + Linux x86_64/arm64（官方仅提供这些 unix 构建）；
+> Intel Mac 与 Windows 未在本 tap 收录的部分由官方安装脚本或
+> `homebrew/cask/cursor-cli` 提供。CLI 身份数据在 `~/.config/cursor-agent`，
+> 可用 `AGENT_CLI_CREDENTIAL_STORE=file` 改存文件而非系统 keychain。
+
+### Pi Coding Agent + SoL-Pi - 高效的终端 AI 编码智能体
+
+[Pi](https://github.com/earendil-works/pi) 是终端 AI 编码智能体。Pi 本体在 `homebrew/core` 有收录（版本滞后时本 tap 跟 npm latest），本 tap 另提供扩展 [SoL-Pi](https://github.com/NVlabs/SoL-Pi)（NVlabs 出品，减少重复模型轮次、上下文回放和超长日志读取）。
+
+**安装：**
+
+```bash
+brew install lz-lunzi/buket/pi-coding-agent   # 本 tap：跟 npm latest（1.3.0）
+# 或 brew install pi-coding-agent              # homebrew/core 版本（1.2.0，可能滞后）
+brew install sol-pi                            # 本 tap：SoL-Pi 扩展源码
+pi install "$(brew --prefix sol-pi)" --approve   # 注册到 Pi（写入 ~/.pi/agent/）
+```
+
+注册只需一次；`brew upgrade sol-pi` 后需重新执行 `pi install`。启用机制需写 `~/.pi/agent/sol-pi.json`，模板见 `$(brew --prefix sol-pi)/sol-pi.example.json`。
+
+> 上游针对 pi `0.85.1` 测试，core 版本可能更新；加载失败请等上游适配。需要 Node.js ≥ 22.19。
 
 ### v2rayN - 多平台代理客户端
 

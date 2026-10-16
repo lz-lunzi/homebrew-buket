@@ -54,6 +54,10 @@ jobs:
                 echo "  $name: intentionally newer than official, skip retirement"
                 return 0
                 ;;
+              formula:pi-coding-agent)  # tap tracks npm latest; homebrew/core lags behind
+                echo "  $name: intentionally newer than official, skip retirement"
+                return 0
+                ;;
             esac
             local url="$API_BASE/$kind/$name.json"
             local code
