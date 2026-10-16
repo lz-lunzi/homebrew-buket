@@ -5,8 +5,8 @@
     "license": "MIT",
     "architecture": {
         "64bit": {
-            "url": "https://github.com/can1357/oh-my-pi/releases/download/v18.10.4/omp-windows-x64.exe",
-            "hash": "391744ed751f56742c85d8fbf2eb7dcb800b83a0eaf6a650e6cae70d29776d44"
+            "url": "https://github.com/can1357/oh-my-pi/releases/download/v18.11.1/omp-windows-x64.exe",
+            "hash": "fbb6818b571cfec212936ead855a6044a4af7a8f8eca053a15cfd6487647a53c"
         }
     },
     "bin": [
