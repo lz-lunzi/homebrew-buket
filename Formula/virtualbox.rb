@@ -26,15 +26,34 @@ class Virtualbox < Formula
       libexec.install Dir["*"].reject { |f| f.end_with?(".tar.bz2") }
     end
 
+    # 官方二进制 RPATH 硬编码 /opt/VirtualBox，装到 brew 目录后需环境变量补偿
     %w[VirtualBox VBoxManage VBoxHeadless VBoxSDL VBoxBalloonCtrl VBoxAutostart
        VBoxBugReport VBoxDTrace].each do |exe|
-      bin.install_symlink libexec/exe if (libexec/exe).exist?
+      next unless (libexec/exe).exist?
+      (bin/exe).write <<~SH
+        #!/bin/sh
+        export VBOX_APP_HOME="#{libexec}"
+        export LD_LIBRARY_PATH="#{libexec}${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+        export QT_PLUGIN_PATH="#{libexec}/plugins${QT_PLUGIN_PATH:+:$QT_PLUGIN_PATH}"
+        exec "#{libexec}/#{exe}" "$@"
+      SH
     end
 
+    # 桌面入口：官方 Exec=VirtualBox（无绝对路径），图标在 icons/ 多尺寸目录
     if (libexec/"virtualbox.desktop").exist?
       (share/"applications").install libexec/"virtualbox.desktop"
       inreplace share/"applications/virtualbox.desktop",
-                "Exec=/usr/bin/VirtualBox", "Exec=#{bin}/VirtualBox"
+                "Exec=VirtualBox %U", "Exec=#{bin}/VirtualBox %U"
+    end
+    if (libexec/"icons").directory?
+      (libexec/"icons").each_child do |d|
+        next unless d.directory?
+        dir = share/"icons/hicolor/#{d.basename}"
+        pngs = Dir[d/"virtualbox.png"]
+        (dir.install pngs) if pngs.any?
+        svg = d/"virtualbox.svg"
+        (dir.install svg) if svg.exist?
+      end
     end
   end
 
@@ -49,6 +68,7 @@ class Virtualbox < Formula
 
       重装/升级后需重新执行 vboxdrv.sh setup。若内核头文件缺失导致编译失败，
       请先安装对应发行版的内核头（如 linux-headers / kernel-devel）。
+      未加载内核模块时 GUI 仍可启动，但无法开机任何虚拟机。
     EOS
   end
 
