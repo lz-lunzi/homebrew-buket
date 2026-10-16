@@ -1,5 +1,5 @@
 {
-    "version": "18.10.4",
+    "version": "18.11.1",
     "description": "Oh My Pi (OMP) — 终端 AI 编程代理，支持 hash-anchored edits、LSP、Python、浏览器工具、子代理",
     "homepage": "https://omp.sh",
     "license": "MIT",
