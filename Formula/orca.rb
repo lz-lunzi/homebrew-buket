@@ -40,6 +40,21 @@ class Orca < Formula
     # (CI containers, systems without libfuse) at a small startup cost.
       libexec.install Dir.glob("orca-linux*.AppImage").first => "orca.AppImage"
       (bin/"orca").write_env_script libexec/"orca.AppImage", APPIMAGE_EXTRACT_AND_RUN: "1"
+
+      # Extract .desktop and icons so the app shows up in application launchers
+      # ponytail: extract at build time; if upstream ships .desktop alongside
+      # AppImage assets, install directly instead
+      ENV["APPIMAGE_EXTRACT_AND_RUN"] = "1"
+      chmod "+x", libexec/"orca.AppImage"
+      system libexec/"orca.AppImage", "--appimage-extract", "orca-ide.desktop"
+      desktop = Pathname(Dir.pwd)/"squashfs-root/orca-ide.desktop"
+      inreplace desktop, "Exec=AppRun %U", "Exec=#{bin}/orca %U"
+      (share/"applications").install desktop
+      rm_r "squashfs-root"
+
+      system libexec/"orca.AppImage", "--appimage-extract", "usr/share/icons/hicolor/512x512/apps/orca-ide.png"
+      (share/"icons/hicolor/512x512/apps").install "squashfs-root/usr/share/icons/hicolor/512x512/apps/orca-ide.png"
+      rm_r "squashfs-root"
     end
   end
 
