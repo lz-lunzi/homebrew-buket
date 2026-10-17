@@ -53,8 +53,10 @@ class MicrosoftEdge < Formula
       运行需系统提供的桌面库（libgtk-3、libnss3、libasound2 等），请用系统包管理器安装。
       桌面入口默认强制原生 Wayland（--ozone-platform=wayland，禁止 X11/XWayland）。
       Xorg 会话下如需回退 X11，编辑 #{share}/applications/*.desktop 去掉该参数。
-      首次安装/升级后必须修复 SUID 沙盒权限，否则点击链接无法唤起 Edge（进程启动即崩溃）：
-        sudo chown root:root #{libexec}/msedge-sandbox && sudo chmod 4755 #{libexec}/msedge-sandbox
+      Ubuntu 23.10+ 限制非特权 user namespace，需一次性装 AppArmor profile 才能启用沙盒
+      （否则启动即崩溃，点击链接无法唤起 Edge）。profile 覆盖所有版本，升级无需重做：
+        sudo install -m644 #{HOMEBREW_LIBRARY}/Taps/lz-lunzi/homebrew-buket/homebrew/apparmor/brew-chromium /etc/apparmor.d/
+        sudo apparmor_parser -r /etc/apparmor.d/brew-chromium
       不要用 `microsoft-edge --no-sandbox` 绕过，等于关闭安全沙盒。
     EOS
   end

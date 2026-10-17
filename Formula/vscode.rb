@@ -58,10 +58,6 @@ class Vscode < Formula
       Exec=#{bin}/code --ozone-platform=wayland --new-window %F
       Icon=#{share}/pixmaps/vscode.png
     EOS
-
-    # chrome-sandbox 需 root 属主 + SUID 位，否则 GUI 启动直接崩溃（FATAL: SUID sandbox helper）
-    # 属主仍为安装用户时（多用户/容器环境常见）还需：sudo chown root:root 该文件
-    chmod 04755, libexec/"chrome-sandbox"
   end
 
   def caveats
@@ -69,9 +65,11 @@ class Vscode < Formula
       GUI 启动需系统提供桌面库（libgtk-3、libnss3、libasound2 等）。
       桌面入口默认强制原生 Wayland（--ozone-platform=wayland，禁止 X11/XWayland）。
       Xorg 会话下如需回退 X11，编辑 #{share}/applications/code.desktop 去掉该参数。
-      如启动报 chrome-sandbox 权限错误（属主非 root 时会出现），执行：
-        sudo chown root:root #{libexec}/chrome-sandbox
-      或临时加 `code --no-sandbox` 绕过（不推荐，降低安全性）。
+      Ubuntu 23.10+ 限制非特权 user namespace，需一次性装 AppArmor profile 才能启用沙盒
+      （否则启动报 SUID sandbox helper 错误）。profile 覆盖所有版本，升级无需重做：
+        sudo install -m644 #{HOMEBREW_LIBRARY}/Taps/lz-lunzi/homebrew-buket/homebrew/apparmor/brew-chromium /etc/apparmor.d/
+        sudo apparmor_parser -r /etc/apparmor.d/brew-chromium
+      不要用 `code --no-sandbox` 绕过，等于关闭安全沙盒。
       装中文语言包后界面仍是英文：编辑 ~/.vscode/argv.json 加一行 "locale": "zh-cn"，
       并完全重启 VSCode（argv.json 仅在启动时读取）。
     EOS
