@@ -1,0 +1,42 @@
+{
+    "version": "0.9.0",
+    "description": "Open-source agent harness for autonomous coding crews (by Kiro)",
+    "homepage": "https://kiro.dev/crew/",
+    "license": "Apache-2.0",
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/kirodotdev/KiroCrew/releases/download/v0.9.0/KiroCrew-0.9.0-Setup-x64.exe#/dl.7z",
+            "hash": "3093bcbe9f0de9279478e3ef410e65fb2ef33850d1fd8ef50281110307415a61",
+            "pre_install": [
+                "Expand-7zipArchive \"$dir\\`$PLUGINSDIR\\app-64.7z\" \"$dir\"",
+                "Remove-Item \"$dir\\`$*\", \"$dir\\Uninstall*\" -Force -Recurse"
+            ]
+        }
+    },
+    "bin": "Kiro Crew.exe",
+    "shortcuts": [
+        [
+            "Kiro Crew.exe",
+            "Kiro Crew"
+        ]
+    ],
+    "checkver": {
+        "url": "https://api.github.com/repos/kirodotdev/KiroCrew/releases/latest",
+        "jsonpath": "$.tag_name",
+        "regex": "v?([\\d.]+)"
+    },
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/kirodotdev/KiroCrew/releases/download/v$version/KiroCrew-$version-Setup-x64.exe#/dl.7z"
+            }
+        }
+    },
+    "notes": [
+        "Kiro Crew 已安装！",
+        "",
+        "  - Electron 桌面应用：Kiro Crew.exe",
+        "  - Agent 会话、可安装 skills、schedule、issue radar 均在应用内管理",
+        "  - 官网：https://kiro.dev/crew/"
+    ]
+}
