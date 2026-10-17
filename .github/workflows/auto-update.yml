@@ -44,6 +44,7 @@ jobs:
           ruby homebrew/scripts/update_multiarch.rb Formula/kilocode.rb Kilo-Org/kilocode
           ruby homebrew/scripts/update_multiarch.rb Formula/prime-agent.rb PrimeIntellect-ai/prime-agent
           ruby homebrew/scripts/update_multiarch.rb Formula/orca.rb stablyai/orca
+          ruby homebrew/scripts/update_multiarch.rb Formula/kirocrew.rb kirodotdev/KiroCrew
           ruby homebrew/scripts/update_multiarch.rb Formula/multica-cli.rb multica-ai/multica
           ruby homebrew/scripts/update_multiarch.rb Formula/flclash.rb chen08209/FlClash
           ruby homebrew/scripts/update_trae.rb Formula/trae-cli.rb
