@@ -1,7 +1,7 @@
 class Vscode < Formula
   desc "微软官方代码编辑器（Linux 官方构建）"
   homepage "https://code.visualstudio.com/"
-  version "1.141.2"
+  version "1.142.0"
   license "MIT"
 
   # 常量避免 LivecheckUrlSymbol 把它误判为 stable url（stable 在 on_* 内）
@@ -16,12 +16,12 @@ class Vscode < Formula
 
   on_linux do
     on_arm do
-      url "https://vscode.download.prss.microsoft.com/dbazure/download/stable/16507d91be0dc1ce4f94c04d4d0430210b8685d9/code-stable-arm64-1791980381.tar.gz"
-      sha256 "75f365cc814a1239f63c1782ff5478054bb728d6468db442ec06a32fa579b2ec"
+      url "https://vscode.download.prss.microsoft.com/dbazure/download/stable/6d62b1d5dace93a33b3a6d3eca1317bd5e15bcb1/code-stable-arm64-1792034875.tar.gz"
+      sha256 "cb4ce5183a29b1a13aeb6409d5430c896fa35aad21097be1f874fbb4cf1e7e62"
     end
     on_intel do
-      url "https://vscode.download.prss.microsoft.com/dbazure/download/stable/16507d91be0dc1ce4f94c04d4d0430210b8685d9/code-stable-x64-1791980416.tar.gz"
-      sha256 "e4128203adfe936e57b0f53b4abdde4a006b0e15ccf0ea35cf8f1201b3afde6c"
+      url "https://vscode.download.prss.microsoft.com/dbazure/download/stable/6d62b1d5dace93a33b3a6d3eca1317bd5e15bcb1/code-stable-x64-1792034917.tar.gz"
+      sha256 "fcc1ccb435685adcc748287bbde524589569deedb6b4ad5560071583cbe00ae0"
     end
   end
 

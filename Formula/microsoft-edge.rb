@@ -2,8 +2,8 @@ class MicrosoftEdge < Formula
   desc "微软官方 Chromium 内核网页浏览器"
   homepage "https://www.microsoft.com/edge"
   url "https://packages.microsoft.com/repos/edge/pool/main/m/microsoft-edge-stable/microsoft-edge-stable_#{version}-1_amd64.deb"
-  version "155.0.4283.45"
-  sha256 "35ac88189ed91b60cff446fb6020ca60513ce20f985010d3c5b996115e3ec4a4"
+  version "155.0.4283.62"
+  sha256 "3e53834d9d6e505bc57e6bff44d92cfe8cf0bed9064e88efc5b0d8f1c75f70fa"
   license :cannot_represent
 
   livecheck do

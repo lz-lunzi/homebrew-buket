@@ -1,7 +1,7 @@
 class Multica < Formula
   desc "Desktop app for the Multica local agent runtime and management platform"
   homepage "https://github.com/multica-ai/multica"
-  version "0.6.2"
+  version "0.6.3"
   license "Apache-2.0"
 
   livecheck do
@@ -13,12 +13,12 @@ class Multica < Formula
 
   on_linux do
     on_arm do
-      url "https://github.com/multica-ai/multica/releases/download/v0.6.2/multica-desktop-0.6.2-linux-arm64.AppImage"
-      sha256 "16e3ebdc6e550782f962681eff2fa0927dfeca50402373b01f25e7a5bdff86c9"
+      url "https://github.com/multica-ai/multica/releases/download/v0.6.3/multica-desktop-0.6.3-linux-arm64.deb"
+      sha256 "f3febe2584d6666890a05b6334e65f2a761043b2ea4ccbdee350f763944b7a89"
     end
     on_intel do
-      url "https://github.com/multica-ai/multica/releases/download/v0.6.2/multica-desktop-0.6.2-linux-x86_64.AppImage"
-      sha256 "8cb6097d2dce90d5518f06b68d6c4aec2b38e9edfe0b84533b62b03a5a8f0e3b"
+      url "https://github.com/multica-ai/multica/releases/download/v0.6.3/multica-desktop-0.6.3-linux-x86_64.rpm"
+      sha256 "d7143b0299d95389fdd31db02e72b6fc7a08fb3516f0747aec9866a64bb87fdd"
     end
   end
 
