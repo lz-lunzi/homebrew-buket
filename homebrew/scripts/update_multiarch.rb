@@ -58,7 +58,7 @@ parsed = assets.map do |asset|
   [asset, m[:pkg], m[:arch]]
 end.compact
 
-pair_re = /^(\s*)url "([^"]+)"\n(\s*)sha256 "[^"]+"/
+pair_re = /^(\s*)url "([^"]+)"\n(\s*)sha256 (?:"[^"]+"|:no_check)/
 
 parsed.each do |asset, pkg, arch|
 
@@ -72,6 +72,11 @@ parsed.each do |asset, pkg, arch|
   line_m = candidates.find do |cm|
     line = cm[2]
     next false unless line.include?(pkg) && line.include?(arch)
+
+    # Extension guard: an asset must not claim a url line ending in a
+    # different extension (e.g. KiroCrew-arm64.dmg vs -arm64.AppImage).
+    asset_ext = asset["name"][/\.[^.]+\z/]
+    next false if asset_ext && !line.end_with?(asset_ext)
 
     parsed.none? do |_, pkg2, arch2|
       next false if pkg2 == pkg && arch2 == arch

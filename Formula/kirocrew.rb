@@ -11,23 +11,23 @@ class Kirocrew < Formula
 
   on_macos do
     on_arm do
-      url "https://github.com/kirodotdev/KiroCrew/releases/download/v#{version}/KiroCrew-#{version}-arm64-mac.zip"
-      sha256 :no_check
+      url "https://github.com/kirodotdev/KiroCrew/releases/download/v0.9.0/KiroCrew-0.9.0-arm64-mac.zip"
+      sha256 "35fbe884b7b53d6a28fb9e980634c7030e3db1c9e325c9190627f182380e6afd"
     end
     on_intel do
-      url "https://github.com/kirodotdev/KiroCrew/releases/download/v#{version}/KiroCrew-#{version}-x64-mac.zip"
-      sha256 :no_check
+      url "https://github.com/kirodotdev/KiroCrew/releases/download/v0.9.0/KiroCrew-0.9.0-x64-mac.zip"
+      sha256 "1318dc792d8613f8efffda0d05d3c140a49dad0378daaa3a3b3d0a0d8c655a61"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/kirodotdev/KiroCrew/releases/download/v#{version}/KiroCrew-#{version}-arm64.AppImage"
-      sha256 :no_check
+      url "https://github.com/kirodotdev/KiroCrew/releases/download/v0.9.0/KiroCrew-0.9.0-arm64.AppImage"
+      sha256 "e3f844ddb4e0c8f1c78084764e80f33be2e3be46dfd51036cbbd00d900f45106"
     end
     on_intel do
-      url "https://github.com/kirodotdev/KiroCrew/releases/download/v#{version}/KiroCrew-#{version}-x86_64.AppImage"
-      sha256 :no_check
+      url "https://github.com/kirodotdev/KiroCrew/releases/download/v0.9.0/KiroCrew-0.9.0-x86_64.AppImage"
+      sha256 "78ed3cf76d26bbe64b06511e0b9f02623dcefee6a9df27bf2020a6f9b2a56a4d"
     end
   end
 

@@ -6,7 +6,7 @@
     "architecture": {
         "64bit": {
             "url": "https://github.com/kirodotdev/KiroCrew/releases/download/v0.9.0/KiroCrew-0.9.0-Setup-x64.exe#/dl.7z",
-            "hash": "3093bcbe9f0de9279478e3ef410e65fb2ef33850d1fd8ef50281110307415a61",
+            "hash": "d20fb87bbfc97f74f6efc17314340e0bb57ffa7c34990d89f3a1aece22509444",
             "pre_install": [
                 "Expand-7zipArchive \"$dir\\`$PLUGINSDIR\\app-64.7z\" \"$dir\"",
                 "Remove-Item \"$dir\\`$*\", \"$dir\\Uninstall*\" -Force -Recurse"
