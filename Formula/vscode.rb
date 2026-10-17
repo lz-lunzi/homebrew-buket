@@ -61,7 +61,7 @@ class Vscode < Formula
 
     # chrome-sandbox 需 root 属主 + SUID 位，否则 GUI 启动直接崩溃（FATAL: SUID sandbox helper）
     # 属主仍为安装用户时（多用户/容器环境常见）还需：sudo chown root:root 该文件
-    chmod 4755, libexec/"chrome-sandbox"
+    chmod 04755, libexec/"chrome-sandbox"
   end
 
   def caveats
