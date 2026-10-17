@@ -30,6 +30,7 @@ class Virtualbox < Formula
     %w[VirtualBox VBoxManage VBoxHeadless VBoxSDL VBoxBalloonCtrl VBoxAutostart
        VBoxBugReport VBoxDTrace].each do |exe|
       next unless (libexec/exe).exist?
+
       (bin/exe).write <<~SH
         #!/bin/sh
         export VBOX_APP_HOME="#{libexec}"
@@ -48,6 +49,7 @@ class Virtualbox < Formula
     if (libexec/"icons").directory?
       (libexec/"icons").each_child do |d|
         next unless d.directory?
+
         dir = share/"icons/hicolor/#{d.basename}"
         pngs = Dir[d/"virtualbox.png"]
         (dir.install pngs) if pngs.any?

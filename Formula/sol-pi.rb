@@ -1,17 +1,18 @@
 class SolPi < Formula
-  desc "SoL-Pi — Pi coding agent token-efficiency extension"
+  desc "Token-efficiency extension for the Pi coding agent (SoL-Pi)"
   homepage "https://github.com/NVlabs/SoL-Pi"
   url "https://github.com/NVlabs/SoL-Pi/archive/41fa7e0e230bedc5e639aed2e7b9cc5698726db1.tar.gz"
   version "0.1.0-41fa7e0"
   sha256 "49f7e5323eeaa866dbe3f8285f5de05b2bf2fb93f03a5c3765f27b11b39e5d15"
   license "MIT"
 
-  depends_on "pi-coding-agent"
-
-  # SoL-Pi has no upstream tags/releases; bump commit + sha256 manually.
   livecheck do
     skip "No upstream releases or tags"
   end
+
+  depends_on "pi-coding-agent"
+
+  # SoL-Pi has no upstream tags/releases; bump commit + sha256 manually.
 
   def install
     prefix.install Dir["*"]

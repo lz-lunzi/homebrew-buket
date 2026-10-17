@@ -1,19 +1,20 @@
 class Octop < Formula
   desc "Self-hosted AI assistant with multi-user, multi-agent support (portable)"
   homepage "https://github.com/TencentCloud/Octop"
-  license "MIT"
   version "1.0.2b6"
+  license "MIT"
 
   livecheck do
-    url "https://github.com/TencentCloud/Octop/releases/latest"
+    url :stable
     strategy :github_latest
   end
 
   on_macos do
     # 官方仅提供 Apple Silicon 构建；Intel Mac 明确拒绝而非报缺失 URL
-      depends_on arch: :arm
+    on_arm do
       url "https://github.com/TencentCloud/Octop/releases/download/v1.0.2b6/Octop-portable-darwin-arm64-1.0.2b6.zip"
-    sha256 "ca7c2c7363e8d976273ac7e31062cd41f7b4d64afd5bb47ccf1e117099361370"
+      sha256 "ca7c2c7363e8d976273ac7e31062cd41f7b4d64afd5bb47ccf1e117099361370"
+    end
   end
 
   on_linux do
@@ -33,7 +34,7 @@ class Octop < Formula
     # 因此优先匹配顶层目录，兜底用当前目录内容
     root = Dir["Octop-*"].first || "."
     libexec.install Dir[File.join(root, "*")]
-  chmod 0755, libexec/"start.sh"
+    chmod 0755, libexec/"start.sh"
     (bin/"octop").write_exec_script libexec/"start.sh"
   end
 

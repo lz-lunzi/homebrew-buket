@@ -1,12 +1,14 @@
 class DockerEngine < Formula
-  desc "Docker Engine 官方静态二进制（dockerd、docker CLI、containerd、runc）"
+  desc "官方静态二进制 Docker Engine（dockerd、docker CLI、containerd、runc）"
   homepage "https://docs.docker.com/engine/install/binaries/"
-  license "Apache-2.0"
+  url "https://download.docker.com/linux/static/stable/x86_64/docker-29.9.0.tgz"
   version "29.9.0"
+  sha256 "33e1ab8b63d14bca449f7a3d30d7f6aa669daa544e60a86b17fec87f61afe2b4"
+  license "Apache-2.0"
 
   livecheck do
     url "https://download.docker.com/linux/static/stable/x86_64/"
-    regex(/docker[._-]v?(\d+(?:\.\d+)+)\.tgz/i)
+    regex(/docker[._-]v?(\d+(?:\.\d+)+)\.t/i)
   end
 
   deprecate! date: "2026-10-13", because: "moved to homebrew/core", replacement_formula: "docker-engine"
@@ -16,8 +18,6 @@ class DockerEngine < Formula
 
   # 默认 x86_64；ARM Linux 在下方 on_linux 块中覆盖
   # （顶层必须存在 url，否则 tap 在 macOS 上 readall 校验失败）
-  url "https://download.docker.com/linux/static/stable/x86_64/docker-29.9.0.tgz"
-  sha256 "33e1ab8b63d14bca449f7a3d30d7f6aa669daa544e60a86b17fec87f61afe2b4"
 
   on_linux do
     on_arm do
@@ -30,7 +30,7 @@ class DockerEngine < Formula
     # 官方静态包结构为 docker/ 目录：dockerd、docker、containerd、runc、
     # containerd-shim-runc-v2、docker-init、docker-proxy、ctr。
     # tgz 只含一个顶层目录，Homebrew stage 会把 cwd 切入其中，
-  # 二进制直接位于 cwd，故两种布局都兼容
+    # 二进制直接位于 cwd，故两种布局都兼容
     bins = Dir["docker/*"]
     bins = Dir["*"] if bins.empty?
     bin.install bins

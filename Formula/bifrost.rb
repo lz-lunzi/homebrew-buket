@@ -1,8 +1,8 @@
 class Bifrost < Formula
   desc "High-performance HTTP/HTTPS/SOCKS5 proxy server written in Rust"
   homepage "https://github.com/bifrost-proxy/bifrost"
-  license "MIT"
   version "0.0.198"
+  license "MIT"
 
   livecheck do
     url :stable
@@ -33,7 +33,7 @@ class Bifrost < Formula
 
   def install
     # 压缩包只含一个顶层目录时，Homebrew stage 会把 cwd 切入该目录，
-  # 因此用递归 glob 同时兼容“有/无顶层目录”两种布局
+    # 因此用递归 glob 同时兼容“有/无顶层目录”两种布局
     bifrost = Dir.glob("**/bifrost").first
     odie "bifrost binary not found in archive" unless bifrost
     bin.install bifrost

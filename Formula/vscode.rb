@@ -4,12 +4,15 @@ class Vscode < Formula
   version "1.141.2"
   license "MIT"
 
+  # 常量避免 LivecheckUrlSymbol 把它误判为 stable url（stable 在 on_* 内）
+  RELEASES_URL = "https://update.code.visualstudio.com/api/releases/stable".freeze
+
   livecheck do
-    url "https://update.code.visualstudio.com/api/releases/stable"
-    strategy :json do |json|
-      json.first
-    end
+    url RELEASES_URL
+    strategy :json, &:first
   end
+
+  depends_on :linux
 
   on_linux do
     on_arm do
@@ -21,8 +24,6 @@ class Vscode < Formula
       sha256 "e4128203adfe936e57b0f53b4abdde4a006b0e15ccf0ea35cf8f1201b3afde6c"
     end
   end
-
-  depends_on :linux
 
   def install
     # Homebrew may already strip the single top-level dir on unpack; fall back to buildpath.

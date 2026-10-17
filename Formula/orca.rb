@@ -1,8 +1,8 @@
 class Orca < Formula
   desc "IDE for orchestrating AI coding agents across terminals and worktrees"
   homepage "https://onorca.dev/"
-  license "MIT"
   version "1.4.224"
+  license "MIT"
 
   livecheck do
     url :stable
@@ -37,7 +37,7 @@ class Orca < Formula
       bin.install_symlink prefix/"Orca.app/Contents/MacOS/Orca" => "orca"
     else
       # AppImages need FUSE at runtime; extract-and-run works everywhere
-    # (CI containers, systems without libfuse) at a small startup cost.
+      # (CI containers, systems without libfuse) at a small startup cost.
       libexec.install Dir.glob("orca-linux*.AppImage").first => "orca.AppImage"
       (bin/"orca").write_env_script libexec/"orca.AppImage", APPIMAGE_EXTRACT_AND_RUN: "1"
 

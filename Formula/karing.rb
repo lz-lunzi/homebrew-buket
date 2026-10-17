@@ -1,8 +1,10 @@
 class Karing < Formula
   desc "Proxy client supporting clash/sing-box routing rules (Linux AppImage)"
   homepage "https://github.com/KaringX/karing"
+  url "https://github.com/KaringX/karing/releases/download/v#{version}/karing_#{version}_linux_amd64.AppImage"
   version "1.2.25.2802"
 
+  sha256 "4cc0d6426f11d9cdf885aa970ac4a9a8d4924240344a13de951b4a9cc5462b90"
   livecheck do
     url :stable
     strategy :github_latest
@@ -11,8 +13,6 @@ class Karing < Formula
   depends_on :linux
 
   # 上游 Linux 仅发布 amd64 AppImage（无 arm64），故不加 on_arm 覆盖。
-  url "https://github.com/KaringX/karing/releases/download/v#{version}/karing_#{version}_linux_amd64.AppImage"
-  sha256 "4cc0d6426f11d9cdf885aa970ac4a9a8d4924240344a13de951b4a9cc5462b90"
 
   def install
     # AppImage 运行依赖 FUSE；APPIMAGE_EXTRACT_AND_RUN=1 让无 libfuse
@@ -33,6 +33,6 @@ class Karing < Formula
   end
 
   test do
-    assert_predicate libexec/"karing.AppImage", :exist?
+    assert_path_exists libexec/"karing.AppImage"
   end
 end

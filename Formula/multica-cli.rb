@@ -1,8 +1,8 @@
 class MulticaCli < Formula
-  desc "Multica CLI — local agent runtime and management tool for the Multica platform"
+  desc "CLI for the Multica local agent runtime and management platform"
   homepage "https://github.com/multica-ai/multica"
-  license "Apache-2.0"
   version "0.6.2"
+  license "Apache-2.0"
 
   livecheck do
     url :stable

@@ -1,8 +1,10 @@
 class Flclash < Formula
   desc "Multi-platform proxy client based on ClashMeta (Linux AppImage)"
   homepage "https://github.com/chen08209/FlClash"
-  license "GPL-3.0-only"
+  url "https://github.com/chen08209/FlClash/releases/download/v0.8.99/FlClash-0.8.99-linux-amd64.AppImage"
   version "0.8.99"
+  sha256 "1c41d0e32c8d1fab4d6d10319574c0f38230a9dcbec125c0b5efa962de28e84a"
+  license "GPL-3.0-only"
 
   livecheck do
     url :stable
@@ -13,8 +15,6 @@ class Flclash < Formula
 
   # 默认 x86_64；ARM Linux 在下方 on_linux 块中覆盖
   # （顶层必须存在 url，否则 tap 在 macOS 上 readall 校验失败）
-  url "https://github.com/chen08209/FlClash/releases/download/v0.8.99/FlClash-0.8.99-linux-amd64.AppImage"
-  sha256 "1c41d0e32c8d1fab4d6d10319574c0f38230a9dcbec125c0b5efa962de28e84a"
 
   on_linux do
     on_arm do
@@ -42,6 +42,6 @@ class Flclash < Formula
   end
 
   test do
-    assert_predicate libexec/"flclash.AppImage", :exist?
+    assert_path_exists libexec/"flclash.AppImage"
   end
 end

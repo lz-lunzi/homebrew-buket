@@ -1,8 +1,8 @@
 class Multica < Formula
-  desc "Multica desktop — local agent runtime and management tool for the Multica platform"
+  desc "Desktop app for the Multica local agent runtime and management platform"
   homepage "https://github.com/multica-ai/multica"
-  license "Apache-2.0"
   version "0.6.2"
+  license "Apache-2.0"
 
   livecheck do
     url :stable
@@ -11,13 +11,15 @@ class Multica < Formula
 
   depends_on :linux
 
-  on_arm do
-    url "https://github.com/multica-ai/multica/releases/download/v0.6.2/multica-desktop-0.6.2-linux-arm64.AppImage"
-    sha256 "16e3ebdc6e550782f962681eff2fa0927dfeca50402373b01f25e7a5bdff86c9"
-  end
-  on_intel do
-    url "https://github.com/multica-ai/multica/releases/download/v0.6.2/multica-desktop-0.6.2-linux-x86_64.AppImage"
-    sha256 "8cb6097d2dce90d5518f06b68d6c4aec2b38e9edfe0b84533b62b03a5a8f0e3b"
+  on_linux do
+    on_arm do
+      url "https://github.com/multica-ai/multica/releases/download/v0.6.2/multica-desktop-0.6.2-linux-arm64.AppImage"
+      sha256 "16e3ebdc6e550782f962681eff2fa0927dfeca50402373b01f25e7a5bdff86c9"
+    end
+    on_intel do
+      url "https://github.com/multica-ai/multica/releases/download/v0.6.2/multica-desktop-0.6.2-linux-x86_64.AppImage"
+      sha256 "8cb6097d2dce90d5518f06b68d6c4aec2b38e9edfe0b84533b62b03a5a8f0e3b"
+    end
   end
 
   def install

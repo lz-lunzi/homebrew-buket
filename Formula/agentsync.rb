@@ -6,7 +6,7 @@ class Agentsync < Formula
   license "MIT"
 
   livecheck do
-    url "https://registry.npmjs.org/agentsync/-/agentsync-1.0.0.tgz"
+    url :stable
     regex(/"version"\s*:\s*"([\d.]+(?:-[\w.]+)?)"/i)
   end
 

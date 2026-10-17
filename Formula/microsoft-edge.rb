@@ -1,7 +1,9 @@
 class MicrosoftEdge < Formula
   desc "微软官方 Chromium 内核网页浏览器"
   homepage "https://www.microsoft.com/edge"
+  url "https://packages.microsoft.com/repos/edge/pool/main/m/microsoft-edge-stable/microsoft-edge-stable_#{version}-1_amd64.deb"
   version "155.0.4283.45"
+  sha256 "35ac88189ed91b60cff446fb6020ca60513ce20f985010d3c5b996115e3ec4a4"
   license :cannot_represent
 
   livecheck do
@@ -9,11 +11,8 @@ class MicrosoftEdge < Formula
     regex(/microsoft-edge-stable[._-]v?(\d+(?:\.\d+)+)-1_amd64\.deb/i)
   end
 
-  depends_on :linux
   depends_on arch: :x86_64
-
-  url "https://packages.microsoft.com/repos/edge/pool/main/m/microsoft-edge-stable/microsoft-edge-stable_#{version}-1_amd64.deb"
-  sha256 "35ac88189ed91b60cff446fb6020ca60513ce20f985010d3c5b996115e3ec4a4"
+  depends_on :linux
 
   def install
     # Homebrew 无 .deb 解包支持，deb 会以原始文件形式留在 buildpath，手动 ar + tar 解出
@@ -54,9 +53,9 @@ class MicrosoftEdge < Formula
       运行需系统提供的桌面库（libgtk-3、libnss3、libasound2 等），请用系统包管理器安装。
       桌面入口默认强制原生 Wayland（--ozone-platform=wayland，禁止 X11/XWayland）。
       Xorg 会话下如需回退 X11，编辑 #{share}/applications/*.desktop 去掉该参数。
-      若启动报 msedge-sandbox 权限错误（SUID sandbox helper），可执行：
+      首次安装/升级后必须修复 SUID 沙盒权限，否则点击链接无法唤起 Edge（进程启动即崩溃）：
         sudo chown root:root #{libexec}/msedge-sandbox && sudo chmod 4755 #{libexec}/msedge-sandbox
-      或临时使用 `microsoft-edge --no-sandbox`。
+      不要用 `microsoft-edge --no-sandbox` 绕过，等于关闭安全沙盒。
     EOS
   end
 
