@@ -1,0 +1,352 @@
+name: CI
+
+# 单文件合并原 6 个 workflow，按 job 拆分：
+#   update   (macos)   每日 01:00 CST bump formulae/casks + push
+#   parity   (ubuntu)  每日 02:00 CST 跨平台缺口审计 + push/PR（schedule/dispatch 才开 PR）
+#   excavate (windows) 每日 04:00 CST scoop checkver/autoupdate + push
+#   retire   (ubuntu)  每日 07:00 CST 官方重复包 deprecate/disable
+#   linux    (ubuntu)  push/PR 安装测试 Linux formula
+#   scoop-ci (windows) push/PR manifest 格式测试
+
+on:
+  schedule:
+    - cron: '0 17 * * *' # China time 01:00 → update
+    - cron: '0 18 * * *' # China time 02:00 → parity
+    - cron: '0 20 * * *' # China time 04:00 → excavate
+    - cron: '0 23 * * *' # China time 07:00 → retire
+  push:
+    branches: [main, master]
+    paths:
+      - 'Formula/**'
+      - 'Casks/**'
+      - 'bucket/**'
+      - 'scripts/parity_audit.py'
+      - 'homebrew/scripts/**'
+      - 'scoop/scripts/**'
+      - '.github/workflows/ci.yml'
+  pull_request:
+    paths:
+      - 'Formula/**'
+      - 'Casks/**'
+      - 'bucket/**'
+      - 'scripts/parity_audit.py'
+      - 'homebrew/scripts/**'
+      - 'scoop/scripts/**'
+      - '.github/workflows/ci.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  models: read
+  pull-requests: write
+
+# 只有 update 会直接 push main（retire/parity/excavate 只在 schedule/dispatch 下运行，
+# 当天各自 cron 错开，不会与 update 并发 push）。测试类 job 不串行，PR 不被定时任务阻塞。
+jobs:
+  update:
+    name: Auto Update Formulae and Casks
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch' || github.event.schedule == '0 17 * * *'
+    runs-on: macos-14
+    env:
+      FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Homebrew
+        uses: Homebrew/actions/setup-homebrew@main
+
+      - name: Configure Git
+        run: |
+          git config --global user.name 'github-actions[bot]'
+          git config --global user.email 'github-actions[bot]@users.noreply.github.com'
+
+      - name: Update multi-arch binary formulas
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          ruby homebrew/scripts/update_multiarch.rb Formula/omp.rb can1357/oh-my-pi
+          ruby homebrew/scripts/update_multiarch.rb Formula/octopus.rb bestruirui/octopus
+          ruby homebrew/scripts/update_multiarch.rb Formula/bifrost.rb bifrost-proxy/bifrost
+          ruby homebrew/scripts/update_multiarch.rb Formula/kilocode.rb Kilo-Org/kilocode
+          ruby homebrew/scripts/update_multiarch.rb Formula/prime-agent.rb PrimeIntellect-ai/prime-agent
+          ruby homebrew/scripts/update_multiarch.rb Formula/orca.rb stablyai/orca
+          ruby homebrew/scripts/update_multiarch.rb Formula/kirocrew.rb kirodotdev/KiroCrew
+          ruby homebrew/scripts/update_multiarch.rb Formula/multica-cli.rb multica-ai/multica
+          ruby homebrew/scripts/update_multiarch.rb Formula/flclash.rb chen08209/FlClash
+          ruby homebrew/scripts/update_trae.rb Formula/trae-cli.rb
+          ruby homebrew/scripts/update_cursor.rb Formula/cursor-cli.rb
+          ruby homebrew/scripts/update_docker.rb Formula/docker-engine.rb
+          ruby homebrew/scripts/update_octop.rb Formula/octop.rb TencentCloud/Octop
+          ruby homebrew/scripts/update_cline.rb Formula/cline.rb
+          ruby homebrew/scripts/update_ima.rb Casks/ima.rb
+
+      - name: Bump formulae
+        env:
+          HOMEBREW_GITHUB_API_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          for f in Formula/*.rb; do
+            name="$(basename "$f" .rb)"
+            echo "==> $name"
+            if grep -qE '^\s*disable!\s' "$f"; then echo "  retired (moved to homebrew/core), skip"; continue; fi
+            if grep -qE '^\s*on_(macos|linux)\s+do' "$f"; then echo "  multi-arch binary (handled by update_multiarch.rb), skip"; continue; fi
+            if grep -q 'Virtualenv' "$f"; then echo "  virtualenv formula (resources must match), skip"; continue; fi
+            ver=$(brew livecheck "$name" 2>/dev/null | sed $'s/\x1b\\[[0-9;]*m//g' | awk -F'==> ' '{print $2}' | tr -d '[:space:]')
+            if [ -z "$ver" ]; then echo "  no livecheck result"; continue; fi
+            cur=$(brew info --json=v2 "$name" 2>/dev/null | python3 -c "import sys,json; d=json.load(sys.stdin); print(d['formulae'][0]['versions']['stable'])" 2>/dev/null)
+            if [ "$ver" = "$cur" ]; then echo "  already at $ver"; continue; fi
+            echo "  $cur -> $ver"
+            brew bump-formula-pr "$name" --version="$ver" --write-only --no-fork --no-audit 2>&1 | sed 's/^/    /'
+          done
+
+      - name: Bump casks
+        env:
+          HOMEBREW_GITHUB_API_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          for c in Casks/*.rb; do
+            name="$(basename "$c" .rb)"
+            echo "==> $name"
+            if grep -qE '^\s*disable!\s' "$c"; then echo "  retired (moved to homebrew/cask), skip"; continue; fi
+            ver=$(brew livecheck "$name" 2>/dev/null | sed $'s/\x1b\\[[0-9;]*m//g' | awk -F'==> ' '{print $2}' | tr -d '[:space:]')
+            if [ -z "$ver" ]; then echo "  no livecheck result"; continue; fi
+            cur=$(grep -m1 -oE '^  version "[^"]+"' "$c" | grep -oE '"[^"]+"' | tr -d '"')
+            if [ "$ver" = "$cur" ]; then echo "  already at $ver"; continue; fi
+            echo "  $cur -> $ver"
+            brew bump-cask-pr "$name" --version="$ver" --write-only --no-fork --no-audit 2>&1 | sed 's/^/    /'
+          done
+
+      - name: Commit and push changes
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git remote set-url origin "https://x-access-token:${GITHUB_TOKEN}@github.com/${{ github.repository }}.git"
+          git add -A
+          if git diff --staged --quiet; then
+            echo "No changes to commit"
+            exit 0
+          fi
+          git commit -m "auto: bump outdated packages [skip ci]"
+          git push origin HEAD
+
+      - name: AI failure diagnosis
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          LOG=$(gh run view ${{ github.run_id }} --log-failed 2>/dev/null | tail -100 || echo "no log")
+          PROMPT=$(jq -n --arg log "$LOG" '{model:"openai/gpt-4o-mini",messages:[{role:"user",content:("GitHub Actions workflow 失败，日志末尾如下。用中文简要说明：1) 直接失败原因 2) 受影响的包 3) 建议修复动作。\n\n" + $log)}]}')
+          RESPONSE=$(curl -sf https://models.github.ai/inference/chat/completions \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Content-Type: application/json" \
+            -d "$PROMPT" | jq -r '.choices[0].message.content // "AI 调用失败"')
+          {
+            echo "## 🤖 AI 失败诊断"
+            echo "$RESPONSE"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  retire:
+    name: Auto Retire Duplicated Packages
+    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '0 23 * * *'
+    runs-on: ubuntu-latest
+    env:
+      API_BASE: "https://formulae.brew.sh/api"
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Configure Git
+        run: |
+          git config --global user.name 'github-actions[bot]'
+          git config --global user.email 'github-actions[bot]@users.noreply.github.com'
+
+      - name: Detect and retire packages duplicated in official repos
+        run: |
+          set -euo pipefail
+          # Dynamic dates: deprecate today, disable 1 year later (long grace period).
+          DEPRECATE_DATE=$(date -u +%Y-%m-%d)
+          DISABLE_DATE=$(date -u -d "+1 year" +%Y-%m-%d)
+          echo "Deprecate date: $DEPRECATE_DATE"
+          echo "Disable date:  $DISABLE_DATE"
+
+          check_and_retire() {
+            local file="$1" kind="$2" name="$3"
+            # Skip if already marked (deprecate!/disable! present)
+            if grep -qE '^\s*(deprecate!|disable!)\s' "$file"; then
+              echo "  $name: already retired, skip"
+              return 0
+            fi
+            # Names that collide with a different software in official repos.
+            # HTTP 200 means "name exists", NOT "same software" — verify manually before removing.
+            case "$kind:$name" in
+              cask:orca)  # stablyai/orca (AI Agent ADE) ≠ plotly/orca (chart renderer)
+                echo "  $name: name collision with different software in official, skip"
+                return 0
+                ;;
+              cask:codebuddy-cn|cask:otty)  # synced with identical official cask
+                echo "  $name: synced with official cask, skip retirement"
+                return 0
+                ;;
+              formula:paseo)  # official only ships a cask (dmg); Linux side uses this formula
+                echo "  $name: official cask covers macOS; this formula covers Linux, skip"
+                return 0
+                ;;
+              formula:cline)  # homebrew/core/cline frozen at 3.0.3 (deprecated, non-FOSS SDK); tap tracks latest
+                echo "  $name: intentionally newer than official, skip retirement"
+                return 0
+                ;;
+            esac
+            local url="$API_BASE/$kind/$name.json"
+            local code
+            code=$(curl -s -o /dev/null -w "%{http_code}" "$url")
+            if [ "$code" = "200" ]; then
+              echo "  $name: DUPLICATE in official, adding deprecate/disable"
+              ruby homebrew/scripts/add_retire.rb "$file" "$kind" "$name" "$DEPRECATE_DATE" "$DISABLE_DATE"
+            else
+              echo "  $name: not in official (HTTP $code), keep"
+            fi
+          }
+
+          echo "==> Checking Formulae"
+          for f in Formula/*.rb; do
+            [ -f "$f" ] || continue
+            name="$(basename "$f" .rb)"
+            check_and_retire "$f" formula "$name"
+          done
+
+          echo "==> Checking Casks"
+          for c in Casks/*.rb; do
+            [ -f "$c" ] || continue
+            name="$(basename "$c" .rb)"
+            check_and_retire "$c" cask "$name"
+          done
+
+      - name: Commit and push changes
+        run: |
+          git add -A
+          if git diff --staged --quiet; then
+            echo "No changes to commit"
+            exit 0
+          fi
+          git commit -m "auto: retire packages duplicated in homebrew core/cask [skip ci]"
+          git push
+
+  parity:
+    name: Cross-platform parity audit
+    runs-on: ubuntu-latest
+    env:
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Audit cross-platform coverage
+        run: |
+          python3 scripts/parity_audit.py | tee parity-report.md
+          {
+            echo '```'
+            cat parity-report.md
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Emit missing entries
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        run: python3 scripts/parity_audit.py --emit | tee -a parity-report.md
+
+      - name: Open PR with generated entries
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        uses: peter-evans/create-pull-request@v6
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          commit-message: "auto: supplement missing cross-platform entries"
+          title: "auto: 补齐跨平台缺失条目"
+          body-path: parity-report.md
+          branch: auto/parity-supplement
+          delete-branch: true
+          add-paths: |
+            Formula
+            Casks
+            bucket
+
+  linux:
+    name: Linux Formula CI
+    if: github.event_name == 'push' || github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: '1'
+      HOMEBREW_NO_INSTALL_CLEANUP: '1'
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Homebrew
+        uses: Homebrew/actions/setup-homebrew@main
+
+      - name: Register repository as a tap
+        run: |
+          tap_dir="$(brew --repository)/Library/Taps/${GITHUB_REPOSITORY%/*}"
+          mkdir -p "$tap_dir"
+          ln -s "$GITHUB_WORKSPACE" "$tap_dir/${GITHUB_REPOSITORY##*/}"
+
+      - name: Install and test Linux-capable formulae
+        run: |
+          # Multi-arch binary formulae: the Linux-specific risk surface.
+          formulae=(bifrost cline cursor-cli docker-engine github-store kilocode microsoft-edge multica-cli octop octopus omp orca prime-agent qodercli trae-cli vscode)
+          failed=()
+          for f in "${formulae[@]}"; do
+            echo "==> $f"
+            if ! brew install "$GITHUB_REPOSITORY/$f"; then
+              failed+=("$f (install)")
+              continue
+            fi
+            # Only formulas with a test block can be tested.
+            if grep -q 'test do' "Formula/$f.rb" && ! brew test "$GITHUB_REPOSITORY/$f"; then
+              failed+=("$f (test)")
+            fi
+          done
+          if [ ${#failed[@]} -gt 0 ]; then
+            echo "::error::Failed on Linux: ${failed[*]}"
+            exit 1
+          fi
+
+  scoop-ci:
+    name: Scoop manifest tests
+    if: github.event_name == 'push' || github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
+    runs-on: windows-latest
+    strategy:
+      matrix:
+        shell: [powershell, pwsh]
+    steps:
+      - name: Checkout Bucket
+        uses: actions/checkout@main
+        with:
+          fetch-depth: 2
+          path: my_bucket
+      - name: Checkout Scoop
+        uses: actions/checkout@main
+        with:
+          repository: ScoopInstaller/Scoop
+          path: scoop_core
+      - name: Init Test Suite
+        uses: potatoqualitee/psmodulecache@main
+        with:
+          modules-to-cache: BuildHelpers
+          shell: ${{ matrix.shell }}
+      - name: Test Bucket
+        shell: ${{ matrix.shell }}
+        run: |
+          $env:SCOOP_HOME="$(Convert-Path '.\scoop_core')"
+          .\my_bucket\scoop\scripts\test.ps1
+
+  excavate:
+    name: Excavator
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch' || github.event.schedule == '0 20 * * *'
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@main
+      - name: Excavate
+        uses: ScoopInstaller/GithubActions@main
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
