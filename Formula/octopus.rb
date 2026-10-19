@@ -1,7 +1,7 @@
 class Octopus < Formula
   desc "LLM API aggregation & load balancing service for individuals"
   homepage "https://github.com/bestruirui/octopus"
-  version "0.13.10"
+  version "0.13.12"
   license "AGPL-3.0-or-later"
   head "https://github.com/bestruirui/octopus.git", branch: "dev"
 
@@ -12,23 +12,23 @@ class Octopus < Formula
 
   on_macos do
     on_arm do
-      url "https://github.com/bestruirui/octopus/releases/download/v0.13.10/octopus-darwin-arm64.zip"
-      sha256 "ab72b742e8ac19bc28b397739520072e3d7e9e3078b188947061563b04f55300"
+      url "https://github.com/bestruirui/octopus/releases/download/v0.13.12/octopus-darwin-arm64.zip"
+      sha256 "58ed2f97e73d1afe54aff1ff411bfff74c3822663ea7ff2706e9c5fefad23229"
     end
     on_intel do
-      url "https://github.com/bestruirui/octopus/releases/download/v0.13.10/octopus-darwin-amd64.zip"
-      sha256 "1add59268506abdb373b8deb7470b83be7f7b18809b8726ad71d09fa5f3d8c92"
+      url "https://github.com/bestruirui/octopus/releases/download/v0.13.12/octopus-darwin-amd64.zip"
+      sha256 "fc33c43a7f91b5f9595d56dbfdc0332747415302373b557f08e98fa3b657b340"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/bestruirui/octopus/releases/download/v0.13.10/octopus-linux-arm64.zip"
-      sha256 "da772345da629ed1278387538da11a037362c1003a820f4b4e5cef636054b304"
+      url "https://github.com/bestruirui/octopus/releases/download/v0.13.12/octopus-linux-arm64.zip"
+      sha256 "78fe5f77cd56f58e8a52e360b9cc8623b3e7eff525119a7213a7ddcc234dc2c4"
     end
     on_intel do
-      url "https://github.com/bestruirui/octopus/releases/download/v0.13.10/octopus-linux-amd64.zip"
-      sha256 "bb82a81ab8d4a6717cd367155793fecfca8e1310984d807e4af5d2c4224b44ae"
+      url "https://github.com/bestruirui/octopus/releases/download/v0.13.12/octopus-linux-amd64.zip"
+      sha256 "fb48a40a82ff46f7d0aa172384e2376d390a9b801f78c9dd196a832b4a899840"
     end
   end
 

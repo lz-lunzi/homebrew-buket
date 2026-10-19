@@ -4,6 +4,11 @@ class Vscode < Formula
   version "1.142.0"
   license "MIT"
 
+  # Linux-only。顶层 url/sha256 必须存在（tap 解析要求），指向 linux-x64 包；
+  # arm64 在 on_linux on_arm 中 override。
+  url "https://vscode.download.prss.microsoft.com/dbazure/download/stable/6d62b1d5dace93a33b3a6d3eca1317bd5e15bcb1/code-stable-x64-1792034917.tar.gz"
+  sha256 "fcc1ccb435685adcc748287bbde524589569deedb6b4ad5560071583cbe00ae0"
+
   # 常量避免 LivecheckUrlSymbol 把它误判为 stable url（stable 在 on_* 内）
   RELEASES_URL = "https://update.code.visualstudio.com/api/releases/stable".freeze
 

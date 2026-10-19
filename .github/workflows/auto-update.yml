@@ -14,6 +14,7 @@ on:
 
 permissions:
   contents: write
+  models: read
 
 jobs:
   update:
@@ -100,3 +101,19 @@ jobs:
           fi
           git commit -m "auto: bump outdated packages [skip ci]"
           git push origin HEAD
+
+      - name: AI failure diagnosis
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          LOG=$(gh run view ${{ github.run_id }} --log-failed 2>/dev/null | tail -100 || echo "no log")
+          PROMPT=$(jq -n --arg log "$LOG" '{model:"openai/gpt-4o-mini",messages:[{role:"user",content:("GitHub Actions workflow 失败，日志末尾如下。用中文简要说明：1) 直接失败原因 2) 受影响的包 3) 建议修复动作。\n\n" + $log)}]}')
+          RESPONSE=$(curl -sf https://models.github.ai/inference/chat/completions \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Content-Type: application/json" \
+            -d "$PROMPT" | jq -r '.choices[0].message.content // "AI 调用失败"')
+          {
+            echo "## 🤖 AI 失败诊断"
+            echo "$RESPONSE"
+          } >> "$GITHUB_STEP_SUMMARY"
