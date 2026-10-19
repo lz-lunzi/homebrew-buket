@@ -37,7 +37,6 @@ on:
 
 permissions:
   contents: write
-  models: read
   pull-requests: write
 
 # 只有 update 会直接 push main（retire/parity/excavate 只在 schedule/dispatch 下运行，
@@ -333,9 +332,7 @@ jobs:
         uses: potatoqualitee/psmodulecache@main
         with:
           modules-to-cache: BuildHelpers
-          shell: ${{ matrix.shell }}
       - name: Test Bucket
-        shell: ${{ matrix.shell }}
         run: |
           $env:SCOOP_HOME="$(Convert-Path '.\scoop_core')"
           .\my_bucket\scoop\scripts\test.ps1
