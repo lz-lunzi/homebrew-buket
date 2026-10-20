@@ -35,14 +35,16 @@ class MicrosoftEdge < Formula
     bin.install_symlink libexec/"microsoft-edge" => "microsoft-edge-stable"
 
     # 桌面入口（Exec / Icon 改为 Homebrew prefix 内路径；deb 未带 hicolor 图标，用包内 logo）
+    # 路径必须用 opt_* 稳定软链，不能用 bin/libexec —— 后者 install 期展开为带版本号的
+    # Cellar 路径，brew upgrade 后旧版本被 cleanup 删除，桌面文件图标即失效
     applications = share/"applications"
     applications.install pkg/"usr/share/applications/microsoft-edge.desktop"
     applications.install pkg/"usr/share/applications/com.microsoft.Edge.desktop"
     inreplace applications.glob("*.desktop"),
               "Exec=/usr/bin/microsoft-edge-stable",
-              "Exec=#{bin}/microsoft-edge-stable --ozone-platform=wayland"
+              "Exec=#{opt_bin}/microsoft-edge-stable --ozone-platform=wayland"
     inreplace applications.glob("*.desktop"),
-              "Icon=microsoft-edge", "Icon=#{libexec}/product_logo_256.png"
+              "Icon=microsoft-edge", "Icon=#{opt_libexec}/product_logo_256.png"
 
     man1.install pkg/"usr/share/man/man1/microsoft-edge.1.gz"
     man1.install pkg/"usr/share/man/man1/microsoft-edge-stable.1.gz"

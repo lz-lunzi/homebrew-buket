@@ -1,13 +1,14 @@
 class Vscode < Formula
   desc "微软官方代码编辑器（Linux 官方构建）"
   homepage "https://code.visualstudio.com/"
-  version "1.142.0"
-  license "MIT"
 
   # Linux-only。顶层 url/sha256 必须存在（tap 解析要求），指向 linux-x64 包；
   # arm64 在 on_linux on_arm 中 override。
   url "https://vscode.download.prss.microsoft.com/dbazure/download/stable/6d62b1d5dace93a33b3a6d3eca1317bd5e15bcb1/code-stable-x64-1792034917.tar.gz"
+  version "1.142.0"
   sha256 "fcc1ccb435685adcc748287bbde524589569deedb6b4ad5560071583cbe00ae0"
+
+  license "MIT"
 
   # 常量避免 LivecheckUrlSymbol 把它误判为 stable url（stable 在 on_* 内）
   RELEASES_URL = "https://update.code.visualstudio.com/api/releases/stable".freeze
@@ -41,6 +42,8 @@ class Vscode < Formula
     zsh_completion.install libexec/"resources/completions/zsh/_code"
 
     # 图标 + 桌面入口，使 code 出现在应用菜单/停靠栏
+    # 路径用 opt_* 稳定软链，不能用 bin/share —— 后者 install 期展开为带版本号的
+    # Cellar 路径，brew upgrade 后旧版本被 cleanup 删除，桌面文件图标即失效
     (share/"pixmaps").install libexec/"resources/app/resources/linux/code.png" => "vscode.png"
     applications = share/"applications"
     applications.mkpath
@@ -49,8 +52,8 @@ class Vscode < Formula
       Name=Visual Studio Code
       Comment=Code Editing. Redefined.
       GenericName=Text Editor
-      Exec=#{bin}/code --ozone-platform=wayland %F
-      Icon=#{share}/pixmaps/vscode.png
+      Exec=#{opt_bin}/code --ozone-platform=wayland %F
+      Icon=#{opt_share}/pixmaps/vscode.png
       Type=Application
       StartupNotify=false
       StartupWMClass=code
@@ -60,8 +63,8 @@ class Vscode < Formula
 
       [Desktop Action new-empty-window]
       Name=New Empty Window
-      Exec=#{bin}/code --ozone-platform=wayland --new-window %F
-      Icon=#{share}/pixmaps/vscode.png
+      Exec=#{opt_bin}/code --ozone-platform=wayland --new-window %F
+      Icon=#{opt_share}/pixmaps/vscode.png
     EOS
   end
 

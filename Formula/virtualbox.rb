@@ -41,10 +41,12 @@ class Virtualbox < Formula
     end
 
     # 桌面入口：官方 Exec=VirtualBox（无绝对路径），图标在 icons/ 多尺寸目录
+    # Exec 用 opt_bin 稳定软链，不能用 bin —— 后者 install 期展开为带版本号的
+    # Cellar 路径，brew upgrade 后旧版本被 cleanup 删除，桌面文件即失效
     if (libexec/"virtualbox.desktop").exist?
       (share/"applications").install libexec/"virtualbox.desktop"
       inreplace share/"applications/virtualbox.desktop",
-                "Exec=VirtualBox %U", "Exec=#{bin}/VirtualBox %U"
+                "Exec=VirtualBox %U", "Exec=#{opt_bin}/VirtualBox %U"
     end
     if (libexec/"icons").directory?
       (libexec/"icons").each_child do |d|

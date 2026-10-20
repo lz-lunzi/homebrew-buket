@@ -48,7 +48,12 @@ class Orca < Formula
       chmod "+x", libexec/"orca.AppImage"
       system libexec/"orca.AppImage", "--appimage-extract", "orca-ide.desktop"
       desktop = Pathname(Dir.pwd)/"squashfs-root/orca-ide.desktop"
-      inreplace desktop, "Exec=AppRun %U", "Exec=#{bin}/orca %U"
+      inreplace desktop, "Exec=AppRun %U", "Exec=#{opt_bin}/orca %U"
+      # Icon 主题名在 GNOME 下查不到（linuxbrew share 不在 XDG_DATA_DIRS），
+      # 用绝对路径；走 opt_share 稳定软链，brew upgrade 后自动改指向。
+      # StartupWMClass 保留上游的 orca：Electron 43 Wayland app_id 取
+      # package.json name（orca），改成 orca-ide 会导致 dock 运行窗口与固定条目不合并
+      inreplace desktop, "Icon=orca-ide", "Icon=#{opt_share}/icons/hicolor/512x512/apps/orca-ide.png"
       (share/"applications").install desktop
       rm_r "squashfs-root"
 

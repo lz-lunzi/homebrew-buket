@@ -51,7 +51,7 @@ class ClashVergeRev < Formula
     if desktop.exist?
       (share/"applications").install desktop
       inreplace share/"applications/Clash Verge.desktop",
-                "Exec=clash-verge", "Exec=#{bin}/clash-verge"
+                "Exec=clash-verge", "Exec=#{opt_bin}/clash-verge"
     end
   end
 
