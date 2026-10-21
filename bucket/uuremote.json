@@ -1,13 +1,13 @@
 {
-    "version": "4.42.0.2770",
+    "version": "4.43.1.3614",
     "description": "网易UU远程，提供低延迟远程连接与云游戏体验。",
     "homepage": "https://uuyc.163.com/",
     "license": {
         "identifier": "Proprietary",
         "url": "https://uuyc.163.com/"
     },
-    "url": "https://a56.gdl.netease.com/UURemote_Setup_4.42.0.2770_0923142351_gwqd.exe?key1=5e793336526aa6d6c6d26f88183f56b4&key2=6acf6943&n=uuyc_4.42.0.exe",
-    "hash": "d3a7776f6fb00b196e2fcbf8acba06fd52b19437b0da80fec0ae838ee362f06f",
+    "url": "https://a56.gdl.netease.com/UURemote_Setup_4.43.1.3614_1016022822_gwqd.exe?key1=54735dfdfc14fc1f9a5158fb013e73be&key2=6ad8fc04&n=uuyc_4.43.1.exe",
+    "hash": "9a69473798ad4861b966607859adbba9c8d1b2a2a0ea9e22bba7f14969656263",
     "installer": {
         "script": [
             "$isAdmin = ([Security.Principal.WindowsPrincipal] [Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)",
@@ -61,12 +61,34 @@
     "checkver": {
         "script": [
             "$url = 'https://api.nrd.nie.163.com/api/v1/release/dl/1?channel=gwqd'",
-            "$request = [System.Net.HttpWebRequest]::Create($url)",
-            "$request.AllowAutoRedirect = $false",
-            "$response = $request.GetResponse()",
-            "$location = $response.Headers['Location']",
-            "$response.Close()",
-            "return $location"
+            "# 服务器负载均衡会在新旧版本间轮换返回，采样 5 次取最高版本",
+            "$best = $null",
+            "foreach ($i in 1..5) {",
+            "    $request = [System.Net.HttpWebRequest]::Create($url)",
+            "    $request.AllowAutoRedirect = $false",
+            "    $response = $request.GetResponse()",
+            "    $location = $response.Headers['Location']",
+            "    $response.Close()",
+            "    if ($location -match 'UURemote_Setup_([\\d.]+)_') {",
+            "        $v = $Matches[1]",
+            "        if (-not $best -or [version]$v -gt [version]$best) { $best = $v }",
+            "    }",
+            "    Start-Sleep -Milliseconds 200",
+            "}",
+            "if (-not $best) { error 'checkver: 无法从上游 API 获取版本'; break }",
+            "# 轮询直到拿到 $best 版本的带签名 Location，拿不到则判失败（宁可不更新也不降级）",
+            "$location2 = $null",
+            "foreach ($i in 1..10) {",
+            "    $request2 = [System.Net.HttpWebRequest]::Create($url)",
+            "    $request2.AllowAutoRedirect = $false",
+            "    $response2 = $request2.GetResponse()",
+            "    $loc = $response2.Headers['Location']",
+            "    $response2.Close()",
+            "    if ($loc -match \"UURemote_Setup_$([regex]::Escape($best))_\") { $location2 = $loc; break }",
+            "    Start-Sleep -Milliseconds 300",
+            "}",
+            "if (-not $location2) { error \"checkver: 10 次采样均未命中最高版本 $best\"; break }",
+            "return $location2"
         ],
         "regex": "(?<url>https://a56\\.gdl\\.netease\\.com/UURemote_Setup_(?<version>[\\d.]+)_[^?]+\\.exe\\?.*)"
     },
