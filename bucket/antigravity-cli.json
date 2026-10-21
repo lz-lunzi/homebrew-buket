@@ -1,0 +1,82 @@
+{
+    "version": "1.4.3-4577820882632704",
+    "description": "Google Antigravity CLI — 面向 Antigravity 智能体的终端界面（官方 cask 仅覆盖 macOS/Linux，Windows 侧由本 bucket 补齐）",
+    "homepage": "https://antigravity.google/product/antigravity-cli",
+    "license": {
+        "identifier": "Proprietary",
+        "url": "https://policies.google.com/terms"
+    },
+    "architecture": {
+        "64bit": {
+            "url": "https://storage.googleapis.com/antigravity-public/antigravity-cli/1.4.3-4577820882632704/windows-x64/cli_windows_x64.exe",
+            "hash": "b9ebbc8ae00dec96263979d2947124136cdae990811e27eafef1e7f021269192"
+        }
+    },
+    "bin": [
+        [
+            "cli_windows_x64.exe",
+            "agy"
+        ]
+    ],
+    "post_install": [
+        "# 官方安装器把数据放在 %USERPROFILE%\\.gemini\\antigravity-cli（对应 Unix 的 ~/.gemini/antigravity-cli）。",
+        "# 迁移到 <scoop>\\persist 并建 junction，使登录态随 Scoop 目录整体迁移。",
+        "$scoopRoot = if ($env:SCOOP) { $env:SCOOP } else { Split-Path (Split-Path (Split-Path $dir)) }",
+        "$target = Join-Path $scoopRoot 'persist\\antigravity-cli'",
+        "$userData = Join-Path $env:USERPROFILE '.gemini\\antigravity-cli'",
+        "if (-not (Test-Path $target)) { New-Item -ItemType Directory -Force -Path $target | Out-Null }",
+        "if (Test-Path $userData) {",
+        "    $item = Get-Item $userData -Force",
+        "    if (-not $item.LinkType) {",
+        "        Copy-Item \"$userData\\*\" $target -Force -Recurse -ErrorAction SilentlyContinue",
+        "        Remove-Item $userData -Recurse -Force -ErrorAction SilentlyContinue",
+        "    }",
+        "} else {",
+        "    New-Item -ItemType Directory -Force -Path (Split-Path $userData -Parent) | Out-Null",
+        "}",
+        "New-Item -ItemType Junction -Path $userData -Target $target -Force -ErrorAction SilentlyContinue | Out-Null"
+    ],
+    "pre_uninstall": [
+        "# 摘除 junction；数据本身留在 <scoop>\\persist\\antigravity-cli",
+        "$userData = Join-Path $env:USERPROFILE '.gemini\\antigravity-cli'",
+        "if ((Test-Path $userData) -and (Get-Item $userData -ErrorAction SilentlyContinue).LinkType) {",
+        "    Remove-Item $userData -Force -ErrorAction SilentlyContinue",
+        "}"
+    ],
+    "persist": "antigravity-cli",
+    "notes": [
+        "Antigravity CLI 安装成功！",
+        "",
+        "命令：",
+        "  agy                # 与官方 cask / Homebrew 一致的命令名",
+        "  agy --version      # 查看版本",
+        "",
+        "数据目录：",
+        "  %USERPROFILE%\\.gemini\\antigravity-cli 已 junction 到 <scoop>\\persist\\antigravity-cli",
+        "  （登录态随 Scoop 目录整体迁移；卸载时 junction 被摘除，数据保留在 persist 目录）",
+        "",
+        "更新：scoop update antigravity-cli",
+        "卸载：scoop uninstall antigravity-cli",
+        "",
+        "说明：",
+        "  官方 homebrew/cask 的 antigravity-cli 只覆盖 macOS 与 Linux，Windows 官方不提供，",
+        "  故 Windows 侧由本 bucket 补齐；同一份上游构建（storage.googleapis.com/antigravity-public）。",
+        "",
+        "官方文档：https://antigravity.google/product/antigravity-cli"
+    ],
+    "checkver": {
+        "url": "https://antigravity-cli-auto-updater-974169037036.us-central1.run.app/manifests/windows_amd64.json",
+        "jsonpath": "$.url",
+        "regex": "antigravity-cli/([\\d.]+-[\\d]+)/"
+    },
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://storage.googleapis.com/antigravity-public/antigravity-cli/$version/windows-x64/cli_windows_x64.exe",
+                "hash": {
+                    "mode": "download"
+                }
+            }
+        }
+    }
+}
