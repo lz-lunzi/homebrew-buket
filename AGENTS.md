@@ -27,12 +27,7 @@ scoop/scripts/        Scoop 辅助脚本 (.ps1)
 scripts/              跨平台工具（brew + scoop 共用），如 parity_audit.py
 
 .github/workflows/
-├── auto-retire.yml     检测官方重复包，自动 deprecate/disable
-├── auto-update.yml     bump formulae + casks 版本
-├── linux-ci.yml        Linux 上安装/测试多架构 formula
-├── parity-audit.yml    跨平台缺口检测 + 自动补充开 PR
-├── scoop-ci.yml        manifest 格式测试
-└── scoop-excavator.yml 4 小时自动更新 checkver/autoupdate
+└── ci.yml               单文件 6 job：update(bump) / retire(官方重复退役) / parity(跨平台缺口) / linux(安装测试) / scoop-ci(manifest 测试) / excavate(scoop 版本自动更新)
 ```
 
 ## 使用
@@ -59,7 +54,7 @@ brew install --cask <cask>
 1. **官方有且是同一软件且覆盖本机平台** → 用官方裸名（`brew install <name>`）。
 2. **重名不同物**（官方同名包是别的软件/项目，只是撞名）→ 不算重复，保留本 tap，用全名 `lz-lunzi/buket/<name>` 装卸升级。
 3. **官方只收录部分平台**（如 core 只收录了 mac 版，Linux 没有）→ 缺失平台侧用本 tap；同名软件两平台来源不同属正常，升级时各侧各管。
-4. **官方滞后需跟踪最新版** → 登记到 `.github/workflows/auto-retire.yml` 例外名单，用全名升级（如 pi-coding-agent）。
+4. **官方滞后需跟踪最新版** → 登记到 `.github/workflows/ci.yml` 的 `retire` job 例外名单，用全名升级（如 pi-coding-agent）。
 - **已有污染清理**：发现 `which <cmd>` 指向非 brew 路径时，删除该副本，`hash -r` 后确认 `which` 指向 brew 路径。
 - **版本一致性**：mac / Linux 同名软件版本应一致，以 brew 侧为准；升级用 `brew upgrade`，不要绕过 brew 单独升一份。
 - **例外记录**：brew 及官方都没有的软件才允许其他渠道安装，但要在本文件记录原因和路径。

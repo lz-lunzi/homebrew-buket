@@ -14,7 +14,7 @@
 
 ### 配置文件
 
-`.github/workflows/auto-update.yml`
+`.github/workflows/ci.yml`（`update` job）
 
 - **触发条件**：
   - 每天 01:00 (北京时间，UTC 17:00) 自动运行
@@ -77,7 +77,7 @@ brew upgrade --cask github-store
 ### 配置文件
 
 - 脚本：`scripts/parity_audit.py`
-- 工作流：`.github/workflows/parity-audit.yml`
+- 工作流：`.github/workflows/ci.yml`（`parity` job）
 
 ### 作用
 
@@ -110,7 +110,7 @@ PR 事件只做只读检查并写入 Step Summary。
 
 ### 配置文件
 
-`.github/workflows/auto-retire.yml`
+`.github/workflows/ci.yml`（`retire` job）
 
 - **触发条件**：
   - 每天 10:00 (北京时间) 自动运行
