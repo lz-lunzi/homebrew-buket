@@ -45,7 +45,8 @@ jobs:
   update:
     name: Auto Update Formulae and Casks
     if: github.event_name == 'push' || github.event_name == 'workflow_dispatch' || github.event.schedule == '0 17 * * *'
-    runs-on: macos-14
+    runs-on: macos-15
+    timeout-minutes: 30
     env:
       FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
     steps:
@@ -56,6 +57,9 @@ jobs:
 
       - name: Setup Homebrew
         uses: Homebrew/actions/setup-homebrew@main
+        with:
+          # 私有 tap：匿名 git fetch 会指数退避重试 ~15min 后才失败，必须带 token
+          token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Configure Git
         run: |
@@ -149,6 +153,7 @@ jobs:
     name: Auto Retire Duplicated Packages
     if: github.event_name == 'workflow_dispatch' || github.event.schedule == '0 23 * * *'
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     env:
       API_BASE: "https://formulae.brew.sh/api"
     steps:
@@ -234,6 +239,7 @@ jobs:
   parity:
     name: Cross-platform parity audit
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     env:
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       PYTHONDONTWRITEBYTECODE: '1'
@@ -273,6 +279,7 @@ jobs:
     name: Linux Formula CI
     if: github.event_name == 'push' || github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     env:
       HOMEBREW_NO_AUTO_UPDATE: '1'
       HOMEBREW_NO_INSTALL_CLEANUP: '1'
@@ -282,6 +289,8 @@ jobs:
 
       - name: Setup Homebrew
         uses: Homebrew/actions/setup-homebrew@main
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Register repository as a tap
         run: |
@@ -314,6 +323,7 @@ jobs:
     name: Scoop manifest tests
     if: github.event_name == 'push' || github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
     runs-on: windows-latest
+    timeout-minutes: 20
     strategy:
       matrix:
         shell: [powershell, pwsh]
@@ -341,6 +351,7 @@ jobs:
     name: Excavator
     if: github.event_name == 'push' || github.event_name == 'workflow_dispatch' || github.event.schedule == '0 20 * * *'
     runs-on: windows-latest
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@main
       - name: Excavate
