@@ -3,10 +3,10 @@ name: CI
 # 单文件合并原 6 个 workflow，按 job 拆分：
 #   update   (ubuntu)  每日 01:00 CST bump formulae/casks + push
 #   parity   (ubuntu)  每日 02:00 CST 跨平台缺口审计 + push/PR（schedule/dispatch 才开 PR）
-#   excavate (windows) 每日 04:00 CST scoop checkver/autoupdate + push
+#   excavate (ubuntu)  每日 04:00 CST scoop checkver/autoupdate + push（pwsh + hub，Linux 原生分支）
 #   retire   (ubuntu)  每日 07:00 CST 官方重复包 deprecate/disable
 #   linux    (ubuntu)  push/PR 安装测试 Linux formula
-#   scoop-ci (windows) push/PR manifest 格式测试
+#   scoop-ci (ubuntu)  push/PR manifest 格式测试（pwsh + Scoop.Validator.dll）
 
 on:
   schedule:
@@ -322,11 +322,8 @@ jobs:
   scoop-ci:
     name: Scoop manifest tests
     if: github.event_name == 'push' || github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
-    runs-on: windows-latest
+    runs-on: ubuntu-latest
     timeout-minutes: 20
-    strategy:
-      matrix:
-        shell: [powershell, pwsh]
     steps:
       - name: Checkout Bucket
         uses: actions/checkout@main
@@ -341,20 +338,32 @@ jobs:
       - name: Init Test Suite
         uses: potatoqualitee/psmodulecache@main
         with:
-          modules-to-cache: BuildHelpers
+          modules-to-cache: BuildHelpers, Pester
       - name: Test Bucket
+        shell: pwsh
         run: |
-          $env:SCOOP_HOME="$(Convert-Path '.\scoop_core')"
-          .\my_bucket\scoop\scripts\test.ps1
+          $env:SCOOP_HOME="$(Convert-Path './scoop_core')"
+          ./my_bucket/scoop/scripts/test.ps1
 
   excavate:
     name: Excavator
     if: github.event_name == 'push' || github.event_name == 'workflow_dispatch' || github.event.schedule == '0 20 * * *'
-    runs-on: windows-latest
+    runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@main
+      - name: Checkout Scoop
+        uses: actions/checkout@main
+        with:
+          repository: ScoopInstaller/Scoop
+          path: scoop_core
       - name: Excavate
-        uses: ScoopInstaller/GithubActions@main
+        shell: pwsh
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SCOOP_HOME: ${{ github.workspace }}/scoop_core
+        run: |
+          # scoop 官方 Excavator action 底层 Install-Scoop 硬绑 Windows；
+          # 但 auto-pr.ps1 原生支持 Linux（$IsLinux 分支走 hub 而非 scoop shim）。
+          sudo apt-get install -y hub
+          ./scoop/scripts/auto-pr.ps1 -Upstream "${{ github.repository }}:master" -p
