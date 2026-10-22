@@ -1,7 +1,7 @@
 name: CI
 
 # 单文件合并原 6 个 workflow，按 job 拆分：
-#   update   (macos)   每日 01:00 CST bump formulae/casks + push
+#   update   (ubuntu)  每日 01:00 CST bump formulae/casks + push
 #   parity   (ubuntu)  每日 02:00 CST 跨平台缺口审计 + push/PR（schedule/dispatch 才开 PR）
 #   excavate (windows) 每日 04:00 CST scoop checkver/autoupdate + push
 #   retire   (ubuntu)  每日 07:00 CST 官方重复包 deprecate/disable
@@ -45,7 +45,7 @@ jobs:
   update:
     name: Auto Update Formulae and Casks
     if: github.event_name == 'push' || github.event_name == 'workflow_dispatch' || github.event.schedule == '0 17 * * *'
-    runs-on: macos-15
+    runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
       FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
