@@ -1,0 +1,58 @@
+{
+    "version": "0.6.0",
+    "description": "One app for all your machines, run by you or your AI agents",
+    "homepage": "https://muxin.dev/",
+    "license": "Apache-2.0",
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/LumaryLabsLLC/muxin/releases/download/v0.6.0/Muxin-0.6.0-windows-x64.zip",
+            "hash": "37d340268fbfbd0f8795637964593b7c7f4d83c802521cfee1fe376576dbc57b"
+        },
+        "arm64": {
+            "url": "https://github.com/LumaryLabsLLC/muxin/releases/download/v0.6.0/Muxin-0.6.0-windows-arm64.zip",
+            "hash": "93c316c17e4897bd91d369cb5a309dd292f803690e902ffa3d3040c50a9ff198"
+        }
+    },
+    "extract_dir": "Muxin",
+    "bin": [
+        "muxin.exe",
+        "muxen.cmd"
+    ],
+    "shortcuts": [
+        [
+            "muxin.exe",
+            "Muxin"
+        ]
+    ],
+    "installer": {
+        "script": [
+            "ensure \"$persist_dir\" | Out-Null",
+            "$targetPath = \"$env:APPDATA\\muxin\"",
+            "$linkType = (Get-Item -Path $targetPath -ErrorAction SilentlyContinue).LinkType",
+            "if (Test-Path $targetPath) {",
+            "    if ($linkType -eq 'Junction') {",
+            "        Remove-Item -Path $targetPath -Force",
+            "    } else {",
+            "        Get-ChildItem -Path $targetPath -Force | Move-Item -Destination $persist_dir -Force",
+            "        Remove-Item -Path $targetPath -Force -Recurse",
+            "    }",
+            "}",
+            "New-Item \"$env:APPDATA\\muxin\" -ItemType Junction -Target \"$persist_dir\" | Out-Null"
+        ]
+    },
+    "uninstaller": {
+        "script": "Remove-Item \"$env:APPDATA\\muxin\" -Recurse -Force -ErrorAction 'SilentlyContinue'"
+    },
+    "checkver": "github",
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/LumaryLabsLLC/muxin/releases/download/v$version/Muxin-$version-windows-x64.zip"
+            },
+            "arm64": {
+                "url": "https://github.com/LumaryLabsLLC/muxin/releases/download/v$version/Muxin-$version-windows-arm64.zip"
+            }
+        }
+    },
+    "notes": "配置保存在 $persist_dir（已从 %APPDATA%\\muxin 迁移并建立 Junction，卸载时拆除）。首次启动会在 %USERPROFILE%\\.muxen\\bin 安装本机 agent；不再需要时运行 `muxin shell-command remove` 清理。"
+}
