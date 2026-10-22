@@ -56,6 +56,13 @@ CACHE_TTL = 6 * 3600  # seconds; stale upstream data is worse than a re-fetch
 
 PLATFORMS = ("windows", "macos", "linux")
 
+# Upstream occasionally reuses old version numbers in asset filenames even
+# though the release tag is current. Keep those exceptions explicit so real
+# version/url drift is still reported.
+URL_VERSION_EXCEPTIONS = {
+    "bucket/openclaw-manager.json": {"0.0.11"},  # v0.0.12 still ships 0.0.11 filenames
+}
+
 # ---------------------------------------------------------------------------
 # asset classification
 # ---------------------------------------------------------------------------
@@ -382,9 +389,11 @@ def version_url_mismatches(entries: list[Entry]) -> list[str]:
     for e in entries:
         if not e.version or e.source not in ("github-release", "other"):
             continue
+        allowed = URL_VERSION_EXCEPTIONS.get(str(e.path.relative_to(ROOT)), set())
         for url in e.asset_urls:
             bad = next(
-                (t for t in token_re.findall(url) if not compatible(t, e.version)),
+                (t for t in token_re.findall(url)
+                 if t not in allowed and not compatible(t, e.version)),
                 None,
             )
             if bad:

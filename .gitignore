@@ -1,2 +1,4 @@
 .DS_Store
 .parity-cache.json
+__pycache__/
+*.py[cod]
