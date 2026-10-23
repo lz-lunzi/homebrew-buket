@@ -1,9 +1,9 @@
 class ZerotierOne < Formula
   desc "Smart programmable Ethernet switch for planet Earth"
   homepage "https://www.zerotier.com/"
-  url "https://download.zerotier.com/RELEASES/1.16.2/dist/debian/bullseye/zerotier-one_1.16.2_amd64.deb"
+  url "https://download.zerotier.com/RELEASES/1.16.2/dist/debian/bookworm/zerotier-one_1.16.2_amd64.deb"
   version "1.16.2"
-  sha256 "810422287665e49d11904f60fbf0b2e52de4f2e8d485cbba7b97bd5e183bc7ce"
+  sha256 "f8927407ab99f8ac93e2ceb177f414912c24d6ca158fd65d333e7c68f0355376"
   license :cannot_represent
 
   livecheck do
@@ -17,8 +17,8 @@ class ZerotierOne < Formula
   # 官方 Linux 仅通过 deb/rpm 分发；顶层给 amd64，ARM 在 on_linux/on_arm 中覆盖。
   on_linux do
     on_arm do
-      url "https://download.zerotier.com/RELEASES/1.16.2/dist/debian/bullseye/zerotier-one_1.16.2_arm64.deb"
-      sha256 "62c1c6ec2c2d66d855d1987c02387e076043165e0e07d85d073f2a68e0573c5c"
+      url "https://download.zerotier.com/RELEASES/1.16.2/dist/debian/bookworm/zerotier-one_1.16.2_arm64.deb"
+      sha256 "f301d9dac63fad57e8efe90d1221e740ece7e2c70ebda1684915fd7cb00cdc54"
     end
   end
 
@@ -26,11 +26,12 @@ class ZerotierOne < Formula
     # Homebrew 无 .deb 解包支持，手动 ar + tar 解出（同 vscode）。
     deb = Dir["*.deb"].first
     odie "构建目录中未找到 deb 文件" unless deb
+    deb = File.expand_path(deb)
 
     pkg = buildpath/"pkg"
     pkg.mkpath
     Dir.chdir(pkg) do
-      safe_system "ar", "x", File.expand_path(deb)
+      safe_system "ar", "x", deb
       data_tar = Dir["data.tar.*"].first
       odie "deb 中未找到 data.tar" unless data_tar
       safe_system "tar", "-xJf", data_tar if data_tar.end_with?(".xz")
