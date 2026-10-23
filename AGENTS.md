@@ -134,3 +134,25 @@ brew install --cask <cask>
 - 纯便携 + persist：`bucket/pixpin.json`
 - 安装器强解 + APPDATA Junction：`bucket/clash-verge-rev.json`
 - NSIS 强解 + 数据迁移：`bucket/NeteaseCloudMusic.json`
+
+## 仓库与 tap 分离（强制）
+
+仓库 ≠ tap。本机 `brew --repo lz-lunzi/buket` 必须是独立 clone（`/home/linuxbrew/Homebrew/Library/Taps/lz-lunzi/homebrew-buket`），**禁止** symlink 回工作区。改 formula 的生效流程固定为：
+
+```bash
+git push
+brew update
+brew reinstall <formula>
+```
+
+不要让 brew 直接读未提交的工作区文件；那样 `brew update` 是空操作，其他机器/CI 拿到的仍是旧 formula。
+
+## Linux deb formula 踩坑
+
+- `ar x` 的 deb 路径必须在 `Dir.chdir(pkg)` **外**展开。块内 `File.expand_path(deb)` 会得到 `pkg/<deb>`，`ar` 以 exit 9 失败（`zerotier-one`、`clash-verge-rev` 已修）。
+- 优先 Debian bookworm 及以后（链接 `libssl.so.3`）。bullseye 包链接 `libssl.so.1.1`，Ubuntu 24.04+ 已无，运行时报 `error while loading shared libraries: libssl.so.1.1`。
+- systemd 托管 zerotier：`Type=simple` + 前台 `ExecStart=.../zerotier-one`，不要加 `-d`（fork 后 systemd 误判退出，`Restart=always` 会反复拉起）。
+
+## 本机已知问题
+
+- Orca（Electron 43）原生 Wayland 下粘贴可能得到旧内容/空内容：Electron #54645、Orca #26917。绕过：`orca --ozone-platform=x11`；重启 Orca 可清掉进程内卡住状态。
