@@ -25,11 +25,12 @@ class ClashVergeRev < Formula
     # Homebrew 无 .deb 解包支持，手动 ar + tar 解出（同 vscode）。
     deb = Dir["*.deb"].first
     odie "构建目录中未找到 deb 文件" unless deb
+    deb = File.expand_path(deb)
 
     pkg = buildpath/"pkg"
     pkg.mkpath
     Dir.chdir(pkg) do
-      safe_system "ar", "x", File.expand_path(deb)
+      safe_system "ar", "x", deb
       data_tar = Dir["data.tar.*"].first
       odie "deb 中未找到 data.tar" unless data_tar
       safe_system "tar", "-xzf", data_tar if data_tar.end_with?(".gz")
