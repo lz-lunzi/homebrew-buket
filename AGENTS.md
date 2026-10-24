@@ -177,3 +177,16 @@ apt 只留系统底座（内核、驱动、桌面、库、系统服务）；用�
 ## 本机已知问题
 
 - Orca（Electron 43）原生 Wayland 下粘贴可能得到旧内容/空内容：Electron #54645、Orca #26917。绕过：`orca --ozone-platform=x11`；重启 Orca 可清掉进程内卡住状态。
+
+## Paseo（本机 daemon + 客户端）
+
+本机 ubuntu-home 是 Paseo daemon 节点；客户端分布在 liumac-mini、fdq1c6gcd4、手机。
+
+- **身份以 serverId 为准，不看 hostname**：本机 `srv_EjJosQCWV7dF`，`~/.paseo/server-id` 与 `daemon-keypair.json` 均为 2026-10-17 01:00 生成（当天重装 App，旧身份作废）。客户端里囤积的 `srv_OKQMfXSTd6Ve`、`srv_lT3INhVdqisZ` 是旧身份残留，指向它们会一直显示离线。
+- **离线排查顺序**：`paseo daemon status --json` 看 `localDaemon`/`connectedDaemon` → `~/.paseo/daemon.log` 里 `relay_control_connected` 只是信令通道，`relay_data_connected` 才是真有客户端接入 → 客户端 `paseo host ls --json` 核对 `serverId`。`connectedDaemon: unreachable` 且报 `Unexpected server response: 503` 说明 supervisor 正在关闭（日志有 `stopping captured supervisor ... reason: 'manual_ipc'`），不是网络问题。
+- **relay 依赖 DNS，必须固定 IPv4**：`relay.paseo.sh` 有 AAAA 但本机无 IPv6 默认路由（上游 getpaseo/paseo#3869 Happy Eyeballs 250ms）。历史日志里成百上千次 `relay_control_disconnected code=1006` + `relay_error getaddrinfo EAI_AGAIN relay.paseo.sh` 即由此而来，另有 `relay_control_stale_terminating`（>30s 无心跳误杀）。已在 `/etc/hosts` 固定 `66.241.124.134 relay.paseo.sh`；relay 换 IP 时要删掉这行。上游 DNS `114.114.114.114` 有间歇 UDP 超时，DNS 排查时先怀疑它。
+- **直连冗余**：`~/.paseo/config.json` 的 `daemon.listen` 为 `0.0.0.0:16767`，靠 `/etc/nftables-docker-lockdown.nft` 里的 `tcp dport 16767 drop`（同表先 `iifname { "lo", "tailscale0" } accept`）限制为只允许本机和 tailnet。客户端直连填 `100.100.36.90:16767`、SSL 关。注意从本机 curl 自己的 LAN IP 会走 lo，验证拦截要用容器（`docker run --rm --network bridge ... http://192.168.1.4:16767`）。
+- **升级走 brew，别用 App 内更新**：`brew upgrade --cask paseo`（App）+ `brew upgrade paseo paseocli`（本 tap）。代理 `http://100.86.160.17:7891`（fdq 本机用 `127.0.0.1:7891`）。App 内 updater 会被网络掐成 `net::ERR_CONNECTION_CLOSED` / `ERR_TIMED_OUT`，且 stable 通道曾长时间只给同级版本。
+- **官方 cask 与本 tap formula 不能并存**：官方 `homebrew/cask/paseo`（Linux 装到 `~/Applications/Paseo.AppImage`，不带 `.desktop`）与本仓 `Formula/paseo.rb`（装到 Cellar，带 `.desktop` + 图标）同时装会互相抢。当前只留 formula；启动器条目 `~/.local/share/applications/paseo.desktop` 必须指向 `opt/paseo/share/applications/paseo.desktop`，否则点开是旧版本。`bin/paseo` 被 `paseocli` 的影子链接占用属正常（brew 会报 shadowed 警告）。
+- **0.13.0 的 connected hosts**：`paseo host add 100.100.36.90:16767 --label ubuntu-home` 把远端 daemon 挂到本机 daemon 下，`paseo host ls --json` 的 `status: online` + `serverId` 一致才算通。已在 liumac-mini、fdq1c6gcd4 各加一条。
+- **客户端本地旧条目删不掉**：App 侧边栏 host 列表存在客户端本地（`~/Library/Application Support/Paseo` 的 LevelDB），无 CLI 可删，必须在界面里删掉旧条目后重新配对（`paseo daemon pair` 或直连）。macOS 上用 `open --args` 传 CDP 调试端口启动 App 不生效，别指望远程点界面。
