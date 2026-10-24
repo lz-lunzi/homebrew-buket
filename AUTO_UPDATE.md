@@ -31,7 +31,7 @@
 
 #### Formula
 
-- 多架构二进制（`update_multiarch.rb`）：bifrost、flclash、kilocode、multica-cli、octopus、omp、orca、prime-agent
+- 多架构二进制（`update_multiarch.rb`）：bifrost、flclash、kilocode、multica-cli、octopus、omp、orca、p2wlan、p2wlan-cli、prime-agent
 - 专用脚本：cline（`update_cline.rb`）、octop（`update_octop.rb`）、trae-cli（`update_trae.rb`）
 - 其余跨平台 formula：`brew bump-formula-pr` 逐个检测更新
 

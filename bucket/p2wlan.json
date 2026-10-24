@@ -55,9 +55,6 @@
             "64bit": {
                 "url": "https://github.com/yhan-sun/p2wlan/releases/download/v$version/p2wlan-windows-x64-setup.exe"
             }
-        },
-        "hash": {
-            "mode": "download"
         }
     },
     "notes": [
