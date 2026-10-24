@@ -1,0 +1,68 @@
+{
+    "version": "0.1.170",
+    "description": "P2P 虚拟局域网客户端，支持房间组网、NAT 穿透与 Relay 回退",
+    "homepage": "https://github.com/yhan-sun/p2wlan",
+    "license": "MIT",
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/yhan-sun/p2wlan/releases/download/v0.1.170/p2wlan-windows-x64-setup.exe",
+            "hash": "9b3207518ab141487285c47e7f99d0e45807163b4e02660b40afc6419b6809e5"
+        }
+    },
+    "innosetup": true,
+    "bin": [
+        [
+            "p2wlan_flutter_client.exe",
+            "p2wlan"
+        ]
+    ],
+    "shortcuts": [
+        [
+            "p2wlan_flutter_client.exe",
+            "P2WLAN"
+        ]
+    ],
+    "persist": [
+        "AppData",
+        "LocalAppData"
+    ],
+    "post_install": [
+        "ensure \"$persist_dir\\AppData\" | Out-Null",
+        "ensure \"$persist_dir\\LocalAppData\" | Out-Null",
+        "$appData = \"$env:APPDATA\\p2wlan\"",
+        "$localAppData = \"$env:LOCALAPPDATA\\p2wlan\"",
+        "if (Test-Path $appData) {",
+        "    if ((Get-Item $appData).LinkType -eq 'Junction') { Remove-Item $appData -Force }",
+        "    else { Get-ChildItem $appData -Force | Move-Item -Destination \"$persist_dir\\AppData\" -Force; Remove-Item $appData -Recurse -Force }",
+        "}",
+        "if (Test-Path $localAppData) {",
+        "    if ((Get-Item $localAppData).LinkType -eq 'Junction') { Remove-Item $localAppData -Force }",
+        "    else { Get-ChildItem $localAppData -Force | Move-Item -Destination \"$persist_dir\\LocalAppData\" -Force; Remove-Item $localAppData -Recurse -Force }",
+        "}",
+        "New-Item $appData -ItemType Junction -Target \"$persist_dir\\AppData\" | Out-Null",
+        "New-Item $localAppData -ItemType Junction -Target \"$persist_dir\\LocalAppData\" | Out-Null"
+    ],
+    "pre_uninstall": [
+        "Stop-Process -Name 'p2wlan_flutter_client', 'p2wlan-daemon' -Force -ErrorAction SilentlyContinue",
+        "foreach ($path in @(\"$env:APPDATA\\p2wlan\", \"$env:LOCALAPPDATA\\p2wlan\")) {",
+        "    $item = Get-Item $path -ErrorAction SilentlyContinue",
+        "    if ($item -and $item.LinkType -eq 'Junction') { Remove-Item $path -Force }",
+        "}"
+    ],
+    "checkver": "github",
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/yhan-sun/p2wlan/releases/download/v$version/p2wlan-windows-x64-setup.exe"
+            }
+        },
+        "hash": {
+            "mode": "download"
+        }
+    },
+    "notes": [
+        "P2WLAN 需要管理员权限创建虚拟网卡，首次连接时按应用提示授权。",
+        "配置与日志通过 junction 保存在 Scoop persist 目录，升级/重装不丢。",
+        "应用内“检查更新”只打开 GitHub Release 页面；升级统一用 scoop update p2wlan。"
+    ]
+}
