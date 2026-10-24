@@ -153,6 +153,27 @@ brew reinstall <formula>
 - 优先 Debian bookworm 及以后（链接 `libssl.so.3`）。bullseye 包链接 `libssl.so.1.1`，Ubuntu 24.04+ 已无，运行时报 `error while loading shared libraries: libssl.so.1.1`。
 - systemd 托管 zerotier：`Type=simple` + 前台 `ExecStart=.../zerotier-one`，不要加 `-d`（fork 后 systemd 误判退出，`Restart=always` 会反复拉起）。
 
+## Linux apt 维护规则（Ubuntu 26.04 本机）
+
+apt 只留系统底座（内核、驱动、桌面、库、系统服务）；用户 CLI 一律 brew。
+
+- **与 brew 重叠的 apt 包**：brew 装好并 `which` 验证后 `apt purge`；被系统包依赖的（如 `curl`）只 `apt-mark auto`，不 purge。systemd unit 里硬编码 `/usr/bin/<cmd>` 的同步改成 `/home/linuxbrew/.linuxbrew/bin/<cmd>`（如 `jfs-s3bridge.service` 的 socat）。
+- **重名不同物**：apt `orca` 是 GNOME 读屏器，与 brew Orca 无关；已删。
+- **桌面元包 Recommends 不必保留**：`ubuntu-desktop-minimal` 只是 Recommends `cloud-init`、`orca`、`firefox`，删掉不影响元包。cloud-init 已 purge 并清 `/etc/cloud` `/var/lib/cloud`；`brltty` 已删。`spice-vdagent` 是元包**硬依赖**，删会连带卸 `ubuntu-desktop-minimal`，保留。
+- **虚拟机相关组件保持中立**：`open-vm-tools*`、`spice-vdagent`、`qemu-guest-agent`、`virtualbox-guest-*` 等不按「实体机用不到」自行判定删除；是否保留由用户决定，删前必须先确认。（`open-vm-tools*` 曾被未经确认删除，需要时 `apt install open-vm-tools open-vm-tools-desktop` 恢复。）
+- **纯 Wayland 空包**：`xwayland`（`2:24.1.10-1+noreinstall`）是本机自制空包 + hold，满足 `ubuntu-session`/`libmutter` 依赖，勿删；`firefox` hold 防重装。空包版本号必须**高于**源里版本，否则会出现在 `apt list --upgradable` 并卡住升级。
+- **NVIDIA**：已去掉元包 `nvidia-driver-580` 及其强依赖的 `xserver-xorg-video-nvidia-580`/`xserver-xorg-core`/`xserver-common` 空包（`=` 精确版本依赖会冻结整套驱动）；实际驱动包已 `apt-mark manual`，`apt upgrade` 正常跟进。换代（590 等）需手动装新版并重做空包。
+- **phased updates**：`/etc/apt/apt.conf.d/99-phased-updates` 设 `APT::Get::Always-Include-Phased-Updates "true"`，`apt upgrade` 不再 deferred。
+- **自动更新已关**：`apt-daily*.timer`、`unattended-upgrades` 均 disabled，只手动 `apt update && apt upgrade`。
+- **大版本升级前**：`apt-mark unhold xwayland firefox`，否则 `do-release-upgrade` 可能冲突。
+- **containerd（已切 brew）**：`sh.brew.containerd.service`（unit 拷自 `opt/containerd/sh.brew.containerd.service` 到 `/usr/lib/systemd/system/`）+ `/etc/systemd/system/sh.brew.containerd.service.d/override.conf`：`--root /mnt/ssd/CloudStorage/Virtual/Docker/containerd`、NTFS 硬闸、`Environment=PATH` 含 brew `sbin`（runc 来自 brew）。`sh.brew.docker-engine` override 已 `After=`/`Wants=` 它并同样设 PATH。`containerd.io` 与 `docker.list` 已删；`/etc/containerd/config.toml`（`disabled_plugins = ["cri"]`）手动保留。brew 升级 containerd 后若 unit 模板变化，需重新 `install` 到 `/usr/lib/systemd/system/`。
+
+## 开机自检
+
+- `boot-audit.timer`（开机后 3min）跑 `/usr/local/sbin/boot-audit`：对 failed 的 system/user unit 先 reset 再重启一次；jfs-ol 没挂载就重挂；检查 swarm（期望本机 `active`、是 manager、集群 3 manager，有 manager 不可达也报）；同时扫本次 boot 日志里的回归信号（swarm 超时、juicefs 首挂失败、`Failed at step EXEC` 缺可执行文件）。发现问题发桌面通知给 liu，详情看 `journalctl -u boot-audit -b`。
+- unit 里调 `timeout` 一律写 `/usr/bin/timeout`；brew 没装 coreutils，`/home/linuxbrew/.linuxbrew/bin/timeout` 不存在（dockerd 的 `tailscale wait` 曾因此被静默跳过）。
+- **arp-weaknet.service**（内网学习实验，纯本机资产，不进本仓）：脚本实体 `/usr/local/sbin/arp-weaknet.py` + unit `/etc/systemd/system/arp-weaknet.service`。按 MAC `22:29:42:f9:11:e7` 定位目标 IP，双向 ARP 单毒 + nft `inet arppoison` 表 limit 丢包模拟弱网；目标离线自动清表。调弱网档改 unit `Environment="RATE=..."` 后 `daemon-reload + restart`。停止即恢复（ExecStopPost 清表）。注意 `ip neigh show dev <if>` 输出无 `dev` 列，正则别带。
+
 ## 本机已知问题
 
 - Orca（Electron 43）原生 Wayland 下粘贴可能得到旧内容/空内容：Electron #54645、Orca #26917。绕过：`orca --ozone-platform=x11`；重启 Orca 可清掉进程内卡住状态。
