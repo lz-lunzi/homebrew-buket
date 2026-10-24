@@ -17,7 +17,7 @@ class P2wlan < Formula
     # Flutter bundle: keep the binary beside data/ and lib/ so the engine
     # resolves its assets and native plugins.
     libexec.install Dir["*"]
-    (bin/"p2wlan-gui").write_env_script libexec/"p2wlan_flutter_client"
+    (bin/"p2wlan-gui").write_env_script libexec/"p2wlan_flutter_client", {}
 
     (share/"applications/com.p2wlan.diagnostics.desktop").write <<~EOS
       [Desktop Entry]
