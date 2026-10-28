@@ -76,6 +76,14 @@ jobs:
           # 私有 tap：匿名 git fetch 会指数退避重试 ~15min 后才失败，必须带 token
           token: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Ensure brew on PATH
+        run: |
+          for d in /home/linuxbrew/.linuxbrew/bin /opt/homebrew/bin /usr/local/bin; do
+            [ -x "$d/brew" ] && echo "$d" >> "$GITHUB_PATH" && eval "$("$d/brew" shellenv)" && break
+          done
+          command -v brew
+
+
       - name: Configure Git
         run: |
           git config --global user.name 'github-actions[bot]'
@@ -339,6 +347,14 @@ jobs:
         uses: Homebrew/actions/setup-homebrew@main
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Ensure brew on PATH
+        run: |
+          for d in /home/linuxbrew/.linuxbrew/bin /opt/homebrew/bin /usr/local/bin; do
+            [ -x "$d/brew" ] && echo "$d" >> "$GITHUB_PATH" && eval "$("$d/brew" shellenv)" && break
+          done
+          command -v brew
+
 
       - name: Register repository as a tap
         run: |
