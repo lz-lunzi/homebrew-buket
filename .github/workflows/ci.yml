@@ -52,11 +52,15 @@ jobs:
     if: github.event_name == 'push' || github.event_name == 'workflow_dispatch' || github.event.schedule == '0 17 * * *'
     runs-on: ${{ vars.ACTIONS_RUNNER == 'hosted' && 'ubuntu-latest' || fromJSON('["self-hosted","Linux","X64","container-jobs"]') }}
     container:
-      image: ghcr.io/catthehacker/ubuntu:act-22.04
+      image: ubuntu:22.04
     timeout-minutes: 30
     env:
       FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
     steps:
+      - name: Install base tools
+        run: |
+          apt-get update -qq
+          DEBIAN_FRONTEND=noninteractive apt-get install -y -qq git curl ca-certificates sudo
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
@@ -164,11 +168,15 @@ jobs:
     if: github.event_name == 'workflow_dispatch' || github.event.schedule == '0 23 * * *'
     runs-on: ${{ vars.ACTIONS_RUNNER == 'hosted' && 'ubuntu-latest' || fromJSON('["self-hosted","Linux","X64","container-jobs"]') }}
     container:
-      image: ghcr.io/catthehacker/ubuntu:act-22.04
+      image: ubuntu:22.04
     timeout-minutes: 15
     env:
       API_BASE: "https://formulae.brew.sh/api"
     steps:
+      - name: Install base tools
+        run: |
+          apt-get update -qq
+          DEBIAN_FRONTEND=noninteractive apt-get install -y -qq git curl ca-certificates sudo
       - name: Checkout repository
         uses: actions/checkout@v4
 
@@ -252,12 +260,16 @@ jobs:
     name: Cross-platform parity audit
     runs-on: ${{ vars.ACTIONS_RUNNER == 'hosted' && 'ubuntu-latest' || fromJSON('["self-hosted","Linux","X64","container-jobs"]') }}
     container:
-      image: ghcr.io/catthehacker/ubuntu:act-22.04
+      image: ubuntu:22.04
     timeout-minutes: 15
     env:
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       PYTHONDONTWRITEBYTECODE: '1'
     steps:
+      - name: Install base tools
+        run: |
+          apt-get update -qq
+          DEBIAN_FRONTEND=noninteractive apt-get install -y -qq git curl ca-certificates sudo
       - name: Checkout repository
         uses: actions/checkout@v4
 
@@ -294,12 +306,16 @@ jobs:
     if: github.event_name == 'push' || github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
     runs-on: ${{ vars.ACTIONS_RUNNER == 'hosted' && 'ubuntu-latest' || fromJSON('["self-hosted","Linux","X64","container-jobs"]') }}
     container:
-      image: ghcr.io/catthehacker/ubuntu:act-22.04
+      image: ubuntu:22.04
     timeout-minutes: 30
     env:
       HOMEBREW_NO_AUTO_UPDATE: '1'
       HOMEBREW_NO_INSTALL_CLEANUP: '1'
     steps:
+      - name: Install base tools
+        run: |
+          apt-get update -qq
+          DEBIAN_FRONTEND=noninteractive apt-get install -y -qq git curl ca-certificates sudo
       - name: Checkout repository
         uses: actions/checkout@v4
 
