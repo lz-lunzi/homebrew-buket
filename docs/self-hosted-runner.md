@@ -19,3 +19,6 @@ docker container prune -f
 ```
 
 Runner 目录在 `/mnt/ssd/actions-runners/homebrew-buket`。
+
+
+Job containers: brew-related jobs use `ghcr.io/catthehacker/ubuntu:act-22.04` (has git); scoop/excavate use `mcr.microsoft.com/powershell:7.4-ubuntu-22.04`.

@@ -52,7 +52,7 @@ jobs:
     if: github.event_name == 'push' || github.event_name == 'workflow_dispatch' || github.event.schedule == '0 17 * * *'
     runs-on: ${{ vars.ACTIONS_RUNNER == 'hosted' && 'ubuntu-latest' || fromJSON('["self-hosted","Linux","X64","container-jobs"]') }}
     container:
-      image: ubuntu:22.04
+      image: ghcr.io/catthehacker/ubuntu:act-22.04
     timeout-minutes: 30
     env:
       FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
@@ -164,7 +164,7 @@ jobs:
     if: github.event_name == 'workflow_dispatch' || github.event.schedule == '0 23 * * *'
     runs-on: ${{ vars.ACTIONS_RUNNER == 'hosted' && 'ubuntu-latest' || fromJSON('["self-hosted","Linux","X64","container-jobs"]') }}
     container:
-      image: ubuntu:22.04
+      image: ghcr.io/catthehacker/ubuntu:act-22.04
     timeout-minutes: 15
     env:
       API_BASE: "https://formulae.brew.sh/api"
@@ -252,7 +252,7 @@ jobs:
     name: Cross-platform parity audit
     runs-on: ${{ vars.ACTIONS_RUNNER == 'hosted' && 'ubuntu-latest' || fromJSON('["self-hosted","Linux","X64","container-jobs"]') }}
     container:
-      image: ubuntu:22.04
+      image: ghcr.io/catthehacker/ubuntu:act-22.04
     timeout-minutes: 15
     env:
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -294,7 +294,7 @@ jobs:
     if: github.event_name == 'push' || github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
     runs-on: ${{ vars.ACTIONS_RUNNER == 'hosted' && 'ubuntu-latest' || fromJSON('["self-hosted","Linux","X64","container-jobs"]') }}
     container:
-      image: ubuntu:22.04
+      image: ghcr.io/catthehacker/ubuntu:act-22.04
     timeout-minutes: 30
     env:
       HOMEBREW_NO_AUTO_UPDATE: '1'
