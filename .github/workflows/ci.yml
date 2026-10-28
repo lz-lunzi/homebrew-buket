@@ -363,6 +363,7 @@ jobs:
           ln -s "$GITHUB_WORKSPACE" "$tap_dir/${GITHUB_REPOSITORY##*/}"
 
       - name: Install and test Linux-capable formulae
+        shell: bash
         run: |
           # Multi-arch binary formulae: the Linux-specific risk surface.
           formulae=(bifrost cline cursor-cli docker-engine github-store kilocode microsoft-edge multica-cli octop octopus omp orca p2wlan p2wlan-cli prime-agent qodercli trae-cli vscode)
