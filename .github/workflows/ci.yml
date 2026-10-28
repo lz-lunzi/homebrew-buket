@@ -340,7 +340,7 @@ jobs:
     if: github.event_name == 'push' || github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
     runs-on: ${{ vars.ACTIONS_RUNNER == 'hosted' && 'ubuntu-latest' || fromJSON('["self-hosted","Linux","X64","container-jobs"]') }}
     container:
-      image: ubuntu:22.04
+      image: mcr.microsoft.com/powershell:7.4-ubuntu-22.04
     timeout-minutes: 20
     steps:
       - name: Checkout Bucket
@@ -368,7 +368,7 @@ jobs:
     if: github.event_name == 'push' || github.event_name == 'workflow_dispatch' || github.event.schedule == '0 20 * * *'
     runs-on: ${{ vars.ACTIONS_RUNNER == 'hosted' && 'ubuntu-latest' || fromJSON('["self-hosted","Linux","X64","container-jobs"]') }}
     container:
-      image: ubuntu:22.04
+      image: mcr.microsoft.com/powershell:7.4-ubuntu-22.04
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@main
