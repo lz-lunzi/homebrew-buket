@@ -39,13 +39,20 @@ permissions:
   contents: write
   pull-requests: write
 
+# Runner selection (repo variable ACTIONS_RUNNER):
+#   unset / anything else → self-hosted on ubuntu-home (free; jobs run in container:)
+#   ACTIONS_RUNNER=hosted → ubuntu-latest (uses Free 2000-min兜底)
+# Cleanup on ubuntu-home after bad jobs: docker container prune / docker system prune
+
 # 只有 update 会直接 push main（retire/parity/excavate 只在 schedule/dispatch 下运行，
 # 当天各自 cron 错开，不会与 update 并发 push）。测试类 job 不串行，PR 不被定时任务阻塞。
 jobs:
   update:
     name: Auto Update Formulae and Casks
     if: github.event_name == 'push' || github.event_name == 'workflow_dispatch' || github.event.schedule == '0 17 * * *'
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.ACTIONS_RUNNER == 'hosted' && 'ubuntu-latest' || fromJSON('["self-hosted","Linux","X64","container-jobs"]') }}
+    container:
+      image: ubuntu:22.04
     timeout-minutes: 30
     env:
       FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
@@ -155,7 +162,9 @@ jobs:
   retire:
     name: Auto Retire Duplicated Packages
     if: github.event_name == 'workflow_dispatch' || github.event.schedule == '0 23 * * *'
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.ACTIONS_RUNNER == 'hosted' && 'ubuntu-latest' || fromJSON('["self-hosted","Linux","X64","container-jobs"]') }}
+    container:
+      image: ubuntu:22.04
     timeout-minutes: 15
     env:
       API_BASE: "https://formulae.brew.sh/api"
@@ -241,7 +250,9 @@ jobs:
 
   parity:
     name: Cross-platform parity audit
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.ACTIONS_RUNNER == 'hosted' && 'ubuntu-latest' || fromJSON('["self-hosted","Linux","X64","container-jobs"]') }}
+    container:
+      image: ubuntu:22.04
     timeout-minutes: 15
     env:
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -281,7 +292,9 @@ jobs:
   linux:
     name: Linux Formula CI
     if: github.event_name == 'push' || github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.ACTIONS_RUNNER == 'hosted' && 'ubuntu-latest' || fromJSON('["self-hosted","Linux","X64","container-jobs"]') }}
+    container:
+      image: ubuntu:22.04
     timeout-minutes: 30
     env:
       HOMEBREW_NO_AUTO_UPDATE: '1'
@@ -325,7 +338,9 @@ jobs:
   scoop-ci:
     name: Scoop manifest tests
     if: github.event_name == 'push' || github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.ACTIONS_RUNNER == 'hosted' && 'ubuntu-latest' || fromJSON('["self-hosted","Linux","X64","container-jobs"]') }}
+    container:
+      image: ubuntu:22.04
     timeout-minutes: 20
     steps:
       - name: Checkout Bucket
@@ -351,7 +366,9 @@ jobs:
   excavate:
     name: Excavator
     if: github.event_name == 'push' || github.event_name == 'workflow_dispatch' || github.event.schedule == '0 20 * * *'
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.ACTIONS_RUNNER == 'hosted' && 'ubuntu-latest' || fromJSON('["self-hosted","Linux","X64","container-jobs"]') }}
+    container:
+      image: ubuntu:22.04
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@main
