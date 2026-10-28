@@ -59,6 +59,8 @@ jobs:
     steps:
       - name: Install base tools
         run: |
+          sed -i 's|http://archive.ubuntu.com/ubuntu|https://mirrors.ustc.edu.cn/ubuntu|g; s|http://security.ubuntu.com/ubuntu|https://mirrors.ustc.edu.cn/ubuntu|g' /etc/apt/sources.list
+          # apt 走国内镜像，不必经 FDQ；GitHub 仍用 runner 注入的代理
           apt-get update -qq
           DEBIAN_FRONTEND=noninteractive apt-get install -y -qq git curl ca-certificates sudo
       - name: Checkout repository
@@ -175,6 +177,8 @@ jobs:
     steps:
       - name: Install base tools
         run: |
+          sed -i 's|http://archive.ubuntu.com/ubuntu|https://mirrors.ustc.edu.cn/ubuntu|g; s|http://security.ubuntu.com/ubuntu|https://mirrors.ustc.edu.cn/ubuntu|g' /etc/apt/sources.list
+          # apt 走国内镜像，不必经 FDQ；GitHub 仍用 runner 注入的代理
           apt-get update -qq
           DEBIAN_FRONTEND=noninteractive apt-get install -y -qq git curl ca-certificates sudo
       - name: Checkout repository
@@ -268,6 +272,8 @@ jobs:
     steps:
       - name: Install base tools
         run: |
+          sed -i 's|http://archive.ubuntu.com/ubuntu|https://mirrors.ustc.edu.cn/ubuntu|g; s|http://security.ubuntu.com/ubuntu|https://mirrors.ustc.edu.cn/ubuntu|g' /etc/apt/sources.list
+          # apt 走国内镜像，不必经 FDQ；GitHub 仍用 runner 注入的代理
           apt-get update -qq
           DEBIAN_FRONTEND=noninteractive apt-get install -y -qq git curl ca-certificates sudo
       - name: Checkout repository
@@ -314,6 +320,8 @@ jobs:
     steps:
       - name: Install base tools
         run: |
+          sed -i 's|http://archive.ubuntu.com/ubuntu|https://mirrors.ustc.edu.cn/ubuntu|g; s|http://security.ubuntu.com/ubuntu|https://mirrors.ustc.edu.cn/ubuntu|g' /etc/apt/sources.list
+          # apt 走国内镜像，不必经 FDQ；GitHub 仍用 runner 注入的代理
           apt-get update -qq
           DEBIAN_FRONTEND=noninteractive apt-get install -y -qq git curl ca-certificates sudo
       - name: Checkout repository
