@@ -69,6 +69,8 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+          persist-credentials: true
 
       - name: Setup Homebrew
         uses: Homebrew/actions/setup-homebrew@main
@@ -116,14 +118,21 @@ jobs:
           # self-hosted 容器里 workspace 属主与运行用户不一致时 git 直接
           # dubious ownership 128（本地 docker cp 复现：git add -A rc=128）
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
-          git remote set-url origin "https://x-access-token:${GITHUB_TOKEN}@github.com/${{ github.repository }}.git"
           git add -A
           if git diff --staged --quiet; then
             echo "No changes to commit"
             exit 0
           fi
           git commit -m "auto: bump outdated packages [skip ci]"
-          git push origin HEAD
+          # 不做 set-url：actions/checkout 已持久化凭据，覆盖 origin 反而可能
+          # 写入坏凭据；push 失败时打印诊断便于定位
+          if ! git push origin HEAD; then
+            echo "::group::push diagnostics"
+            git status -sb | head -3
+            git remote -v | sed -E 's#//[^@]*@#//***@#'
+            echo "::endgroup::"
+            exit 1
+          fi
 
       - name: AI failure diagnosis
         # github.token is not accepted by the Models API (needs a PAT with
