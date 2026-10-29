@@ -20,12 +20,13 @@ def fetch(url)
   end
 end
 
-# Step 1: Parse download page → JS bundle filename
+# Step 1: Parse download page → JS bundle URL (upstream moved to
+# fe-static.ima.myqcloud.com and the Vite entry is app-<hash>.js, not index-)
 resp = fetch("https://ima.qq.com/download/?rmWeb=1")
-js_match = resp.body.match(%r{assets/index-([a-zA-Z0-9_-]+)\.js})
+js_match = resp.body.match(%r{https://fe-static\.ima\.myqcloud\.com/ima/assets/download/assets/app-[a-zA-Z0-9_-]+\.js})
 abort "ERROR: Cannot find JS bundle in download page" unless js_match
 
-js_url = "https://static.ima.qq.com/ima/assets/download/assets/index-#{js_match[1]}.js"
+js_url = js_match[0]
 
 # Step 2: Extract Mac DMG URL from JS
 resp = fetch(js_url)
