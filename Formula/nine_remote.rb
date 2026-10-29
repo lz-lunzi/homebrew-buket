@@ -1,8 +1,8 @@
 class NineRemote < Formula
   desc "Terminal in Your Pocket - remote access tool for Mac, Linux, and Windows"
   homepage "https://github.com/decolua/9remote"
-  url "https://registry.npmjs.org/9remote/-/9remote-3.0.40.tgz"
-  sha256 "58424bc190fb230a0501aeebc0de70e11b21fecf7e14baef2729b415c3049474"
+  url "https://registry.npmjs.org/9remote/-/9remote-3.0.43.tgz"
+  sha256 "3f7e70ac678f6e35a4c2a62cb3eb5e5737bc7ced269f2e49e2c6478ffbc4a8d1"
   license "MIT"
 
   livecheck do
