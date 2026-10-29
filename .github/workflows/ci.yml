@@ -20,7 +20,7 @@ on:
       - 'Formula/**'
       - 'Casks/**'
       - 'bucket/**'
-      - 'scripts/parity_audit.py'
+      - 'scripts/**'
       - 'homebrew/scripts/**'
       - 'scoop/scripts/**'
       - '.github/workflows/ci.yml'
@@ -29,7 +29,7 @@ on:
       - 'Formula/**'
       - 'Casks/**'
       - 'bucket/**'
-      - 'scripts/parity_audit.py'
+      - 'scripts/**'
       - 'homebrew/scripts/**'
       - 'scoop/scripts/**'
       - '.github/workflows/ci.yml'
@@ -112,39 +112,11 @@ jobs:
           ruby homebrew/scripts/update_cline.rb Formula/cline.rb
           ruby homebrew/scripts/update_ima.rb Casks/ima.rb
 
-      - name: Bump formulae
+      - name: Bump formulae and casks
         env:
           HOMEBREW_GITHUB_API_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          for f in Formula/*.rb; do
-            name="$(basename "$f" .rb)"
-            echo "==> $name"
-            if grep -qE '^\s*disable!\s' "$f"; then echo "  retired (moved to homebrew/core), skip"; continue; fi
-            if grep -qE '^\s*on_(macos|linux)\s+do' "$f"; then echo "  multi-arch binary (handled by update_multiarch.rb), skip"; continue; fi
-            if grep -q 'Virtualenv' "$f"; then echo "  virtualenv formula (resources must match), skip"; continue; fi
-            ver=$(brew livecheck "$name" 2>/dev/null | sed $'s/\x1b\\[[0-9;]*m//g' | awk -F'==> ' '{print $2}' | tr -d '[:space:]')
-            if [ -z "$ver" ]; then echo "  no livecheck result"; continue; fi
-            cur=$(brew info --json=v2 "$name" 2>/dev/null | python3 -c "import sys,json; d=json.load(sys.stdin); print(d['formulae'][0]['versions']['stable'])" 2>/dev/null)
-            if [ "$ver" = "$cur" ]; then echo "  already at $ver"; continue; fi
-            echo "  $cur -> $ver"
-            brew bump-formula-pr "$name" --version="$ver" --write-only --no-fork --no-audit 2>&1 | sed 's/^/    /'
-          done
-
-      - name: Bump casks
-        env:
-          HOMEBREW_GITHUB_API_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          for c in Casks/*.rb; do
-            name="$(basename "$c" .rb)"
-            echo "==> $name"
-            if grep -qE '^\s*disable!\s' "$c"; then echo "  retired (moved to homebrew/cask), skip"; continue; fi
-            ver=$(brew livecheck "$name" 2>/dev/null | sed $'s/\x1b\\[[0-9;]*m//g' | awk -F'==> ' '{print $2}' | tr -d '[:space:]')
-            if [ -z "$ver" ]; then echo "  no livecheck result"; continue; fi
-            cur=$(grep -m1 -oE '^  version "[^"]+"' "$c" | grep -oE '"[^"]+"' | tr -d '"')
-            if [ "$ver" = "$cur" ]; then echo "  already at $ver"; continue; fi
-            echo "  $cur -> $ver"
-            brew bump-cask-pr "$name" --version="$ver" --write-only --no-fork --no-audit 2>&1 | sed 's/^/    /'
-          done
+          python3 scripts/bump_packages.py
 
       - name: Commit and push changes
         env:
@@ -365,8 +337,15 @@ jobs:
       - name: Install and test Linux-capable formulae
         shell: bash
         run: |
-          # Multi-arch binary formulae: the Linux-specific risk surface.
-          formulae=(bifrost cline cursor-cli docker-engine github-store kilocode microsoft-edge multica-cli octop octopus omp orca p2wlan p2wlan-cli prime-agent qodercli trae-cli vscode)
+          # 覆盖所有声明 on_linux 的 formula（Linux 上可装的二进制/源码包）；
+          # 无 on_linux 块的 formula 在 Linux 不可安装，跳过。这里不再硬编码清单，
+          # 新增 on_linux formula 自动纳入，避免覆盖缺口。
+          formulae=()
+          for f in Formula/*.rb; do
+            name="$(basename "$f" .rb)"
+            grep -qE '^\s*on_linux\s+do' "$f" && formulae+=("$name")
+          done
+
           failed=()
           for f in "${formulae[@]}"; do
             echo "==> $f"
