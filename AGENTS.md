@@ -170,7 +170,7 @@ apt 只留系统底座（内核、驱动、桌面、库、系统服务）；用�
 
 ## 开机自检
 
-- `boot-audit.timer`（开机后 3min）跑 `/usr/local/sbin/boot-audit`：对 failed 的 system/user unit 先 reset 再重启一次；jfs-ol 没挂载就重挂；检查 swarm（期望本机 `active`、是 manager、集群 3 manager，有 manager 不可达也报）；同时扫本次 boot 日志里的回归信号（swarm 超时、juicefs 首挂失败、`Failed at step EXEC` 缺可执行文件）。发现问题发桌面通知给 liu，详情看 `journalctl -u boot-audit -b`。
+- `boot-audit.timer`（开机后 3min）跑 `/usr/local/sbin/boot-audit`：对 failed 的 system/user unit 先 reset 再重启一次；jfs-ol 没挂载就重挂；检查 swarm（期望本机 `active`、是 manager、集群 3 manager，有 manager 不可达也报）、etcd 3/3 健康、三套 PG（buzz/multica/lobehub）各自 1 主 1 streaming 副本、jfs sentinel 3 票；同时扫本次 boot 日志里的回归信号（swarm 超时、juicefs 首挂失败、`Failed at step EXEC` 缺可执行文件）。发现问题发桌面通知给 liu，详情看 `journalctl -u boot-audit -b`。unit 的 drop-in `path.conf` 补了 brew PATH（缺了它 `docker` 找不到，检查会全部静默失效）。
 - unit 里调 `timeout` 一律写 `/usr/bin/timeout`；brew 没装 coreutils，`/home/linuxbrew/.linuxbrew/bin/timeout` 不存在（dockerd 的 `tailscale wait` 曾因此被静默跳过）。
 - **arp-weaknet.service**（内网学习实验，纯本机资产，不进本仓）：脚本实体 `/usr/local/sbin/arp-weaknet.py` + unit `/etc/systemd/system/arp-weaknet.service`。按 MAC `22:29:42:f9:11:e7` 定位目标 IP，双向 ARP 单毒 + nft `inet arppoison` 表 limit 丢包模拟弱网；目标离线自动清表。调弱网档改 unit `Environment="RATE=..."` 后 `daemon-reload + restart`。停止即恢复（ExecStopPost 清表）。注意 `ip neigh show dev <if>` 输出无 `dev` 列，正则别带。
 
