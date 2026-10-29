@@ -35,10 +35,17 @@ PAIR_RE = /^(\s*)url "([^"]+)"\n((?:\s*mirror "[^"]+"\n)*)(\s*)sha256 (?:"[^"]+"
 SKIP = %w[cline cursor-cli docker-engine octop trae-cli].freeze
 
 def fetch_release(repo)
-  token = ENV["GITHUB_TOKEN"]
-  headers = token ? { "Authorization" => "Bearer ${token}" } : {}
+  # Ruby treats "" as truthy: an env var that is set but empty would send
+  # "Authorization: Bearer " (blank) and GitHub answers 401. Only attach the
+  # header for a non-blank token; repos here are public, so anonymous works.
+  token = ENV["GITHUB_TOKEN"].to_s.strip
+  headers = token.empty? ? {} : { "Authorization" => "Bearer #{token}" }
   uri = URI("https://api.github.com/repos/#{repo}/releases/latest")
   response = Net::HTTP.start(uri.hostname, uri.port, use_ssl: true) { |http| http.get(uri.request_uri, headers) }
+  if !response.is_a?(Net::HTTPSuccess) && !headers.empty?
+    # Bad/expired token: retry anonymously before giving up.
+    response = Net::HTTP.start(uri.hostname, uri.port, use_ssl: true) { |http| http.get(uri.request_uri) }
+  end
   abort "GitHub API error: #{response.code} (#{repo})" unless response.is_a?(Net::HTTPSuccess)
   JSON.parse(response.body)
 end
