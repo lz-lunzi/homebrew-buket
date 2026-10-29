@@ -132,6 +132,11 @@ jobs:
           git push origin HEAD
 
       - name: AI failure diagnosis
+        # github.token is not accepted by the Models API (needs a PAT with
+        # models:read); the endpoint answers 200 with a plain-text body, which
+        # makes jq exit 5 and would fail this step on every failure. Diagnosis
+        # is best-effort: never mask the real failure above it.
+        continue-on-error: true
         if: failure()
         env:
           GH_TOKEN: ${{ github.token }}
@@ -141,7 +146,8 @@ jobs:
           RESPONSE=$(curl -sf https://models.github.ai/inference/chat/completions \
             -H "Authorization: Bearer $GH_TOKEN" \
             -H "Content-Type: application/json" \
-            -d "$PROMPT" | jq -r '.choices[0].message.content // "AI 调用失败"')
+            -d "$PROMPT" \
+            | jq -r '.choices[0].message.content // "AI 调用失败"' 2>/dev/null || echo "AI 调用失败（响应非 JSON，github.token 不被 Models API 接受，需 PAT + models:read）")
           {
             echo "## 🤖 AI 失败诊断"
             echo "$RESPONSE"

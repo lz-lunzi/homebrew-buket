@@ -1,6 +1,12 @@
 #!/usr/bin/env ruby
 # frozen_string_literal: true
 
+# Container rubies (e.g. apt ruby 3.0 on ubuntu:22.04) run without a UTF-8
+# locale and default external encoding to US-ASCII; any non-ASCII byte in a
+# formula then raises ArgumentError on match/sub. Force UTF-8 everywhere.
+Encoding.default_external = Encoding::UTF_8
+Encoding.default_internal = Encoding::UTF_8
+
 # Update Formula/trae-cli.rb from the Trae CLI v2 release manifest.
 #
 # Usage: update_trae.rb <formula_file>

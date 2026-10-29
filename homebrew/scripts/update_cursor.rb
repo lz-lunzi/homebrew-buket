@@ -1,6 +1,12 @@
 #!/usr/bin/env ruby
 # frozen_string_literal: true
 
+# Container rubies (e.g. apt ruby 3.0 on ubuntu:22.04) run without a UTF-8
+# locale and default external encoding to US-ASCII; any non-ASCII byte in a
+# formula then raises ArgumentError on match/sub. Force UTF-8 everywhere.
+Encoding.default_external = Encoding::UTF_8
+Encoding.default_internal = Encoding::UTF_8
+
 # Update Formula/cursor-cli.rb from the Cursor Agent CLI release.
 #
 # Usage: update_cursor.rb <formula_file>
