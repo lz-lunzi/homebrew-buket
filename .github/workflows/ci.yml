@@ -122,6 +122,9 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          # self-hosted 容器里 workspace 属主与运行用户不一致时 git 直接
+          # dubious ownership 128（本地 docker cp 复现：git add -A rc=128）
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
           git remote set-url origin "https://x-access-token:${GITHUB_TOKEN}@github.com/${{ github.repository }}.git"
           git add -A
           if git diff --staged --quiet; then
@@ -242,6 +245,7 @@ jobs:
 
       - name: Commit and push changes
         run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
           git add -A
           if git diff --staged --quiet; then
             echo "No changes to commit"
