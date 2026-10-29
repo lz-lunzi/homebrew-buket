@@ -135,7 +135,6 @@ jobs:
             sed -E 's#x-access-token:[^@]+#x-access-token:***#' "$push_log" || true
             git status -sb | head -3
             echo "::endgroup::"
-            curl -s -m 10 --noproxy '*' -X POST --data-binary @"$push_log" "http://192.168.1.4:18999/diag" || true
             exit 1
           fi
 
