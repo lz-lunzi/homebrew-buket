@@ -113,13 +113,16 @@ jobs:
 
       - name: Commit and push changes
         env:
-          # PAT（secrets.GITHUB_TOKEN）对私有 repo 只有读权限，push 被拒；
-          # workflow 运行时 token 对自身 repo 必有 Contents:write。
+          # checkout 持久化的是 PAT（read-only），且它写的 http.extraheader 会与
+          # URL 里的 token 叠加成两个 Authorization 头 → remote 报
+          # 'Duplicate header: "Authorization"' + HTTP 400（CI 实测抓到的原文）。
+          # 因此先清掉持久化凭据，只用 workflow 运行时 token 推送。
           PUSH_TOKEN: ${{ github.token }}
         run: |
           # self-hosted 容器里 workspace 属主与运行用户不一致时 git 直接
           # dubious ownership 128（本地 docker cp 复现：git add -A rc=128）
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          git config --unset-all http.https://github.com/.extraheader || true
           git add -A
           if git diff --staged --quiet; then
             echo "No changes to commit"
@@ -132,8 +135,6 @@ jobs:
             sed -E 's#x-access-token:[^@]+#x-access-token:***#' "$push_log" || true
             git status -sb | head -3
             echo "::endgroup::"
-            # 把 stderr 原文回传到 runner 宿主机的本地 sink（ubuntu-home 192.168.1.4），
-            # runner 日志不含 stdout/stderr，只有落盘才能本地读到拒绝原因
             curl -s -m 10 --noproxy '*' -X POST --data-binary @"$push_log" "http://192.168.1.4:18999/diag" || true
             exit 1
           fi
