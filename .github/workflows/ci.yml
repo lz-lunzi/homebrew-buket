@@ -134,7 +134,7 @@ jobs:
             echo "::endgroup::"
             # 把 stderr 原文回传到 runner 宿主机的本地 sink（ubuntu-home 192.168.1.4），
             # runner 日志不含 stdout/stderr，只有落盘才能本地读到拒绝原因
-            curl -s -m 10 -X POST --data-binary @"$push_log" "http://192.168.1.4:18999/diag" || true
+            curl -s -m 10 --noproxy '*' -X POST --data-binary @"$push_log" "http://192.168.1.4:18999/diag" || true
             exit 1
           fi
 
