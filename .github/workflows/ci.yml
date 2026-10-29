@@ -113,7 +113,9 @@ jobs:
 
       - name: Commit and push changes
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # PAT（secrets.GITHUB_TOKEN）对私有 repo 只有读权限，push 被拒；
+          # workflow 运行时 token 对自身 repo 必有 Contents:write。
+          PUSH_TOKEN: ${{ github.token }}
         run: |
           # self-hosted 容器里 workspace 属主与运行用户不一致时 git 直接
           # dubious ownership 128（本地 docker cp 复现：git add -A rc=128）
@@ -124,12 +126,12 @@ jobs:
             exit 0
           fi
           git commit -m "auto: bump outdated packages [skip ci]"
-          # 不做 set-url：actions/checkout 已持久化凭据，覆盖 origin 反而可能
-          # 写入坏凭据；push 失败时打印诊断便于定位
-          if ! git push origin HEAD; then
+          # push stderr 落盘到 RUNNER_TEMP（宿主机 _work/_temp 可直接查看）
+          PUSH_LOG="$RUNNER_TEMP/push-$(date +%s).log"
+          if ! git push "https://x-access-token:${PUSH_TOKEN}@github.com/${{ github.repository }}.git" HEAD:main 2>"$PUSH_LOG"; then
             echo "::group::push diagnostics"
+            sed -E 's#x-access-token:[^@]+#x-access-token:***#' "$PUSH_LOG" || true
             git status -sb | head -3
-            git remote -v | sed -E 's#//[^@]*@#//***@#'
             echo "::endgroup::"
             exit 1
           fi
