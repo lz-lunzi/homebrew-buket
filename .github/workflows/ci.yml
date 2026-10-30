@@ -366,7 +366,19 @@ jobs:
           failed=()
           for f in "${formulae[@]}"; do
             echo "==> $f"
-            if ! brew install "$GITHUB_REPOSITORY/$f"; then
+            # ghcr.io bottle 下载经代理会间歇卡死/断流（历史 5 分钟失败全是它），
+            # 失败先清残留缓存再重试一次，排除网络抖动后的真实失败。
+            install_ok=0
+            for attempt in 1 2; do
+              if brew install "$GITHUB_REPOSITORY/$f"; then
+                install_ok=1
+                break
+              fi
+              [ "$attempt" -eq 1 ] || break
+              echo "::warning::$f install failed (attempt 1), cleaning cache and retrying"
+              rm -rf "$(brew --cache)/$GITHUB_REPOSITORY" "$(brew --cache)/downloads"/*"$f"* 2>/dev/null
+            done
+            if [ "$install_ok" -ne 1 ]; then
               failed+=("$f (install)")
               continue
             fi
@@ -385,7 +397,7 @@ jobs:
     if: github.event_name == 'push' || github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
     runs-on: ${{ vars.ACTIONS_RUNNER == 'hosted' && 'ubuntu-latest' || fromJSON('["self-hosted","Linux","X64","container-jobs"]') }}
     container:
-      image: mcr.microsoft.com/powershell:7.4-ubuntu-22.04
+      image: mcr.microsoft.com/powershell:ubuntu-22.04
     timeout-minutes: 20
     steps:
       - name: Checkout Bucket
@@ -398,22 +410,58 @@ jobs:
         with:
           repository: ScoopInstaller/Scoop
           path: scoop_core
-      - name: Init Test Suite
-        uses: potatoqualitee/psmodulecache@main
-        with:
-          modules-to-cache: BuildHelpers, Pester
-      - name: Test Bucket
+      # psmodulecache 在自托管环境两连坑：
+      # 1) 底层 Install-PackageProvider 引导 NuGet provider 时，pwsh 7.4 的
+      #    PackageManagement 在本宿主内核上稳定 SIGSEGV(139)；NuGet provider
+      #    也已从 PSGallery 撤下（404），引导必失败。
+      # 2) pwsh 并行/串行会话共享 _github_home 卷上的
+      #    StartupProfileData-NonInteractive，损坏后随机段错误
+      #    (dotnet/runtime#121977)。改为手动 IWR 装 nupkg + 每次清缓存。
+      - name: Clean pwsh startup profile cache
+        run: rm -f "$HOME/.cache/powershell/StartupProfileData-NonInteractive"
+      # BuildHelpers 的 Get-GitChangedFile 需要 git；镜像本身不带。
+      - name: Install git
+        run: |
+          apt-get update -qq
+          DEBIAN_FRONTEND=noninteractive apt-get install -y -qq git
+      - name: Install Pester and BuildHelpers
         shell: pwsh
         run: |
-          $env:SCOOP_HOME="$(Convert-Path './scoop_core')"
-          ./my_bucket/scoop/scripts/test.ps1
+          $ProgressPreference = 'SilentlyContinue'
+          foreach ($m in @(@('Pester', '5.7.1'), @('BuildHelpers', '2.0.16'))) {
+            $name, $ver = $m
+            $dest = "/opt/microsoft/powershell/7/Modules/$name"
+            if (Test-Path "$dest/$ver") { continue }
+            Invoke-WebRequest -Uri "https://www.powershellgallery.com/api/v2/package/$name/$ver" -OutFile /tmp/m.nupkg
+            Expand-Archive /tmp/m.nupkg -DestinationPath /tmp/m-ext -Force
+            New-Item -ItemType Directory -Force -Path "$dest/$ver" | Out-Null
+            Copy-Item /tmp/m-ext/* "$dest/$ver" -Recurse -Force
+            Remove-Item /tmp/m.nupkg, /tmp/m-ext -Recurse -Force
+          }
+      - name: Test Bucket
+        # pwsh 在本宿主（自制内核 7.0.0-38 + .NET 8/9）随机 SIGSEGV(139)，
+        # 是 dotnet/runtime#121977 startup-profile 损坏问题的本地放大形态，
+        # 上游无修复。shell: bash 外层循环：139 视为崩溃重试，最多 4 次。
+        shell: bash
+        env:
+          SCOOP_HOME: ${{ github.workspace }}/scoop_core
+        run: |
+          rc=139
+          for attempt in 1 2 3 4; do
+            rm -f "$HOME/.cache/powershell/StartupProfileData-NonInteractive"
+            pwsh -NoLogo -NoProfile -File ./my_bucket/scoop/scripts/test.ps1
+            rc=$?
+            [ "$rc" -ne 139 ] && break
+            echo "::warning::pwsh segfaulted (attempt $attempt), retrying"
+          done
+          exit "$rc"
 
   excavate:
     name: Excavator
     if: github.event_name == 'push' || github.event_name == 'workflow_dispatch' || github.event.schedule == '0 20 * * *'
     runs-on: ${{ vars.ACTIONS_RUNNER == 'hosted' && 'ubuntu-latest' || fromJSON('["self-hosted","Linux","X64","container-jobs"]') }}
     container:
-      image: mcr.microsoft.com/powershell:7.4-ubuntu-22.04
+      image: mcr.microsoft.com/powershell:ubuntu-22.04
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@main
@@ -422,6 +470,8 @@ jobs:
         with:
           repository: ScoopInstaller/Scoop
           path: scoop_core
+      - name: Clean pwsh startup profile cache
+        run: rm -f "$HOME/.cache/powershell/StartupProfileData-NonInteractive"
       - name: Excavate
         shell: pwsh
         env:
@@ -430,5 +480,6 @@ jobs:
         run: |
           # scoop 官方 Excavator action 底层 Install-Scoop 硬绑 Windows；
           # 但 auto-pr.ps1 原生支持 Linux（$IsLinux 分支走 hub 而非 scoop shim）。
-          sudo apt-get install -y hub
+          # 镜像是 root 且没有 sudo（sudo: command not found → exit 1）。
+          apt-get update -qq && apt-get install -y -qq hub
           ./scoop/scripts/auto-pr.ps1 -Upstream "${{ github.repository }}:master" -p
