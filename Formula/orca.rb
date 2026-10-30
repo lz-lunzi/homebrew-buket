@@ -2,6 +2,7 @@ class Orca < Formula
   desc "IDE for orchestrating AI coding agents across terminals and worktrees"
   homepage "https://onorca.dev/"
   version "1.4.245"
+  revision 1
   license "MIT"
 
   livecheck do
@@ -36,18 +37,21 @@ class Orca < Formula
       prefix.install Dir["*.app"]
       bin.install_symlink prefix/"Orca.app/Contents/MacOS/Orca" => "orca"
     else
-      # AppImages need FUSE at runtime; extract-and-run works everywhere
-      # (CI containers, systems without libfuse) at a small startup cost.
-      libexec.install Dir.glob("orca-linux*.AppImage").first => "orca.AppImage"
-      (bin/"orca").write_env_script libexec/"orca.AppImage", APPIMAGE_EXTRACT_AND_RUN: "1"
+      # AppImages need FUSE at runtime. Instead of extract-and-run (which
+      # unpacks the whole ~250MB image to /tmp on EVERY launch), unpack once
+      # at install time and exec the upstream AppRun wrapper directly.
+      libexec.mkdir
+      appimage = Pathname(Dir.glob("orca-linux*.AppImage").first).expand_path
+      chmod "+x", appimage
+      system appimage, "--appimage-extract"
+      libexec.install "squashfs-root" => "orca"
 
-      # Extract .desktop and icons so the app shows up in application launchers
-      # ponytail: extract at build time; if upstream ships .desktop alongside
-      # AppImage assets, install directly instead
-      ENV["APPIMAGE_EXTRACT_AND_RUN"] = "1"
-      chmod "+x", libexec/"orca.AppImage"
-      system libexec/"orca.AppImage", "--appimage-extract", "orca-ide.desktop"
-      desktop = Pathname(Dir.pwd)/"squashfs-root/orca-ide.desktop"
+      # AppRun locates APPDIR by walking up from its own path; keep it executable.
+      chmod 0755, libexec/"orca/AppRun"
+      bin.install_symlink libexec/"orca/AppRun" => "orca"
+
+      # .desktop + icon for application launchers.
+      desktop = libexec/"orca/orca-ide.desktop"
       inreplace desktop, "Exec=AppRun %U", "Exec=#{opt_bin}/orca %U"
       # Icon 主题名在 GNOME 下查不到（linuxbrew share 不在 XDG_DATA_DIRS），
       # 用绝对路径；走 opt_share 稳定软链，brew upgrade 后自动改指向。
@@ -55,11 +59,7 @@ class Orca < Formula
       # package.json name（orca），改成 orca-ide 会导致 dock 运行窗口与固定条目不合并
       inreplace desktop, "Icon=orca-ide", "Icon=#{opt_share}/icons/hicolor/512x512/apps/orca-ide.png"
       (share/"applications").install desktop
-      rm_r "squashfs-root"
-
-      system libexec/"orca.AppImage", "--appimage-extract", "usr/share/icons/hicolor/512x512/apps/orca-ide.png"
-      (share/"icons/hicolor/512x512/apps").install "squashfs-root/usr/share/icons/hicolor/512x512/apps/orca-ide.png"
-      rm_r "squashfs-root"
+      (share/"icons/hicolor/512x512/apps").install libexec/"orca/usr/share/icons/hicolor/512x512/apps/orca-ide.png"
     end
   end
 
