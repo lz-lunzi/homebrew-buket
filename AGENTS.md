@@ -177,6 +177,7 @@ apt 只留系统底座（内核、驱动、桌面、库、系统服务）；用�
 ## 本机已知问题
 
 - Orca（Electron 43）原生 Wayland 下粘贴可能得到旧内容/空内容：Electron #54645、Orca #26917。绕过：`orca --ozone-platform=x11`；重启 Orca 可清掉进程内卡住状态。
+- 自制内核 7.0.0-38 上 pwsh（.NET 8/9，容器里也复现）随机 SIGSEGV(139)：`dotnet/runtime#121977` startup-profile（`$HOME/.cache/powershell/StartupProfileData-NonInteractive`）损坏问题，负载越大崩率越高（Pester discovery 7.4.6 必崩、7.5.0 约 3/10）。上游无修复。缓解：跑 pwsh 前 `rm -f` 该文件；CI 里 scoop-ci 的 Test Bucket 已加 bash 外层重试。全宿主排查 SIGSEGV 退出码时先想到它。
 
 ## Paseo（本机 daemon + 客户端）
 
