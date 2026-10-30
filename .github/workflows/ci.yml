@@ -177,7 +177,7 @@ jobs:
           env -u http_proxy -u https_proxy -u HTTP_PROXY -u HTTPS_PROXY -u ALL_PROXY -u all_proxy \
             apt-get update -qq
           env -u http_proxy -u https_proxy -u HTTP_PROXY -u HTTPS_PROXY -u ALL_PROXY -u all_proxy \
-            DEBIAN_FRONTEND=noninteractive apt-get install -y -qq git curl ca-certificates sudo
+            DEBIAN_FRONTEND=noninteractive apt-get install -y -qq git curl ca-certificates sudo ruby
       - name: Checkout repository
         uses: actions/checkout@v4
 
@@ -187,6 +187,9 @@ jobs:
           git config --global user.email 'github-actions[bot]@users.noreply.github.com'
 
       - name: Detect and retire packages duplicated in official repos
+        # 容器 job 默认 shell 是 sh(dash)：set -o pipefail 直接
+        # `Illegal option -o pipefail` + exit 2，整步 0.07s 就失败。必须显式声明 bash。
+        shell: bash
         run: |
           set -euo pipefail
           # Dynamic dates: deprecate today, disable 1 year later (long grace period).
