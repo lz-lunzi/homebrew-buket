@@ -47,8 +47,13 @@ class Orca < Formula
       libexec.install "squashfs-root" => "orca"
 
       # AppRun locates APPDIR by walking up from its own path; keep it executable.
+      # Paseo 的 AppImage（APPIMAGE_EXTRACT_AND_RUN=1）会把 APPDIR/APPIMAGE/ARGV0
+      # 导出到整个 daemon 环境，Agent 终端继承后 AppRun 会误用 Paseo 的解包目录，
+      # 报 `orca-ide: 没有那个文件或目录`。头部强制 unset，让 AppRun 只认自己所在目录。
+      inreplace libexec/"orca/AppRun",
+        'if [ -z "$APPDIR" ] ; then',
+        'unset APPDIR APPIMAGE ARGV0 APPIMAGE_EXTRACT_AND_RUN\nif [ -z "$APPDIR" ] ; then'
       chmod 0755, libexec/"orca/AppRun"
-      bin.install_symlink libexec/"orca/AppRun" => "orca"
 
       # .desktop + icon for application launchers.
       desktop = libexec/"orca/orca-ide.desktop"
