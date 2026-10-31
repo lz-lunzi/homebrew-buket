@@ -18,3 +18,9 @@ profile brew-msedge /home/linuxbrew/.linuxbrew/Cellar/microsoft-edge/*/libexec/m
   userns,
   include if exists <local/brew-msedge>
 }
+
+# WorkBuddy（腾讯 Electron 桌面端，deb 主体装在 Cellar/workbuddy/*/libexec/workbuddy）
+profile brew-workbuddy /home/linuxbrew/.linuxbrew/Cellar/workbuddy/*/libexec/workbuddy flags=(unconfined) {
+  userns,
+  include if exists <local/brew-workbuddy>
+}
