@@ -16,15 +16,16 @@ class Hifox < Formula
   depends_on :linux
 
   def install
-    # brew stage 会剥掉 tar 顶层目录（唯一目录直接 chdir 进去），app 实体即解包根。
+    # brew stage 会剥掉 tar 顶层目录（唯一目录直接 chdir 进去），app 实体即解包根；
+    # 整目录平铺进 libexec。
     libexec.install Dir["*"]
-    chmod 0755, %w[hifox hifox.sh chrome_crashpad_handler chrome-sandbox].map { |f| libexec/"app"/f }.select(&:exist?)
+    chmod 0755, %w[hifox hifox.sh chrome_crashpad_handler chrome-sandbox].map { |f| libexec/f }.select(&:exist?)
 
     # hifox.sh 以自身路径定位 APPDIR 并在无 setuid chrome-sandbox 时降级 --no-sandbox，
     # symlink 到 bin 后 readlink -f 仍解析到 libexec 实体，无需 wrapper。
-    bin.install_symlink libexec/"app/hifox.sh" => "hifox"
+    bin.install_symlink libexec/"hifox.sh" => "hifox"
 
-    icon = libexec/"app/resources/resources/icon.png"
+    icon = libexec/"resources/resources/icon.png"
     if icon.exist?
       (share/"icons/hicolor/512x512/apps").install icon => "hifox.png"
     end
@@ -56,7 +57,7 @@ class Hifox < Formula
   end
 
   test do
-    assert_path_exists libexec/"app/hifox.sh"
+    assert_path_exists libexec/"hifox.sh"
     assert_path_exists bin/"hifox"
   end
 end
