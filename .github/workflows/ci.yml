@@ -104,6 +104,7 @@ jobs:
           ruby homebrew/scripts/update_octop.rb Formula/octop.rb TencentCloud/Octop
           ruby homebrew/scripts/update_cline.rb Formula/cline.rb
           ruby homebrew/scripts/update_ima.rb Casks/ima.rb
+          ruby homebrew/scripts/update_hifox.rb Casks/hifox.rb Formula/hifox.rb
 
       - name: Bump formulae and casks
         env:
