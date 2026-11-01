@@ -16,14 +16,9 @@ class Hifox < Formula
   depends_on :linux
 
   def install
-    # tar 包根目录为 HiFox-<version>-x64/，解包后整目录进 libexec。
-    appdir = Dir.glob("HiFox-*-x64").first
-    odie "构建目录中未找到 HiFox-*-x64" unless appdir
-
-    libexec.install appdir => "app"
-    chmod 0755, Dir[libexec/"app/*"].select { |f| f.file? && !f.symlink? } & %W[
-      #{libexec}/app/hifox #{libexec}/app/hifox.sh #{libexec}/app/chrome_crashpad_handler
-    ]
+    # brew stage 会剥掉 tar 顶层目录（唯一目录直接 chdir 进去），app 实体即解包根。
+    libexec.install Dir["*"]
+    chmod 0755, %w[hifox hifox.sh chrome_crashpad_handler chrome-sandbox].map { |f| libexec/"app"/f }.select(&:exist?)
 
     # hifox.sh 以自身路径定位 APPDIR 并在无 setuid chrome-sandbox 时降级 --no-sandbox，
     # symlink 到 bin 后 readlink -f 仍解析到 libexec 实体，无需 wrapper。
