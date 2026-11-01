@@ -355,13 +355,13 @@ jobs:
       - name: Install and test Linux-capable formulae
         shell: bash
         run: |
-          # 覆盖所有声明 on_linux 的 formula（Linux 上可装的二进制/源码包）；
-          # 无 on_linux 块的 formula 在 Linux 不可安装，跳过。这里不再硬编码清单，
-          # 新增 on_linux formula 自动纳入，避免覆盖缺口。
+          # 覆盖所有声明 Linux 支持的 formula（`on_linux do` 块或 `depends_on :linux`）；
+          # 两种都没写的 formula 在 Linux 不可安装，跳过。这里不再硬编码清单，
+          # 新增 Linux formula 自动纳入，避免覆盖缺口。
           formulae=()
           for f in Formula/*.rb; do
             name="$(basename "$f" .rb)"
-            grep -qE '^\s*on_linux\s+do' "$f" && formulae+=("$name")
+            grep -qE '^\s*on_linux\s+do|^\s*depends_on\s+:linux' "$f" && formulae+=("$name")
           done
 
           failed=()
