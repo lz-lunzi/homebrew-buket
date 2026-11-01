@@ -329,7 +329,7 @@ jobs:
           env -u http_proxy -u https_proxy -u HTTP_PROXY -u HTTPS_PROXY -u ALL_PROXY -u all_proxy \
             apt-get update -qq
           env -u http_proxy -u https_proxy -u HTTP_PROXY -u HTTPS_PROXY -u ALL_PROXY -u all_proxy \
-            DEBIAN_FRONTEND=noninteractive apt-get install -y -qq git curl ca-certificates sudo
+            DEBIAN_FRONTEND=noninteractive apt-get install -y -qq git curl ca-certificates sudo build-essential
       - name: Checkout repository
         uses: actions/checkout@v4
 
