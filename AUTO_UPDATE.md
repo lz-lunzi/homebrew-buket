@@ -35,6 +35,7 @@ WorkBuddy Linux：图标按 deb 中的原始尺寸目录安装；formula 修复�
 
 - 多架构二进制（`update_multiarch.rb`）：bifrost、flclash、kilocode、multica-cli、octopus、omp、orca、p2wlan、p2wlan-cli、prime-agent
 - 专用脚本：cline（`update_cline.rb`）、octop（`update_octop.rb`）、trae-cli（`update_trae.rb`）
+- 专用脚本：agnes-code（`update_agnes.rb`，一次更新 Casks + Formula + bucket/agnes-code.json；版本/校验值取自 electron-updater 三个 yml feed，零下载，cask/formula 为 `sha256 :no_check`，bucket 用官方 sha512 转 hex）
 - 其余跨平台 formula：`brew bump-formula-pr` 逐个检测更新
 
 > ⚠️ **qodercli**：livecheck 已 skip（无公开版本 API），版本需手动更新。
