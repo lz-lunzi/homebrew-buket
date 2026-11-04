@@ -1,0 +1,50 @@
+{
+  "version": "3.5.5",
+  "description": "讯飞 AStudio - 新一代全场景 AI 生产力工作台，描述目标即可完成网页开发、数据分析、行业调研等任务",
+  "homepage": "https://agent.xfyun.cn/",
+  "license": "Freeware",
+  "architecture": {
+    "64bit": {
+      "url": "https://astudio-cdn.xf-yun.com/downloads/astroncode_package/AStudio-3.5.5-windows.exe",
+      "hash": "sha512:62fb19989ea00e7200d2d582c641012d0e9fe945d19fc20411b27588a08cf850faf14829724667bc2273e3534b043bf37106671cc973bb8ab2efd0b78c27ecc3"
+    }
+  },
+  "installer": {
+    "script": "Start-Process \"$dir\\AStudio-$version-windows.exe\" \"/S /D=$dir\" -Wait"
+  },
+  "bin": "AStudio.exe",
+  "shortcuts": [
+    [
+      "AStudio.exe",
+      "AStudio"
+    ]
+  ],
+  "notes": [
+    "AStudio 安装成功!",
+    "",
+    "安装走 NSIS 静默模式（/S /D=$dir），程序文件落在 scoop 目录内。",
+    "",
+    "功能：",
+    "  - 目标驱动：描述任务即可自动完成网页工具开发、数据分析、金融/行业调研、文献检索、代码重构诊断等",
+    "  - 权限范围自主可控：限定 AI 可访问的目录与工具，数据资产不出本地",
+    "  - 风险操作逐项审批",
+    "  - 企业级协同",
+    "",
+    "更新：scoop update astudio",
+    "卸载：scoop uninstall astudio",
+    "",
+    "官网：https://agent.xfyun.cn/"
+  ],
+  "checkver": {
+    "url": "https://agent.xfyun.cn/xingchen-studio/client/releases/latest",
+    "regex": "\"platform\":\"win\"[^}]*?\"version\":\"(?<version>[\\d.]+)\""
+  },
+  "autoupdate": {
+    "url": "https://astudio-cdn.xf-yun.com/downloads/astroncode_package/AStudio-$matchVersion-windows.exe",
+    "hash": {
+      "url": "https://agent.xfyun.cn/xingchen-studio/client/releases/latest",
+      "mode": "regex",
+      "regex": "\"platform\":\"win\"[^}]*?\"sha512\":\"(?<hash>[0-9a-f]{128})\""
+    }
+  }
+}
