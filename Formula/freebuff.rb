@@ -7,22 +7,22 @@ class Freebuff < Formula
   # version-less "latest/download" URL, which always serves the current
   # release asset and needs no updates when bumping.
   # Explicit version: URL-based inference reads the "64" in "arm64" instead.
-  version "0.2.35"
+  version "0.2.36"
 
   on_macos do
     on_arm do
-      url "https://ghfast.top/https://github.com/CodebuffAI/codebuff-community/releases/download/freebuff-v0.2.35/freebuff-darwin-arm64.tar.gz"
+      url "https://ghfast.top/https://github.com/CodebuffAI/codebuff-community/releases/download/freebuff-v0.2.36/freebuff-darwin-arm64.tar.gz"
       mirror "https://gh-proxy.com/https://github.com/CodebuffAI/codebuff-community/releases/latest/download/freebuff-darwin-arm64.tar.gz"
       mirror "https://github.com/CodebuffAI/codebuff-community/releases/latest/download/freebuff-darwin-arm64.tar.gz"
-      sha256 "f3c15573d3a9a43f2e185a8a825792eef8280a7a23bad65be7dff3c6e96648a8"
+      sha256 "aa3f5b5378f23952287b22573f3c9c2fdb2b04d30776f2e34b2180b83256536e"
     end
   end
   on_linux do
     on_intel do
-      url "https://ghfast.top/https://github.com/CodebuffAI/codebuff-community/releases/download/freebuff-v0.2.35/freebuff-linux-x64.tar.gz"
+      url "https://ghfast.top/https://github.com/CodebuffAI/codebuff-community/releases/download/freebuff-v0.2.36/freebuff-linux-x64.tar.gz"
       mirror "https://gh-proxy.com/https://github.com/CodebuffAI/codebuff-community/releases/latest/download/freebuff-linux-x64.tar.gz"
       mirror "https://github.com/CodebuffAI/codebuff-community/releases/latest/download/freebuff-linux-x64.tar.gz"
-      sha256 "41b1e82659cd5c9185ebb201b1e4ddaff0a2fc1c68e14a2d18577b0de6e29335"
+      sha256 "672d66c3444f7469cc21b9c8a1c2c06c09676ca8f6a1771568282575a445a695"
     end
   end
 

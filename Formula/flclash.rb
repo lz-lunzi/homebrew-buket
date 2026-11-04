@@ -2,7 +2,7 @@ class Flclash < Formula
   desc "Multi-platform proxy client based on ClashMeta (Linux AppImage)"
   homepage "https://github.com/chen08209/FlClash"
   url "https://github.com/chen08209/FlClash/releases/download/v0.9.1/FlClash-0.9.1-linux-amd64.AppImage"
-  version "0.9.2"
+  version "0.9.3"
   sha256 "2b1325191dde365e6036ef41aac6f443ae5a15dc69fac61dc4d35dd9729f90a3"
   license "GPL-3.0-only"
 
@@ -18,8 +18,8 @@ class Flclash < Formula
 
   on_linux do
     on_arm do
-      url "https://github.com/chen08209/FlClash/releases/download/v0.9.2/FlClash-0.9.2-linux-arm64.AppImage"
-      sha256 "d2504057ab70f721d8adcd5946c8f99c79009fdfb910024222fa7f27963773c7"
+      url "https://github.com/chen08209/FlClash/releases/download/v0.9.3/FlClash-0.9.3-linux-arm64.AppImage"
+      sha256 "9a6eb29ffdd601030703ee38a4ef044811556ffd97be7126d48edc2732d5ea5d"
     end
   end
 
