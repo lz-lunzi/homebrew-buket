@@ -24,3 +24,9 @@ profile brew-workbuddy /home/linuxbrew/.linuxbrew/Cellar/workbuddy/*/libexec/wor
   userns,
   include if exists <local/brew-workbuddy>
 }
+
+# CodeBuddy CN（腾讯 AI IDE，deb 主体装在 Cellar/codebuddy-cn/*/libexec/buddycn）
+profile brew-codebuddycn /home/linuxbrew/.linuxbrew/Cellar/codebuddy-cn/*/libexec/buddycn flags=(unconfined) {
+  userns,
+  include if exists <local/brew-codebuddycn>
+}
