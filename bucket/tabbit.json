@@ -1,0 +1,28 @@
+{
+    "version": "1.0.31",
+    "description": "Tabbit AI 浏览器（美团出品，内置多模型对话与 Agent 模式）",
+    "homepage": "https://go.tabbit.ai/",
+    "license": "Freeware",
+    "architecture": {
+        "64bit": {
+            "url": "https://releases.tabbit.ai/upgrade/windows/stable_x64_intl/Tabbit_stable_x64_intl_$version.exe#/dl.7z",
+            "hash": "sha256:528ecec81fe87fc5d8a094a23038a70ac9363ab4dc2ab01f1d8b33dede85de97"
+        }
+    },
+    "installer": {
+        "script": [
+            "Get-ChildItem "$dir" -Filter '*.7z' | Rename-Item -NewName 'payload.7z'",
+            "expand-7zipArchive "$dir\payload.7z" "$dir\extract"",
+            "Get-ChildItem "$dir\extract\Chrome-bin" | Move-Item -Destination "$dir" -Force",
+            "Remove-Item "$dir\extract", "$dir\payload.7z" -Recurse -Force"
+        ]
+    },
+    "bin": "Tabbit.exe",
+    "shortcuts": [
+        [
+            "Tabbit.exe",
+            "Tabbit"
+        ]
+    ],
+    "notes": "官方安装器为内嵌 chrome.7z 的自研打包（非 NSIS/Inno），本 manifest 直接解包、不运行官方安装向导；版本跟随 releases.tabbit.ai 国际通道（mac 略快于 win 属正常，两通道各自发版）"
+}
