@@ -67,7 +67,7 @@ class CodebuddyCn < Formula
       Name=CodeBuddy CN
       Comment=Code Editing. Redefined.
       GenericName=Text Editor
-      Exec=#{opt_libexec}/bin/buddycn-desktop %F
+      Exec=#{opt_libexec}/bin/buddycn-desktop --ozone-platform=wayland %F
       Icon=#{opt_share}/pixmaps/buddycn.png
       Type=Application
       StartupNotify=false
@@ -80,7 +80,7 @@ class CodebuddyCn < Formula
       [Desktop Action new-empty-window]
       Name=New Empty Window
       Name[zh_CN]=新建空窗口
-      Exec=#{opt_libexec}/bin/buddycn-desktop --new-window %F
+      Exec=#{opt_libexec}/bin/buddycn-desktop --ozone-platform=wayland --new-window %F
       Icon=#{opt_share}/pixmaps/buddycn.png
     EOS
     (applications/"codebuddy-cn-url-handler.desktop").write <<~EOS
@@ -102,6 +102,8 @@ class CodebuddyCn < Formula
   def caveats
     <<~EOS
       GUI 启动需系统提供桌面库（libgtk-3、libnss3、libasound2 等，同 deb Depends）。
+      桌面入口默认强制原生 Wayland（--ozone-platform=wayland，本机为纯 Wayland 无 X）；
+      Xorg 会话如需回退，编辑 #{share}/applications/codebuddy-cn.desktop 去掉该参数。
       Ubuntu 23.10+ 限制非特权 user namespace，需一次性装 AppArmor profile 才能启用沙盒
       （否则启动报 SUID sandbox helper 错误）。profile 覆盖所有版本，升级无需重做：
         sudo install -m644 #{HOMEBREW_LIBRARY}/Taps/lz-lunzi/homebrew-buket/homebrew/apparmor/brew-chromium /etc/apparmor.d/
