@@ -10,6 +10,8 @@
 | `brew bump-formula-pr --write-only` | 检测并更新单个 Formula 版本 |
 | `brew bump-cask-pr --write-only` | 检测并更新单个 Cask 版本 |
 
+WorkBuddy Linux：图标按 deb 中的原始尺寸目录安装；formula 修复经 `git push`、`brew update` 生效，再运行 `brew install --formula lz-lunzi/buket/workbuddy`，不直接覆盖本机 tap。
+
 ## 自动更新工作流
 
 ### 配置文件

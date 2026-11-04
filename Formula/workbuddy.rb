@@ -51,7 +51,7 @@ class Workbuddy < Formula
 
     # 图标 + 官方 desktop 入口；路径用 opt_* 稳定软链，避免升级后文件失效
     Dir[pkg/"usr/share/icons/hicolor/*/apps/*.png"].each do |icon|
-      size = icon.dirname.basename.to_s
+      size = File.basename(File.dirname(File.dirname(icon)))
       (share/"icons/hicolor"/size/"apps").install icon
     end
     desktop = pkg/"usr/share/applications/workbuddy.desktop"
