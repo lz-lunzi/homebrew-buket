@@ -1,0 +1,53 @@
+# swarm 栈：OpenBot AI coworkers（非 P0，钉 ubuntu）
+# 敏感值（COMPUTER_TOKEN 等）已迁 stack.override.yml（gitignored）
+# 镜像仅 amd64：Mac 曾 QEMU 模拟，ubuntu 原生跑；ghcr 经 nju 代理
+services:
+  openbot:
+    image: ghcr.nju.edu.cn/copilotkit/openbot:latest
+    environment:
+      - EMBEDDED_POSTGRES=on
+      # DATABASE_URL 由镜像 postgres-init 从 pgpassword 写入，勿在 override 覆盖
+      - INTELLIGENCE_API_URL=https://api.intelligence.copilotkit.ai
+      - INTELLIGENCE_GATEWAY_WS_URL=wss://realtime.intelligence.copilotkit.ai
+      - INTELLIGENCE_API_KEY=cpk-REPLACE_ME
+      - OPENBOT_SINGLE_USER=true
+      - OPENAI_BASE_URL=http://host.docker.internal:4001/v1
+      - BOT_MODEL=lingzhi/gpt-5.5
+      - AGENT_COMPUTER_URL=http://127.0.0.1:4100
+      - COMPUTER_TOKEN=
+      - TENANT_PACKAGE_DIR=/app/examples/fintech
+    volumes:
+      # PG 热写留 ubuntu 本地盘（挂父目录以持久化 pgpassword）；workspace/profiles 上 jfs-ol
+      - /docker-data/openbot/postgres:/var/lib/postgresql
+      - /docker-data/jfs-ol/openbot/workspace:/workspace
+      - /docker-data/jfs-ol/openbot/profiles:/profiles
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    healthcheck:
+      test: ["CMD-SHELL", "bun -e \"const r = await fetch('http://127.0.0.1:3001/health'); process.exit(r.ok ? 0 : 1)\""]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 120s
+    networks: [svcnet]
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "5m"
+        max-file: "10"
+    deploy:
+      placement:
+        constraints:
+          - node.labels.tier == primary
+      update_config:
+        parallelism: 1
+        delay: 10s
+      restart_policy:
+        condition: on-failure
+      resources:
+        limits:
+          memory: 4G
+
+networks:
+  svcnet:
+    external: true

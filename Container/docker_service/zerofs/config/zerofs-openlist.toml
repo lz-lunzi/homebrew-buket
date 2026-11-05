@@ -1,0 +1,40 @@
+# ZeroFS 第二实例：后端 openlist S3 网关，验证 POSIX 本地使用可行性（g_007）
+# 主实例见 zerofs.toml（SeaweedFS 后端）；本实例端口/目录全部独立，避免冲突
+# 手册: https://www.zerofs.net/configuration
+
+[cache]
+dir = "/var/cache/zerofs-openlist"
+disk_size_gb = 10.0
+memory_size_gb = 1.0
+
+[storage]
+url = "s3://posix-test/zerofs-ol"          # bucket: posix-test（openlist 映射 /s3posix），prefix: zerofs-ol
+encryption_password = "${ZEROFS_PASSWORD}"
+
+[filesystem]
+compression = "zstd-3"
+
+[servers.nfs]
+addresses = ["0.0.0.0:12049"]
+
+[servers.rpc]
+addresses = ["0.0.0.0:17000"]
+
+[servers.ninep]
+addresses = ["127.0.0.1:19117"]
+unix_socket = "/run/zerofs-openlist/zerofs.9p.sock"   # RuntimeDirectory=zerofs-openlist 可写区
+
+[servers.webui]
+addresses = ["0.0.0.0:12115"]
+uid = 1001
+gid = 1001
+
+[aws]
+access_key_id = "${AWS_ACCESS_KEY_ID}"
+secret_access_key = "${AWS_SECRET_ACCESS_KEY}"
+endpoint = "http://127.0.0.1:5246"     # openlist S3 网关（宿主映射口）
+allow_http = "true"
+default_region = "us-east-1"
+# openlist GoFakeS3 不支持条件写（无 If-None-Match/If-Match），fencing 走 redis
+# （官方文档：S3 网关仅支持 List/get/put/del，2026-10-09 源码核实）
+conditional_put = "redis://127.0.0.1:6379"

@@ -1,0 +1,8 @@
+# juicefs 本地运行时数据（勿入库）
+cache/
+redis-replica/
+openlist-standby/
+.last-sync
+.mount-id
+.rebuild.lock/
+*.log

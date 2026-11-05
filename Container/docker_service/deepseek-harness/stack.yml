@@ -1,0 +1,88 @@
+# swarm 栈：deepseek-harness（非 P0，钉 ubuntu）
+# 与 compose 版差异：
+#   - docker CLI 下载改 x86_64（原 aarch64，跨架构迁移修正）
+#   - 3080 改全网格发布（swarm 不支持 127.0.0.1 绑定；安全由启动 token→签名 cookie + Host/Origin 围栏保证）
+#   - testhub 外部 bridge 网络无法跨入 swarm overlay，MCP 桥接 testhub 暂断（Phase 2 验证影响面）
+services:
+  deepseek-harness:
+    image: node:22-slim
+    command:
+      - bash
+      - -c
+      - |
+        set -e
+        V=0.1.2-rc.1
+        if [ ! -f /app/data/.dsh-installed-$$V ]; then
+          sed -i 's|deb.debian.org|mirrors.ustc.edu.cn|g' /etc/apt/sources.list.d/debian.sources 2>/dev/null || true
+          apt-get update -qq
+          apt-get install -y -qq --no-install-recommends python3 make gcc g++ git
+          npx -y -p @deepseek-ai/dsh@$$V dsh --version
+          touch /app/data/.dsh-installed-$$V
+        fi
+        if [ ! -x /app/data/bin/docker ]; then
+          mkdir -p /app/data/bin
+          node -e "fetch('https://download.docker.com/linux/static/stable/x86_64/docker-28.3.3.tgz').then(r=>r.arrayBuffer()).then(b=>{require('fs').writeFileSync('/tmp/docker.tgz',Buffer.from(b))})"
+          tar xz -C /app/data/bin --strip-components=1 -f /tmp/docker.tgz docker/docker
+          rm -f /tmp/docker.tgz
+        fi
+        export PATH=/app/data/bin:$$PATH
+        for f in $$(find /app/data/.npm/_npx -path '*dsh-client-connection/lib/client.js' 2>/dev/null); do
+          node -e 'const fs=require("fs");let s=fs.readFileSync(process.argv[1],"utf8");const A="isLoopbackHostname(pageLocation.hostname),";const B="isLoopbackHostname(pageLocation.hostname) || (pageLocation && pageLocation.hostname === \"dsh.r9zbjcb.dpdns.org\"),";if(!s.includes("dsh.r9zbjcb.dpdns.org")&&s.includes(A))fs.writeFileSync(process.argv[1],s.replace(A,B))' "$$f"
+        done
+        for f in $$(find /app/data/.npm/_npx -path '*dsh-host-frontend-static/lib/index.js' 2>/dev/null); do
+          node -e 'const fs=require("fs");let s=fs.readFileSync(process.argv[1],"utf8");const A="res.writeHead(200, { \"content-type\": type });";const B="res.writeHead(200, { \"content-type\": type, ...(type === HTML_MIME ? { \"cache-control\": \"no-store\" } : {}) });";if(!s.includes("no-store\"} : {})")&&s.includes(A))fs.writeFileSync(process.argv[1],s.replace(A,B))' "$$f"
+        done
+        # patchReload 补丁(幂等): jfs-ol（JuiceFS FUSE）上 fs.watch 不可用，HMR 插件无法注册，
+        # runProfile 的 watchUserPatches 分支会崩（"user patch-layer watching requires the Cordis HMR service"）；
+        # 生产不需要 live patch 热重载，直接短路该条件
+        for f in $$(find /app/data/.npm/_npx -path '*dsh/lib/profile-boot-*.js' 2>/dev/null); do
+          node -e 'const fs=require("fs");let s=fs.readFileSync(process.argv[1],"utf8");const A="composed.profile.patchReload === \"live\"";if(!s.includes("patchReload-disabled")&&s.includes(A))fs.writeFileSync(process.argv[1],s.replace(A,"false /*patchReload-disabled*/"))' "$$f"
+        done
+        npx -y -p @deepseek-ai/dsh@$$V dsh web --host 127.0.0.1 --port 13080 --no-open --trusted-host dsh.r9zbjcb.dpdns.org 2>&1 | sed -u 's|http://127.0.0.1:13080|https://dsh.r9zbjcb.dpdns.org|p' &
+        until node -e "fetch('http://127.0.0.1:13080/').catch(()=>process.exit(1))" 2>/dev/null; do sleep 0.5; done
+        exec node -e "const n=require('net');n.createServer(c=>{const s=n.connect(13080,'127.0.0.1');c.pipe(s);s.pipe(c);c.on('error',()=>s.destroy());s.on('error',()=>c.destroy())}).listen(3080,'0.0.0.0')"
+    volumes:
+      - /docker-data/jfs-ol/deepseek-harness/data:/app/data
+      # docker socket — MCP 插件经 docker exec 调 openclaw/hermes 的 stdio MCP server（任务所在节点宿主）
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    environment:
+      - DEEPSEEK_BASE_URL=http://host.docker.internal:4001/v1
+      - NODE_ENV=production
+      - HOME=/app/data
+      - DSH_HOME=/app/data
+      - npm_config_nodedir=/usr/local
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "3080:3080"
+    healthcheck:
+      test: ["CMD-SHELL", "node -e \"fetch('http://127.0.0.1:3080/').catch(()=>process.exit(1))\""]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 300s
+    networks: [svcnet]
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "5m"
+        max-file: "10"
+    deploy:
+      placement:
+        constraints:
+          - node.labels.tier == secondary
+      update_config:
+        parallelism: 1
+        delay: 10s
+      restart_policy:
+        condition: on-failure
+      resources:
+        limits:
+          # 2026-10-12 放宽：原 2C/1G 下容器内 java(-XX:MaxRAMPercentage=75) + node + 下载 docker 二进制
+          # 峰值超限，被 OOM kill 成崩溃循环（exit 137，0/1）。宿主机 256C/503G，给到 4C/4G
+          cpus: '4.0'
+          memory: 4G
+
+networks:
+  svcnet:
+    external: true

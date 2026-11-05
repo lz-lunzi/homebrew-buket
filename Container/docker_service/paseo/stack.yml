@@ -1,0 +1,50 @@
+# swarm 栈：paseo（P3 非自启存档栈，2026-10-13 由 compose 迁入；无指令不 up）
+# 敏感值（PASEO_PASSWORD/TRAECLI_PERSONAL_ACCESS_TOKEN）在 stack.override.yml（gitignored）
+# 数据走 jfs-ol（/docker-data/jfs-ol/paseo/）
+# 网络变更说明：compose 版走 proxy-net（shared/nginx compose 创建）；swarm 版统一 svcnet，
+# 恢复启用时公网侧改走 cloudflared ingress 或其它反代指向 paseo:6768
+services:
+  paseo:
+    image: ghcr.nju.edu.cn/getpaseo/paseo:latest
+    container_name: paseo
+    environment:
+      - PASEO_HOSTNAMES=paseo.r9zbjcb.dpdns.org,100.100.36.90,ubuntu-home
+      - PASEO_WEB_UI_ENABLED=true
+      - PASEO_LOG_LEVEL=info
+      - PASEO_LOG_FORMAT=json
+      # traecli 装在持久卷 /home/paseo/.local/bin（镜像 PATH 不含该目录，daemon 直接 spawn 不走 shell）
+      - PATH=/home/paseo/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+    volumes:
+      - /docker-data/jfs-ol/paseo/home:/home/paseo
+      - /docker-data/jfs-ol/paseo/workspace:/workspace
+    # 宿主机 Tailscale 直连（Desktop directTcp）；容器内仍 6767
+    ports:
+      - target: 6767
+        published: 6769
+        protocol: tcp
+        mode: host
+    expose:
+      - "6767"
+    networks: [svcnet]
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "5m"
+        max-file: "10"
+    deploy:
+      placement:
+        constraints:
+          - node.labels.tier == secondary
+      restart_policy:
+        condition: on-failure
+      update_config:
+        parallelism: 1
+        delay: 10s
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 1G
+
+networks:
+  svcnet:
+    external: true

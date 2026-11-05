@@ -1,0 +1,53 @@
+# swarm 栈：youtu-agent（非 P0，钉 ubuntu）
+# 敏感值（UTU_LLM_API_KEY）已迁 stack.override.yml（gitignored）
+# 镜像 youtu-agent:latest 为本地构建，Phase 2 ubuntu 构建 amd64
+# 2026-10-15 加固：撤 *:8313 ingress；公网经 shared-nginx Basic Auth（host :8313）再反代本服务
+services:
+  youtu-agent:
+    image: youtu-agent:latest
+    # 无 ports：仅 svcnet；公网入口 = shared-nginx:8313 → 本服务 8848
+    expose:
+      - "8848"
+    environment:
+      - UTU_LLM_TYPE=chat.completions
+      - UTU_LLM_MODEL=deepseek-chat
+      - UTU_LLM_BASE_URL=https://9router.r9zbjcb.dpdns.org/v1
+      - UTU_LLM_API_KEY=
+      - SERPER_API_KEY=
+      - JINA_API_KEY=
+      - PHOENIX_ENDPOINT=
+      - PHOENIX_PROJECT_NAME=youtu_agent
+      - UTU_DB_URL=sqlite:///data/test.db
+      - UTU_LOG_LEVEL=WARNING
+      - UTU_WEBUI_PORT=8848
+      - UTU_WEBUI_IP=0.0.0.0
+    volumes:
+      - /docker-data/jfs-ol/youtu-agent/data:/youtu-agent/data
+      - /docker-data/jfs-ol/youtu-agent/generated:/youtu-agent/generated
+    networks:
+      svcnet:
+        aliases: [youtu-agent]
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "5m"
+        max-file: "10"
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - import urllib.request; urllib.request.urlopen("http://127.0.0.1:8848/index.html", timeout=5)
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    deploy:
+      restart_policy:
+        condition: on-failure
+      update_config:
+        parallelism: 1
+        delay: 10s
+networks:
+  svcnet:
+    external: true

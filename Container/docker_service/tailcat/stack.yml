@@ -1,0 +1,32 @@
+# swarm 栈：tailcat WireGuard exit-node（非 P0，钉 ubuntu）
+# 镜像经 nju 代理源（ghcr 直连被墙）
+# WireGuard 密钥属凭证类 → 本地盘例外（不上 jfs-ol）
+services:
+  tailcat:
+    image: ghcr.nju.edu.cn/tailscale/tailcat:v0.7.0
+    command: ["serve", "--full-address", "exit-node"]
+    environment:
+      - HOME=/home/nonroot
+    user: "65532:65532"
+    volumes:
+      - /docker-data/tailcat:/home/nonroot/.config/tailcat
+    networks: [svcnet]
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "5m"
+        max-file: "10"
+    deploy:
+      update_config:
+        parallelism: 1
+        delay: 10s
+      restart_policy:
+        condition: on-failure
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 128M
+
+networks:
+  svcnet:
+    external: true

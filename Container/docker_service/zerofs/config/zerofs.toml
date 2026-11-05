@@ -1,0 +1,37 @@
+# ZeroFS 配置（占位符由 docker-compose.override.yml 环境变量注入，本文件可入库）
+# 手册: https://www.zerofs.net/configuration
+
+[cache]
+dir = "/var/cache/zerofs"
+disk_size_gb = 10.0
+memory_size_gb = 1.0
+
+[storage]
+url = "s3://zerofs/u1"                  # bucket: zerofs（u1-minio），prefix: u1
+encryption_password = "${ZEROFS_PASSWORD}"
+
+[filesystem]
+compression = "zstd-3"
+
+[servers.nfs]
+addresses = ["0.0.0.0:2049"]
+
+[servers.rpc]
+addresses = ["0.0.0.0:7000"]
+
+[servers.ninep]
+addresses = ["127.0.0.1:9117"]
+unix_socket = "/run/zerofs/zerofs.9p.sock"   # 须在 RuntimeDirectory 可写区内（ProtectSystem=strict）
+
+[servers.webui]
+addresses = ["0.0.0.0:9115"]
+uid = 1001
+gid = 1001
+
+[aws]
+access_key_id = "${AWS_ACCESS_KEY_ID}"
+secret_access_key = "${AWS_SECRET_ACCESS_KEY}"
+endpoint = "http://127.0.0.1:9110"     # u1-minio 容器的宿主映射口（zerofs 宿主进程访问）
+allow_http = "true"
+default_region = "us-east-1"
+# MinIO 原生支持条件写（put-if-not-exists），无需 conditional_put redis

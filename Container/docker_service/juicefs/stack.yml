@@ -1,0 +1,49 @@
+# swarm 栈：jfs-ol 元数据 redis（2026-10-13 由 compose 迁入，原容器 jfs-redis-ubuntu）
+# 注意：FUSE 挂载本身不在本栈——swarm 承载不了（stack deploy 忽略 privileged/devices/
+# security_opt，apparmor 挡 mount），挂载留 ubuntu-1 systemd juicefs-ol-mount，论证见 README。
+# 端口口径（2026-10-30）：禁止 ingress *:6390——会在所有节点 DNAT 抢走本机 6390，
+#    导致 host-net 副本（jfs-redis-mini 等）入站 SYN 黑洞、Sentinel 永 s_down。
+#    改为 mode:host，仅任务所在节点（primary/ubuntu）暴露 6390，供 Sentinel/副本经 TS IP 访问；
+#    overlay 短名仍走 svcnet。当前 master 为 nopass（与 mini replica Cmd 对齐）。
+services:
+  jfs-redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - target: 6379
+        published: 6390
+        protocol: tcp
+        mode: host
+    volumes:
+      - /docker-data/juicefs/redis:/data   # AOF 元数据（jfs-ol 的 CAS/事务引擎，勿清）
+    networks: [svcnet]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    stop_grace_period: 15s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "5m"
+        max-file: "10"
+    deploy:
+      replicas: 1
+      placement:
+        constraints:
+          - node.labels.tier == primary
+      update_config:
+        parallelism: 1
+        delay: 10s
+      restart_policy:
+        condition: on-failure
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 512M
+
+networks:
+  svcnet:
+    external: true

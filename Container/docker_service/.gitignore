@@ -1,0 +1,246 @@
+
+**/logs/
+**/log/
+**/postgres-data
+**/node_modules/
+**/.omo/
+
+paperclip/instance/**
+3x-ui/db/
+v2raya-oci/
+sing-box/cache/cache.db
+openclaw/config/**/**
+openclaw/workspace/.openclaw/
+openclaw/workspace/memory
+nacos/data/derby-data/**
+nacos/data/protocol/raft/naming_instance_metadata/meta-data/raft_meta
+nacos/data/tenant-config-data/public/skill_enc.**
+
+hermes/data/.cache/**
+hermes/data/.local/**
+hermes/data/.tirith-install-failed
+hermes/data/lazy-packages/**
+
+omniroute/data/call_logs/**
+omniroute/data/db_backups/**
+
+# SQLite runtime files
+**/*.sqlite-shm
+**/*.sqlite-wal
+omniroute/data/storage.sqlite
+
+# Gotify database
+gotify/data/gotify.db
+
+# State files
+**/state.*
+
+# Hermes cron tickers
+hermes/data/cron/ticker_heartbeat
+hermes/data/cron/ticker_last_success
+
+# Model cache files (auto-generated)
+**/*cache.json
+hermes/data/sessions/**
+hermes/data/models_dev_cache.json
+hermes/data/models_dev_cache.json
+hermes/data/profiles/work/sessions/*
+hermes/data/profiles/work/state.db-wal
+
+hermes/data/profiles/work/cache/openrouter_model_metadata.json
+hermes/data/profiles/work/pets/.thumbs/**.png
+
+hermes/data/models_dev_cache.json
+hermes/data/profiles/work/pets/ggbond
+hermes/data/.ssh/known_hosts
+hermes/data/models_dev_cache.json
+sing-box/cache/cache.db
+**/*.log
+openclaw/workspace/memory/.dreams/events.jsonl
+paseo/paseo-home/.paseo/models/local-speech/.downloads/sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8.tar.bz2.tmp-1782620925037
+paseo/paseo-home/.paseo/models/local-speech/.downloads/**
+paseo/paseo-home/.paseo/paseo.pid
+
+tailscale/data/tailscaled.log*.txt
+tailscale/data/derpmap.cached.json
+hermes/data/models_dev_cache.json
+openclaw/config/update-check.json
+tailscale/data/profile-data/**
+hermes/data/profiles/work/skills/.usage.**
+hermes/data/channel_directory.json
+
+hermes/data/gateway_state.json
+hermes/data/pets/.thumbs/**
+hermes/data/plugins/hermes-achievements/scan_checkpoint.json
+hermes/data/plugins/hermes-achievements/scan_snapshot.json
+hermes/data/auth.json
+paseo/paseo-home/.paseo/daemon.log.txt
+hermes/data/scripts/**
+**/**.lock
+omniroute/data/storage.sqlite.**
+hermes/data/kanban.**
+hermes/data/profiles/work/config.yaml.**
+hermes/data/cache/model_catalog.json
+hermes/data/cache/model_catalog.json
+hermes/data/skills/.usage.json
+hermes/data/config.yaml.bak-**
+hermes/data/skills/.bundled_manifest
+multica/data/postgres/**
+**/data/postgres/
+lobehub/data/rustfs/**
+lobehub/data/redis/**
+openhands/data/automation/automations.db
+omniroute/data/log_archives/**
+hermes/data/skills/.curator_backups/**
+hermes/data/bin/tirith
+
+# --- 保守清理新增:只忽略明显垃圾,不忽略 */data/ 主目录 ---
+
+# SQLite WAL/SHM
+**/*.db-wal
+**/*.db-shm
+**/*.sqlite-wal
+**/*.sqlite-shm
+**/*.sqlite3-wal
+**/*.sqlite3-shm
+
+# 崩溃/恢复/转储副本
+**/*.corrupted*
+**/*.zeroed*
+**/*.malformed*
+**/*.recovered*
+**/*.recover.sql
+**/*.dump
+**/*.dump.sql
+**/manualfix_recovered.sql
+**/recovered_full.sql
+
+# Python wheel 构建产物
+**/*.whl
+
+# 语音模型(大文件,运行时下载)
+paseo/paseo-home/.paseo/models/
+
+# 整目录备份
+**/data.bak*/
+
+# 锁文件 / 运行时状态
+**/*.lock
+**/*.pid
+**/*.heartbeat
+**/*_daemon_heartbeat
+
+# 运行时数据缓存(npm/browser/fontconfig/hub 索引)
+**/data/.npm/_cacache/
+**/data/home/.cache/
+**/data/**/.cache/
+**/data/**/*cache*/
+**/data/*cache*/
+**/data/.hub/index-cache/
+octop/data/browser-profiles/
+openhands/data/cache/
+omniroute/data/cache/openrouter-catalog.json
+
+# MinIO 对象存储运行时数据(所有 bucket 的实际存储内容)
+s3-data/
+
+# openviking 运行时临时/索引数据(仅跟踪 viking 资源与配置)
+openviking/data/data/temp/
+openviking/data/data/vectordb/
+openviking/data/data/_system/
+
+# --- 全服务数据目录统一忽略 (rules.md: 禁止 volume, 数据 bind 到 服务/data/) ---
+**/data/
+**/postgres-data/
+**/data/**
+!**/data/**/
+!cumora/src-repo/**
+# --- 运行时垃圾补遗 ---
+paseo/paseo-home/.cache/
+paseo/paseo-home/.local/
+paseo/paseo-home/.paseo/agents/
+paseo/paseo-home/.paseo/projects/
+paseo/paseo-home/.paseo/cli-client-id
+paseo/paseo-home/.profile
+orca/*.AppImage
+open-connector/data/
+open-connector/cf-workers-src/data/
+open-connector/cf-workers-src/.wrangler/
+cloudflare-os/cf-deploy/cloudflare-os
+cloudflare-os/cf-deploy/wrangler.local.jsonc
+cloudflare-os/cf-deploy/.wrangler/
+cloudflare-os/.dev.vars
+
+# CodeM 个人配置（不入库）
+.codem/memory/local.md
+.codem/settings.local.json
+
+# upstream 源码 clone（按仓库原则不入库）
+octop/src/
+nanomuse/src/
+nanomuse/workspace/
+
+# JuiceFS 本地缓存数据块
+juicefs/cache/
+
+# Midscene 测试报告产物（运行时生成）
+midscene_run/
+
+# --- git 强化脱敏（2026-10-08）：凭证一律不入库 ---
+# swarm 凭证层：真实密钥放各服务 stack.override.yml，主 stack.yml 只留结构
+**/stack.override.yml
+# 脚本凭证外置文件
+**/.secrets.env
+# 隧道凭证与账户证书（磁盘保留，git 不跟踪）
+cloudflared/credentials.json
+cloudflared/cert.pem
+cloudflared/credentials-edge.json
+# .env（仓库规范本就禁止依赖）
+**/.env
+# 含真实密钥的正式配置（磁盘保留，gitignored；正式配置即唯一事实源，不再另存 *.example 模板 —— 见 AGENTS.md 黑名单 #13）
+cliproxyapi/config.yaml
+paperclip/config/pi-adapter.env
+tencentdb-agent-memory/config/memory-proxy.yaml
+tencentdb-agent-memory/config/tdai-gateway.yaml
+nanomuse/config/config.toml
+proxy/mihomo.yaml
+lobehub/searxng-settings.yml
+paseo/paseo-home/.paseo/daemon-keypair.json
+data-tmp
+
+# local basic-auth cleartext notes (not hashes)
+shared/nginx/.*.local
+
+# 就地编辑备份（旧版本 git history 已有，override 备份含密钥更不能入库）
+# 统一忽略所有 *.bak*；备份一律移出工作区归档，禁止在服务目录堆积
+**/*.bak*
+
+# agent 会话级快照备份目录
+.agent-backup-*/
+
+# 运行时工作区产物与 CLI 缓存（非编排资产，磁盘保留不入库）
+# openclaw workspace：会话语料 / 仪表盘 / intel 跟踪报告，均为 agent 运行时生成
+openclaw/workspace/.openclaw-repair/
+openclaw/workspace/tracking/
+openclaw/workspace/*.jsonl
+openclaw/workspace/*.csv
+openclaw/workspace/*.html
+openclaw/workspace/*.svg
+# cloudflare CLI 账户缓存（含 account id）
+.cloudflare/cache/
+
+# OpenViking SiliconFlow pending key (not yet wired; account debt)
+openviking/.siliconflow_key_pending
+openviking/.siliconflow*
+freellmapi/stack.override.yml
+
+# HTTP Basic 认证密码哈希（本地盘文件：磁盘保留、git 不跟踪）
+# openhands/htpasswd、shared/nginx/htpasswd-* 由 nginx auth_basic_user_file 直接读取，
+# 部署前手工同步到节点 /docker-data/shared/（见 shared/nginx/stack.yml 注释）
+# 生成/轮换: htpasswd -B -c <file> <user>（bcrypt；勿用默认 apr1/MD5 弱哈希）
+**/htpasswd*
+**/.htpasswd
+
+# Redis Sentinel CONFIG REWRITE 运行时生成物（含 requirepass 明文与 ACL 密码哈希）
+# 磁盘保留、git 不跟踪；真实凭证在 gitignored juicefs/.secrets.env 的 SENTINEL_PASSWORD
+**/sentinel.conf

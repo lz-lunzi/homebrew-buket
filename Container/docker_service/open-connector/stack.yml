@@ -1,0 +1,40 @@
+# swarm 栈：OpenConnector Docker 热备（非 P0，钉 ubuntu）
+# 敏感值（OOMOL_CONNECT_ADMIN_TOKEN,OOMOL_CONNECT_RUNTIME_TOKEN）已迁 stack.override.yml（gitignored）
+# 主副本在 CF Workers（connector-cf）；本副本 token 共用、连接/OAuth 数据不互通
+services:
+  open-connector:
+    image: ghcr.1ms.run/oomol-lab/open-connector:latest
+    ports:
+      - "8398:3000"
+    volumes:
+      - /docker-data/jfs-ol/open-connector/data:/app/data
+    environment:
+      - OOMOL_CONNECT_DATA_DIR=/app/data
+      - OOMOL_CONNECT_ORIGIN=https://connector.r9zbjcb.dpdns.org
+      - OOMOL_CONNECT_ENCRYPTION_KEY=
+      - OOMOL_CONNECT_ADMIN_TOKEN=
+      - OOMOL_CONNECT_RUNTIME_TOKEN=
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      retries: 3
+      start_period: 120s
+    networks: [svcnet]
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "5m"
+        max-file: "10"
+
+    deploy:
+      placement:
+        constraints:
+          - node.labels.tier == primary
+      restart_policy:
+        condition: on-failure
+      update_config:
+        parallelism: 1
+        delay: 10s
+networks:
+  svcnet:
+    external: true

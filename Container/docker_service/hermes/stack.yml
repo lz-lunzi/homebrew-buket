@@ -1,0 +1,62 @@
+# swarm 栈：hermes agent（非 P0，钉 ubuntu）
+# 2026-10-15：home/.cache（uv ~3.6G 小文件）迁回本地盘，去掉 jfs-ol home 绑卷
+#   原因：jfs-ol 对象层经 OpenList→阿里云盘 + BlockSize=4K，小文件缓存污染严重
+# data 热写继续本地 /docker-data/hermes/data；jfs 上原 .cache 保留为 .cache.bak-migrated-* 备份
+services:
+  hermes:
+    stop_grace_period: 30s
+    image: nousresearch/hermes-agent:v0.22.0  # 2026-10-14 升 v0.22.0；ubuntu 经 dockerproxy.net 拉取后 retag（docker.io 超时）
+    ports:
+      - "8642:8642"
+      - "9119:9119"
+    extra_hosts:
+      - host.docker.internal:host-gateway
+    volumes:
+      # 本地盘：sqlite/日志/锁/gateway state + home/.cache(uv)
+      - /docker-data/jfs-ol/hermes/data:/opt/data
+    environment:
+      - https_proxy=
+      - http_proxy=
+      - HTTPS_PROXY=
+      - HTTP_PROXY=
+      - no_proxy=*
+      - NO_PROXY=*
+      - HERMES_UID=10000
+      - HERMES_GID=10000
+      - HERMES_DASHBOARD=1
+      - HERMES_DASHBOARD_HOST=0.0.0.0
+      - HERMES_DASHBOARD_PORT=9119
+      - HERMES_DASHBOARD_BASIC_AUTH_USERNAME=admin
+      - MEMORY_TENCENTDB_GATEWAY_HOST=tencentdb-agent-memory_memory-core
+      - MEMORY_TENCENTDB_GATEWAY_PORT=8420
+      - API_SERVER_HOST=0.0.0.0
+    command: ["gateway", "run"]
+    networks: [svcnet]
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "5m"
+        max-file: "10"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-m", "5", "http://127.0.0.1:8642/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 180s
+    deploy:
+      placement:
+        constraints:
+          - node.hostname == ubuntu-home
+      update_config:
+        parallelism: 1
+        delay: 10s
+      restart_policy:
+        condition: on-failure
+      resources:
+        limits:
+          cpus: "2.0"
+          memory: 1G
+
+networks:
+  svcnet:
+    external: true

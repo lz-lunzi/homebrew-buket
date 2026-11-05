@@ -1,0 +1,200 @@
+# swarm 栈：multica（backend/frontend/haproxy 钉 ubuntu-home，贴近 pg-b primary；pg-a 仍在 ubuntu）
+# ghcr 镜像经 nju 代理源（ubuntu 直连 ghcr 被墙）
+# postgres 2026-10-14 迁本地盘（规则① 数据库例外）；uploads 文件卷上网盘
+# ── PG 高可用（2026-10-24）：Spilo 官方镜像（Patroni + etcd3），同 buzz 栈模式，见 nodes/swarm.md「PG 高可用」──
+#   入口服务名仍是 multica_postgres（haproxy），应用 DSN 不变；凭证在 stack.override.yml
+#   迁移前逻辑备份：ubuntu /docker-data/backup-pg-20261024/multica-final-20261024.dump
+services:
+  pg-a:
+    stop_grace_period: 60s
+    image: ghcr.nju.edu.cn/zalando/spilo-17:4.0-p3
+    hostname: multica-pg-a
+    environment: &spilo_env
+      - SCOPE=multica
+      - PGVERSION=17
+      - ALLOW_NOSSL=true
+      - ETCD3_HOSTS='100.82.246.114:2379','100.100.36.90:2379','100.123.159.113:2379'
+      - 'SPILO_CONFIGURATION={"bootstrap":{"dcs":{"ttl":30,"loop_wait":10,"retry_timeout":10,"maximum_lag_on_failover":1048576,"postgresql":{"use_pg_rewind":true,"use_slots":true,"parameters":{"wal_keep_size":"256MB","max_connections":100}}}},"postgresql":{"parameters":{"shared_buffers":"256MB"}}}'
+    volumes:
+      - /docker-data/multica/pg-a:/home/postgres/pgdata
+    healthcheck: &spilo_hc
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8008/liveness"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 120s
+    networks: [svcnet]
+    logging: &log
+      driver: "json-file"
+      options:
+        max-size: "5m"
+        max-file: "10"
+    deploy:
+      placement:
+        constraints: [node.hostname == ubuntu]
+      update_config: &upd
+        parallelism: 1
+        delay: 10s
+      restart_policy: &rst
+        condition: on-failure
+      resources: &pgres
+        limits:
+          cpus: '1.0'
+          memory: 1024M
+
+  pg-b:
+    stop_grace_period: 60s
+    image: ghcr.nju.edu.cn/zalando/spilo-17:4.0-p3
+    hostname: multica-pg-b
+    environment: *spilo_env
+    volumes:
+      - /var/lib/patroni/multica:/home/postgres/pgdata
+    healthcheck: *spilo_hc
+    networks: [svcnet]
+    logging: *log
+    deploy:
+      placement:
+        constraints: [node.hostname == ubuntu-home]
+      update_config: *upd
+      restart_policy: *rst
+      resources: *pgres
+
+  postgres:
+    image: haproxy:3.0-alpine
+    configs:
+      - source: pg_haproxy
+        target: /usr/local/etc/haproxy/haproxy.cfg
+    environment:
+      - PG_A=multica_pg-a
+      - PG_B=multica_pg-b
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8404/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 10s
+    networks: [svcnet]
+    logging: *log
+    deploy:
+      replicas: 1
+      placement:
+        constraints: [node.hostname == ubuntu-home]
+      update_config:
+        parallelism: 1
+        delay: 10s
+        order: start-first
+      restart_policy: *rst
+      resources:
+        limits:
+          cpus: '0.25'
+          memory: 64M
+
+  backend:
+    image: ghcr.nju.edu.cn/multica-ai/multica-backend:latest
+    ports:
+      - "8302:8080"
+    volumes:
+      - /docker-data/jfs-ol/multica/uploads:/app/data/uploads
+    environment:
+      - PORT=8080
+      - FRONTEND_ORIGIN=https://multica.r9zbjcb.dpdns.org
+      - MULTICA_APP_URL=https://multica.r9zbjcb.dpdns.org
+      - APP_ENV=production
+      - RESEND_FROM_EMAIL=onboarding@resend.dev
+      - SMTP_HOST=
+      - SMTP_PORT=25
+      - SMTP_USERNAME=
+      - SMTP_PASSWORD=
+      - SMTP_TLS=
+      - SMTP_TLS_INSECURE=false
+      - SMTP_EHLO_NAME=
+      - GOOGLE_CLIENT_ID=
+      - GOOGLE_CLIENT_SECRET=
+      - GOOGLE_REDIRECT_URI=http://localhost:8303/auth/callback
+      - S3_BUCKET=
+      - S3_REGION=us-west-2
+      - AWS_ENDPOINT_URL=
+      - AWS_ACCESS_KEY_ID=
+      - AWS_SECRET_ACCESS_KEY=
+      - ATTACHMENT_DOWNLOAD_MODE=auto
+      - ATTACHMENT_DOWNLOAD_URL_TTL=30m
+      - CLOUDFRONT_DOMAIN=
+      - CLOUDFRONT_KEY_PAIR_ID=
+      - CLOUDFRONT_PRIVATE_KEY=
+      - COOKIE_DOMAIN=
+      - MULTICA_DEV_VERIFICATION_CODE=
+      - MULTICA_PUBLIC_URL=
+      - MULTICA_TRUSTED_PROXIES=
+      - CORS_ALLOWED_ORIGINS=
+      - ALLOW_SIGNUP=true
+      - ALLOWED_EMAILS=
+      - ALLOWED_EMAIL_DOMAINS=
+      - DISABLE_WORKSPACE_CREATION=
+      - GITHUB_APP_SLUG=
+      - GITHUB_WEBHOOK_SECRET=
+      - MULTICA_SLACK_SECRET_KEY=
+    networks:
+      svcnet:
+        aliases: [backend]
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "5m"
+        max-file: "10"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "-T", "5", "http://127.0.0.1:8080/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 180s
+    deploy:
+      placement:
+        constraints: [node.hostname == ubuntu-home]
+      update_config:
+        parallelism: 1
+        delay: 10s
+      restart_policy:
+        condition: on-failure
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 256M
+
+  frontend:
+    image: ghcr.nju.edu.cn/multica-ai/multica-web:latest
+    ports:
+      - "8303:3000"
+    environment:
+      - HOSTNAME=0.0.0.0
+    networks: [svcnet]
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "5m"
+        max-file: "10"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "-T", "5", "http://127.0.0.1:3000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 180s
+    deploy:
+      placement:
+        constraints: [node.hostname == ubuntu-home]
+      update_config:
+        parallelism: 1
+        delay: 10s
+      restart_policy:
+        condition: on-failure
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 256M
+
+networks:
+  svcnet:
+    external: true
+
+configs:
+  pg_haproxy:
+    file: ../nodes/pg-haproxy.cfg

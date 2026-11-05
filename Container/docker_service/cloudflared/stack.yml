@@ -1,0 +1,87 @@
+# swarm 栈：公网入口 tunnel（2026-10-13 起单栈；compose 全退役）
+#   cloudflared       Mac 域名主 tunnel（config.yml；2026-10-25 起 1 副本钉 ubuntu）
+#   cloudflared-edge  已退役（2026-10-15 并入主隧道；保留块仅作历史，replicas:0）
+# 凭证留各节点本地盘（不上 jfs-ol）：/docker-data/cloudflared/config.yml + credentials.json
+#
+# 2026-10-25：临时降为 1 副本钉 ubuntu。UH 上 swarm ingress :20131 等
+# accept 后 reset/timeout（overlay mesh 不通），UH cloudflared 接到
+# 9router.r9zbjcb.dpdns.org → Unable to reach origin → 公网间歇 502。
+# mesh 修复前勿恢复 replicas:2 / 跨 UH HA。
+# ingress 指向 host.docker.internal:PORT → 任务所在节点宿主的 swarm mesh 端口
+# 禁止同节点双 cloudflared（max_replicas_per_node: 1）
+services:
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    volumes:
+      - /docker-data/cloudflared/config.yml:/etc/cloudflared/config.yml:ro
+      - /docker-data/cloudflared/credentials.json:/etc/cloudflared/credentials.json:ro
+    extra_hosts:
+      - host.docker.internal:host-gateway
+    command: tunnel --protocol http2 --config /etc/cloudflared/config.yml run
+    healthcheck:
+      test: ["CMD", "cloudflared", "tunnel", "--metrics", "127.0.0.1:20241", "ready"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    networks: [svcnet]
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "5m"
+        max-file: "10"
+    deploy:
+      update_config:
+        parallelism: 1
+        delay: 10s
+        # stop-first required with max_replicas_per_node:1 (start-first hangs Pending)
+        order: stop-first
+      restart_policy:
+        condition: on-failure
+      replicas: 1  # 2026-10-25: UH mesh 坏，勿 2；见文件头
+      resources:
+        limits:
+          cpus: '0.25'
+          memory: 128M
+      placement:
+        max_replicas_per_node: 1
+        constraints:
+          - node.labels.role == compute
+          - node.hostname == ubuntu  # mesh 修好前钉 ubuntu，避免 UH 502
+
+  # edge tunnel：2026-10-15 已销毁并入主隧道；保留定义 replicas:0 防误 deploy 起第二 tunnel
+  cloudflared-edge:
+    image: cloudflare/cloudflared:latest
+    volumes:
+      - /docker-data/cloudflared/config-edge.yml:/etc/cloudflared/config.yml:ro
+      - /docker-data/cloudflared/credentials-edge.json:/etc/cloudflared/credentials.json:ro
+    extra_hosts:
+      - host.docker.internal:host-gateway
+    command: tunnel --protocol http2 --config /etc/cloudflared/config.yml run
+    healthcheck:
+      test: ["CMD", "cloudflared", "tunnel", "--metrics", "127.0.0.1:20241", "ready"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    networks: [svcnet]
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "5m"
+        max-file: "10"
+    deploy:
+      update_config:
+        parallelism: 1
+        delay: 10s
+      restart_policy:
+        condition: on-failure
+      replicas: 0  # retired 2026-10-15
+      resources:
+        limits:
+          cpus: '0.25'
+          memory: 128M
+
+networks:
+  svcnet:
+    external: true

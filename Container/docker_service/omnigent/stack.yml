@@ -1,0 +1,118 @@
+# swarm 栈：omnigent server + postgres + pgbouncer（非 P0）
+# postgres/pgbouncer 钉 primary；omnigent 应用可由 stack.sh 注入 tier 漂移
+# 敏感值在 stack.override.yml（gitignored）
+services:
+  postgres:
+    stop_grace_period: 30s
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: omnigent
+      POSTGRES_USER: omnigent
+      POSTGRES_PASSWORD: ""
+    volumes:
+      # 本地盘：postgres 数据（jfs 上 unclean shutdown 会 FUSE 强停写坏 WAL，2026-10-10/10-12 实踩）
+      - /docker-data/omnigent/postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U omnigent -d omnigent"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 120s
+    networks: [svcnet]
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "5m"
+        max-file: "10"
+    deploy:
+      update_config:
+        parallelism: 1
+        delay: 10s
+      restart_policy:
+        condition: on-failure
+      placement:
+        constraints: [node.labels.tier == primary]
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 128M
+
+  pgbouncer:
+    image: omnigent-pgbouncer:local   # pgbouncer 项目无官方镜像（edoburu / pgbouncer(Canary9) 均第三方）；按「只用官方镜像」保持现状，待用户决策
+    volumes:
+      - /docker-data/omnigent/pgbouncer/pgbouncer.ini:/etc/pgbouncer/pgbouncer.ini:ro
+      - /docker-data/omnigent/pgbouncer/userlist.txt:/etc/pgbouncer/userlist.txt:ro
+    networks: [svcnet]
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "5m"
+        max-file: "10"
+    healthcheck:
+      test: ["CMD-SHELL", "nc -z 127.0.0.1 6432"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    deploy:
+      update_config:
+        parallelism: 1
+        delay: 5s
+      restart_policy:
+        condition: on-failure
+      placement:
+        constraints: [node.labels.tier == primary]
+      resources:
+        limits:
+          cpus: '0.25'
+          memory: 64M
+
+  omnigent:
+    image: ghcr.nju.edu.cn/omnigent-ai/omnigent-server:latest
+    environment:
+      DATABASE_URL: ""
+      ARTIFACT_DIR: /data/artifacts
+      HOST: 0.0.0.0
+      PORT: "8000"
+      OMNIGENT_ADMIN_CREDENTIALS_PATH: /data/admin-credentials
+      OMNIGENT_AUTH_ENABLED: "1"
+      OMNIGENT_ACCOUNTS_COOKIE_SECRET: ""
+      OMNIGENT_ACCOUNTS_SESSION_TTL_HOURS: "8"
+      OMNIGENT_ACCOUNTS_INVITE_TTL_HOURS: "72"
+      OMNIGENT_ACCOUNTS_MAGIC_TTL_MINUTES: "10"
+      OMNIGENT_ACCOUNTS_INIT_ADMIN_PASSWORD: ""
+    volumes:
+      - /docker-data/jfs-ol/omnigent/artifacts:/data
+    ports:
+      - "8000:8000"
+    networks: [svcnet]
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "5m"
+        max-file: "10"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-m", "5", "http://127.0.0.1:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 120s
+    deploy:
+      labels:
+        - "traefik.enable=true"
+        - "traefik.http.routers.omnigent.rule=Host(`omnigent.tail176f80.ts.net`)"
+        - "traefik.http.services.omnigent.loadbalancer.server.port=8000"
+        - "traefik.http.routers.omnigent.entrypoints=web"
+      update_config:
+        parallelism: 1
+        delay: 10s
+      restart_policy:
+        condition: on-failure
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 1G
+
+networks:
+  svcnet:
+    external: true

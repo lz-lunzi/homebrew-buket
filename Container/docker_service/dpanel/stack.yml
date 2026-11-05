@@ -1,0 +1,48 @@
+# swarm 栈：dpanel 容器管理面板（非 P0，钉 ubuntu）
+# 迁移语义：改管 ubuntu 本机 Docker（sock + /docker-data 目录）
+services:
+  dpanel:
+    image: dpanel/dpanel:lite
+    ports:
+      - "8807:8080"
+    environment:
+      - APP_NAME=dpanel
+      - HTTP_PROXY=
+      - HTTPS_PROXY=
+      - DP_SYSTEM_BASEURL=
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - /docker-data/jfs-ol/dpanel/data:/dpanel
+      # compose 目录：ubuntu 数据根（deploy.sh 模式 yml 不落盘，面板管 /docker-data）
+      - /docker-data:/dpanel/compose
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "5m"
+        max-file: "10"
+    networks: [svcnet]
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-m", "5", "http://127.0.0.1:8080/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 120s
+    deploy:
+      labels:
+        - "traefik.enable=true"
+        - "traefik.http.routers.dpanel.rule=Host(`dpanel.tail176f80.ts.net`)"
+        - "traefik.http.services.dpanel.loadbalancer.server.port=8080"
+        - "traefik.http.routers.dpanel.entrypoints=web"
+      update_config:
+        parallelism: 1
+        delay: 10s
+      restart_policy:
+        condition: on-failure
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 128M
+
+networks:
+  svcnet:
+    external: true

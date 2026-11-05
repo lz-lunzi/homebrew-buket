@@ -1,0 +1,30 @@
+# swarm 栈：memos（非 P0，钉 ubuntu）
+# 纯 sqlite 单文件数据库 → 例外留节点本地盘（不上 jfs-ol）
+services:
+  memos:
+    image: neosmemo/memos:stable
+    ports:
+      - "5230:5230"
+    volumes:
+      - /docker-data/memos:/var/opt/memos
+    networks: [svcnet]
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "5m"
+        max-file: "10"
+
+    deploy:
+      labels:
+        - "traefik.enable=true"
+        - "traefik.http.routers.memos.rule=Host(`memos.tail176f80.ts.net`)"
+        - "traefik.http.services.memos.loadbalancer.server.port=5230"
+        - "traefik.http.routers.memos.entrypoints=web"
+      restart_policy:
+        condition: on-failure
+      update_config:
+        parallelism: 1
+        delay: 10s
+networks:
+  svcnet:
+    external: true

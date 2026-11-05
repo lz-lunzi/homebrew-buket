@@ -1,0 +1,25 @@
+# swarm 栈：llm-mux（CLIProxyAPI refactor）（非 P0，钉 ubuntu）
+# 原宿主 8319 → mesh；CLI 用法变为 Tailscale 访问 <节点>:8319
+services:
+  llm-mux:
+    image: nghyane/llm-mux:latest
+    ports:
+      - "8319:8317"
+    volumes:
+      - /docker-data/jfs-ol/llm-mux/data:/root/.config/llm-mux
+    networks: [svcnet]
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "5m"
+        max-file: "10"
+
+    deploy:
+      restart_policy:
+        condition: on-failure
+      update_config:
+        parallelism: 1
+        delay: 10s
+networks:
+  svcnet:
+    external: true

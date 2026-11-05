@@ -1,0 +1,27 @@
+# docker-compose.yml — 仅 Mac 主实例（context orbstack，web 5244 / S3 5246）
+# 2026-10-17 起：ubuntu-1 实例已迁 swarm 栈（本目录 stack.yml，nodes/stack.sh openlist deploy ubuntu），
+#   本文件不再用于 ubuntu 侧部署；ubuntu-1 上残留的 compose 项目/网络已随迁移退役
+# 注意：mac 实例绑定 /docker-data/openlist/data（Mac 本地路径），与 ubuntu 实例数据互不相通；
+#   若在 web UI 重新授权过网盘挂载，两实例的存储挂载各自独立维护
+services:
+  openlist:
+    image: 'openlistteam/openlist:latest'
+    container_name: openlist
+    user: '0:0' # Please replace `0:0` with the actual user ID and group ID you want to use to run OpenList.
+    volumes:
+      - /docker-data/openlist/data:/opt/openlist/data   # Mac 主实例（ubuntu-1 实例见 stack.yml）
+    ports:
+      - '5244:5244'
+      - '5246:5246'
+    environment:
+      - UMASK=022
+      # 2026-10-13：作 JuiceFS(jfs-ol) S3 网关后，128M 上限被击穿触发 OOM-kill（docker events: oom→die 137→start），
+      # 每次重启取消在途 PUT → JuiceFS 出现 "object not found"/"context canceled" → 冷读挂死。
+      # 给 Go 堆设软上限，让 GC 在容器硬限前收敛（硬限 1G，软限 800M）。
+      - GOMEMLIMIT=800MiB
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: '2.0'
+          memory: 1G

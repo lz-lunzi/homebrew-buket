@@ -1,0 +1,26 @@
+{
+  "contract": 1,
+  "orgId": "local",
+  "publicUrl": "https://qm.r9zbjcb.dpdns.org",
+  "target": "docker",
+  "basePort": 8082,
+  "modelProvider": "openai",
+  "services": ["core", "web-ui", "portal"],
+  "plugins": [],
+  "skills": [],
+  "env": {
+    "core": {
+      "HARNESS": "mock",
+      "SANDBOX_BACKEND": "local",
+      "PUBLIC_API_URL": "http://localhost:8082"
+    },
+    "portal": {
+      "PORTAL_PLAYGROUND": "1",
+      "PORTAL_XFF_TRUSTED_HOPS": "1"
+    }
+  },
+  "sandbox": {
+    "app": "local-sandboxes",
+    "image": "local-sandbox@sha256:bacd5be09704b22e48fad233e570c7c72858773f3de3a3b105fad6cf0093a063"
+  }
+}

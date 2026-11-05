@@ -1,0 +1,11 @@
+[Unit]
+Description=SeaweedFS S3 backend for ZeroFS (u1)
+After=network.target
+
+[Service]
+ExecStart=/usr/local/bin/weed server -dir=/docker-data/zerofs-ubuntu/seaweed -filer -filer.port=9116 -volume.port=9113 -master.port=9333 -s3 -s3.port=9110 -ip=127.0.0.1 -ip.bind=127.0.0.1 -volume.max=0
+Restart=always
+LimitNOFILE=65536
+
+[Install]
+WantedBy=multi-user.target

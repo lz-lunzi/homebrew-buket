@@ -1,0 +1,98 @@
+# swarm 栈：P0 LLM 路由 omniroute（dashboard 20128 / API 20129 / 9router 20130），漂移成员
+# 敏感值（MASTER_KEY）已迁 stack.override.yml（gitignored）
+# 对应 compose 的 base profile（实测运行态：data 卷 + logs，无 CLI 挂载）
+# redis 是 omniroute 的 rate-limiter 后端，数据随主服务走
+# 2026-10-10 定案：storage.sqlite 556MB 在 jfs-ol 上 better-sqlite3 打开即卡死（FUSE 语义不可靠），
+# redis 高频热写同理——按「数据库/热写例外」条款整体落 ubuntu 本地盘 /docker-data/omniroute/
+services:
+  redis:
+    stop_grace_period: 15s
+    image: docker.io/library/redis:7-alpine
+    volumes:
+      - /docker-data/omniroute/redis:/data
+    command: redis-server --save 60 1 --loglevel warning
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+    networks: [svcnet]
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "5m"
+        max-file: "10"
+    deploy:
+      placement:
+        constraints:
+          - node.hostname == ubuntu-home
+      update_config:
+        parallelism: 1
+        delay: 10s
+      restart_policy:
+        condition: on-failure
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 256M
+
+  omniroute:
+    image: diegosouzapw/omniroute:latest
+    stop_grace_period: 40s
+    ports:
+      - "20128:20128"
+      - "20129:20129"
+      - "20130:20130"
+    environment:
+      - DATA_DIR=/app/data
+      - PORT=20128
+      - DASHBOARD_PORT=20128
+      - API_PORT=20129
+      - API_HOST=0.0.0.0
+      - REDIS_URL=redis://omniroute_redis:6379
+      - REQUIRE_API_KEY=true
+      - MASTER_KEY=
+      - LOG_LEVEL=info
+      - OMNIROUTE_MEMORY_MB=2048
+      - MAX_CONCURRENT_REQUESTS=100
+      - ENABLE_CACHE=true
+      - CACHE_TTL=3600
+      - DB_BACKUP_MAX_FILES=3
+    volumes:
+      # 本地盘：例外① 数据库/高频热写——data 为 sqlite（usage/accounts）+ ENABLE_REQUEST_LOGS
+      # 请求日志高频写，hermes/cumora 实踩热写上 jfs（读 91kB/s）拖垮服务，不上 jfs-ol；
+      # usage_history 分析表后续可 offload parquet 上 S3（见 AGENTS.md DuckDB 段）。
+      # 旧「omniroute 禁止上 juicefs（循环依赖）」规则前提已失效（jfs-ol 后端=redis 6390
+      # + openlist u1，与 omniroute 无关），此处留本地是因热写非因循环依赖。
+      - /docker-data/jfs-ol/omniroute/data:/app/data
+      - /docker-data/jfs-ol/omniroute/logs:/app/logs:rw
+    healthcheck:
+      test: ["CMD", "node", "healthcheck.mjs"]
+      interval: 30s
+      timeout: 30s
+      retries: 5
+      start_period: 180s
+    networks: [svcnet]
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "5m"
+        max-file: "10"
+    deploy:
+      placement:
+        constraints:
+          - node.hostname == ubuntu-home
+      update_config:
+        parallelism: 1
+        delay: 10s
+      restart_policy:
+        condition: on-failure
+      resources:
+        limits:
+          cpus: '2.0'
+          memory: 2G
+
+networks:
+  svcnet:
+    external: true

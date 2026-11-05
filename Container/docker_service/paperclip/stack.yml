@@ -1,0 +1,102 @@
+# swarm 栈：paperclip（P3 已停用存档栈，2026-10-13 由 compose 迁入；无指令不 up）
+# 敏感值（OPENAI_API_KEY/ANTHROPIC_API_KEY）在 stack.override.yml（gitignored）
+# 数据落位：postgres 本地盘（DB 例外）；data/instance 上 jfs-ol；
+# config/scripts 恢复部署前 rsync 到 ubuntu /docker-data/paperclip/（git 拉取后同步）
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: paperclip-postgres
+    environment:
+      - POSTGRES_USER=paperclip
+      - POSTGRES_PASSWORD=
+      - POSTGRES_DB=paperclip
+    volumes:
+      - /docker-data/paperclip/postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U paperclip"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+    networks: [svcnet]
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "5m"
+        max-file: "10"
+    deploy:
+      restart_policy:
+        condition: on-failure
+      update_config:
+        parallelism: 1
+        delay: 10s
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 256M
+
+  server:
+    image: ghcr.io/paperclipai/paperclip:latest
+    container_name: paperclip-server
+    environment:
+      - PI_MODEL=lingzhi/deepseek-v4.1-flash
+      - PI_TIMEOUT_SEC=3600
+      - PI_GRACE_SEC=20
+      - DATABASE_URL=
+      - NODE_ENV=production
+      - PORT=3000
+      - USER_UID=1000
+      - USER_GID=1000
+      - BETTER_AUTH_SECRET=
+      - BETTER_AUTH_BASE_URL=https://paperclip.r9zbjcb.dpdns.org
+      - OPENAI_API_BASE=http://9router_9router:20128/v1
+      - ANTHROPIC_BASE_URL=http://9router_9router:20128
+      - GEMINI_API_KEY=
+      - GEMINI_SANDBOX=false
+      - POSTGRES_PASSWORD=
+      - NODE_OPTIONS=--max-old-space-size=768
+    volumes:
+      - /docker-data/jfs-ol/paperclip/data:/app/data
+      - /docker-data/jfs-ol/paperclip/instance:/paperclip/instances/default
+      - /docker-data/paperclip/config/pi-models.json:/pi-models.json:ro
+      - /docker-data/paperclip/config/codex-config.toml:/codex-config.toml:ro
+      - /docker-data/paperclip/init-entrypoint.sh:/init-entrypoint.sh:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    entrypoint: ["/bin/sh", "/init-entrypoint.sh"]
+    command: ["node", "--import", "./server/node_modules/tsx/dist/loader.mjs", "server/dist/index.js"]
+    ports:
+      - "30002:3000"
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:3000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 300s
+    networks: [svcnet]
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "5m"
+        max-file: "10"
+    deploy:
+      labels:
+        - "traefik.enable=true"
+        - "traefik.http.routers.paperclip.rule=Host(`paperclip.tail176f80.ts.net`)"
+        - "traefik.http.services.paperclip.loadbalancer.server.port=3000"
+        - "traefik.http.routers.paperclip.entrypoints=web"
+      placement:
+        constraints:
+          - node.labels.tier == primary
+      restart_policy:
+        condition: on-failure
+      update_config:
+        parallelism: 1
+        delay: 10s
+      resources:
+        limits:
+          cpus: '2.0'
+          memory: 1536M
+
+networks:
+  svcnet:
+    external: true

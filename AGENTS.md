@@ -30,6 +30,11 @@ scripts/              跨平台工具（brew + scoop 共用），如 parity_audi
 └── ci.yml               单文件 6 job：update(bump) / retire(官方重复退役) / parity(跨平台缺口) / linux(安装测试) / scoop-ci(manifest 测试) / excavate(scoop 版本自动更新)
 ```
 
+## Container/ 外部工作区（非 tap 内容）
+
+- `Container/docker_service/` — Docker Swarm 服务编排方案工作区（原独立仓库 `docker-service` 移入）。**进入该目录工作前必读 `Container/docker_service/AGENTS.md`**：只放编排文件、不放构建源代码、不本地 `docker build`、服务一律用在线镜像、运行时数据（`data/`、`logs/`、`cache/`）不入库。
+- `Container/` 是外部资产，不是 tap 内容：**不要直接 `git add Container/`**；纳入前先按上述约束清理（源码树、运行时数据、`:local` 镜像引用）。
+
 ## 使用
 
 **Windows (Scoop):**

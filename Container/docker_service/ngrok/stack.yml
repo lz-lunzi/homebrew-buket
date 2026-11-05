@@ -1,0 +1,31 @@
+# swarm 栈：ngrok（未运行存档栈，2026-10-13 由 compose 迁入；无指令不 up）
+# 敏感值（NGROK_AUTHTOKEN）在 stack.override.yml（gitignored）
+# ngrok 仅出站（tcp 转发），无需发布端口；出站走 overlay 出口 + extra_hosts
+services:
+  ngrok:
+    image: ngrok/ngrok:3-alpine
+    container_name: ngrok
+    command: ["tcp", "host.docker.internal:8443"]
+    extra_hosts:
+      - host.docker.internal:host-gateway
+    restart: unless-stopped
+    networks: [svcnet]
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "5m"
+        max-file: "10"
+    deploy:
+      restart_policy:
+        condition: on-failure
+      update_config:
+        parallelism: 1
+        delay: 10s
+      resources:
+        limits:
+          cpus: '0.25'
+          memory: 128M
+
+networks:
+  svcnet:
+    external: true

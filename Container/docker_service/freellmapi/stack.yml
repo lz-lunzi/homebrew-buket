@@ -1,0 +1,42 @@
+# swarm 栈：FreeLLMAPI — 34 免费 LLM provider 聚合为 OpenAI 兼容端点（P3，钉 ubuntu）
+# 镜像：ghcr.nju.edu.cn 镜像源（ghcr.io 直连不稳，同 9router 做法）
+# 数据：本地盘（SQLite 高频热写，不上 jfs-ol）
+# 单用户应用，仅 Tailscale/svcnet 访问，不上公网
+services:
+  freellmapi:
+    image: ghcr.nju.edu.cn/tashfeenahmed/freellmapi:latest
+    ports:
+      - "3001:3001"
+    environment:
+      - NODE_ENV=production
+      - PORT=3001
+    volumes:
+      - /docker-data/jfs-ol/freellmapi/data:/app/server/data
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3001/api/ping').then((res) => { if (!res.ok) process.exit(1); }).catch(() => process.exit(1));"]
+      interval: 30s
+      timeout: 5s
+      start_period: 15s
+      retries: 3
+    networks: [svcnet]
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "5m"
+        max-file: "5"
+    deploy:
+      placement:
+        constraints: [node.hostname == ubuntu-home]
+      update_config:
+        parallelism: 1
+        delay: 10s
+      restart_policy:
+        condition: on-failure
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 1G
+
+networks:
+  svcnet:
+    external: true

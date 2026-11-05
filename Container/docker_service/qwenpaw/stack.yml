@@ -1,0 +1,43 @@
+# swarm 栈：qwenpaw（P3，钉 ubuntu）
+# 镜像 agentscope/qwenpaw:latest（Docker Hub，2026-10-15 v2.2.2）
+# 数据 / 记忆 / 技能 → jfs-ol；secrets（凭证+API keys）→ 本地盘例外，不上第三方网盘
+# QWENPAW_AUTH_PASSWORD 从 stack.override.yml 注入（stack.sh 渲染自动合并）
+services:
+  qwenpaw:
+    image: agentscope/qwenpaw:latest
+    container_name: qwenpaw
+    ports:
+      - "8323:8088"
+    volumes:
+      - /docker-data/jfs-ol/qwenpaw/working:/app/working
+      - /docker-data/qwenpaw/secrets:/app/working.secret
+      - /docker-data/jfs-ol/qwenpaw/backups:/app/working.backups
+    environment:
+      - QWENPAW_AUTH_ENABLED=true
+      - QWENPAW_AUTH_USERNAME=admin
+      - QWENPAW_AUTH_PASSWORD=${QWENPAW_AUTH_PASSWORD}
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8088/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 120s
+    networks: [svcnet]
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "5m"
+        max-file: "10"
+
+    deploy:
+      placement:
+        constraints:
+          - node.labels.tier == primary
+      restart_policy:
+        condition: on-failure
+      update_config:
+        parallelism: 1
+        delay: 10s
+networks:
+  svcnet:
+    external: true

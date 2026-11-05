@@ -1,0 +1,14 @@
+{
+  "defaultProvider": "openai",
+  "defaultModel": "gpt-4.1",
+  "providers": {
+    "openai": {
+      "baseUrl": "https://ai.r9zbjcb.dpdns.org/v1",
+      "apiKey": "${OPENAI_API_KEY}"
+    },
+    "anthropic": {
+      "baseUrl": "https://ai.r9zbjcb.dpdns.org",
+      "apiKey": "${ANTHROPIC_API_KEY}"
+    }
+  }
+}

@@ -1,0 +1,30 @@
+# 远端节点 ingress 声明源（唯一真相，所有节点都在这一个文件）
+# 格式：marker 行声明 node 与 tunnel ID，其下缩进块是该节点的 cloudflared ingress 片段（原样嵌入渲染产物）
+# 加新节点：edge.sh <node> init 自动追加段；加服务：对应节点段加一条 ingress，然后 edge.sh <node> sync
+# 域名上线三步：sync（渲染下发重启）→ edge.sh <node> route <域名>（切 CNAME）→ curl 公网验证
+# Mac 域名路由不在此文件：同目录 config.yml（swarm tunnel，手工维护），2026-10-13 两目录合并后仅管各自 tunnel
+
+# --- node: ubuntu-1 tunnel: 4c6d1c1a-4aab-45d5-ac50-672206ce877b ---
+  # OpenClaw Gateway -> 本机 18789（2026-10-10 自 Mac cloudflared 迁入直连）
+  - hostname: openclaw.r9zbjcb.dpdns.org
+    service: http://host.docker.internal:18789
+  # Hermes Gateway -> 本机 9119
+  - hostname: hermes.r9zbjcb.dpdns.org
+    service: http://host.docker.internal:9119
+  # Octop AI Assistant Web Dashboard -> 本机 8312
+  - hostname: octop.r9zbjcb.dpdns.org
+    service: http://host.docker.internal:8312
+  # QwenPaw Console -> 本机 8323（2026-10-15 接入；originRequest 缓解大静态资源经 CF/tunnel 卡住）
+  - hostname: qwenpaw.r9zbjcb.dpdns.org
+    service: http://host.docker.internal:8323
+    originRequest:
+      disableChunkedEncoding: true
+      connectTimeout: 30s
+      keepAliveTimeout: 90s
+  # Laya Server -> 本机 8308（2026-10-15 接入；originRequest 缓解 uvicorn/CF HTTP2 大文件/chunked 问题）
+  - hostname: laya.r9zbjcb.dpdns.org
+    service: http://host.docker.internal:8308
+    originRequest:
+      disableChunkedEncoding: true
+      connectTimeout: 30s
+      keepAliveTimeout: 90s

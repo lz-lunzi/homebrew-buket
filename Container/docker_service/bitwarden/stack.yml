@@ -1,0 +1,45 @@
+# swarm 栈：Vaultwarden 密码库（非 P0，2026-10-16 钉 ubuntu-home/secondary）
+# 数据由 juicefs-fs:/bitwarden 冷迁至 jfs-ol（2026-10-10 维护窗口）
+# ADMIN_TOKEN 在 docker-compose.override.yml（gitignored）
+services:
+  vaultwarden:
+    image: vaultwarden/server:latest
+    ports:
+      - "8305:80"
+    environment:
+      - WEBSOCKET_ENABLED=true
+      - DATA_FOLDER=/data
+      - DOMAIN=https://bitwarden.r9zbjcb.dpdns.org
+      - SIGNUPS_ALLOWED=true
+    volumes:
+      - /docker-data/jfs-ol/bitwarden:/data
+    networks: [svcnet]
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "5m"
+        max-file: "10"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-m", "5", "http://127.0.0.1:80/alive"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 120s
+
+    deploy:
+      labels:
+        - "traefik.enable=true"
+        - "traefik.http.routers.vaultwarden.rule=Host(`vaultwarden.tail176f80.ts.net`)"
+        - "traefik.http.services.vaultwarden.loadbalancer.server.port=80"
+        - "traefik.http.routers.vaultwarden.entrypoints=web"
+      placement:
+        constraints:
+          - node.labels.tier == secondary
+      restart_policy:
+        condition: on-failure
+      update_config:
+        parallelism: 1
+        delay: 10s
+networks:
+  svcnet:
+    external: true

@@ -1,0 +1,30 @@
+# swarm 栈：Bifrost AI 聚合网关（非 P0，钉 ubuntu）
+# 原 127.0.0.1:8080 → swarm mesh 两节点监听（内网可达，Web UI 自带鉴权）
+services:
+  bifrost:
+    image: maximhq/bifrost:latest
+    ports:
+      - "8080:8080"
+    volumes:
+      - /docker-data/jfs-ol/bifrost/data:/app/data
+    networks: [svcnet]
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "5m"
+        max-file: "10"
+
+    deploy:
+      labels:
+        - "traefik.enable=true"
+        - "traefik.http.routers.bifrost.rule=Host(`bifrost.tail176f80.ts.net`)"
+        - "traefik.http.services.bifrost.loadbalancer.server.port=8080"
+        - "traefik.http.routers.bifrost.entrypoints=web"
+      restart_policy:
+        condition: on-failure
+      update_config:
+        parallelism: 1
+        delay: 10s
+networks:
+  svcnet:
+    external: true

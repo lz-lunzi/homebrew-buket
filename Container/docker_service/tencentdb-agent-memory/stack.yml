@@ -1,0 +1,119 @@
+# swarm 栈：P0 记忆系统三件套（memory-core 8420 / hub 8125+8424 / proxy 8096），漂移成员
+# config yaml 含 API 凭证 → 本地盘例外（不上 jfs-ol），Phase 2 同步到两节点 /docker-data/tencentdb-agent-memory/
+# hermes 的记忆网关地址（100.110.114.21:8420）在 mesh 化后仍可用：两节点宿主均监听 8420
+services:
+  memory-core:
+    image: agentmemory/memory-core:latest
+    ports:
+      - "8420:8420"
+    volumes:
+      - /docker-data/jfs-ol/tencentdb-agent-memory/memory-core:/data/tdai-memory
+      - /docker-data/tencentdb-agent-memory/tdai-gateway.yaml:/data/config/tdai-gateway.yaml:ro
+    environment:
+      - TDAI_GATEWAY_PORT=8420
+      - TDAI_GATEWAY_HOST=0.0.0.0
+      - TDAI_DATA_DIR=/data/tdai-memory
+    extra_hosts:
+      - host.docker.internal:host-gateway
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://localhost:8420/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 120s
+    networks: [svcnet]
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "5m"
+        max-file: "10"
+    deploy:
+      update_config:
+        parallelism: 1
+        delay: 10s
+      restart_policy:
+        condition: on-failure
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 1G
+
+  memory-hub:
+    image: agentmemory/memory-hub:latest
+    ports:
+      - "8125:8125"
+      - "8424:8424"
+    volumes:
+      - /docker-data/jfs-ol/tencentdb-agent-memory/memory-hub:/data/knowledge
+    environment:
+      - PANEL_PORT=8125
+      - KNOWLEDGE_PORT=8424
+      - KNOWLEDGE_PUBLIC_BASE_URL=http://host.docker.internal:8424/v3
+      - REMOTE_INSTANCE_ID=default
+      - REMOTE_INSTANCE_NAME=default
+      - REMOTE_INSTANCE_URL=http://memory-core:8420
+      - LLM_MODE=custom
+      - LLM_PROTOCOL=openai
+      - LLM_BASE_URL=http://host.docker.internal:4001/v1
+      - LLM_MODEL=auto
+      - KNOWLEDGE_LLM_BINDING_SYNC=0
+    extra_hosts:
+      - host.docker.internal:host-gateway
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://localhost:8125/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 120s
+    networks: [svcnet]
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "5m"
+        max-file: "10"
+    deploy:
+      update_config:
+        parallelism: 1
+        delay: 10s
+      restart_policy:
+        condition: on-failure
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 256M
+
+  memory-proxy:
+    image: agentmemory/memory-proxy:latest
+    ports:
+      - "8096:8096"
+    volumes:
+      - /docker-data/tencentdb-agent-memory/memory-proxy.yaml:/data/config.yaml:ro
+      - /docker-data/jfs-ol/tencentdb-agent-memory/memory-proxy:/data/proxy
+    extra_hosts:
+      - host.docker.internal:host-gateway
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://localhost:8096/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 120s
+    networks: [svcnet]
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "5m"
+        max-file: "10"
+    deploy:
+      update_config:
+        parallelism: 1
+        delay: 10s
+      restart_policy:
+        condition: on-failure
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 512M
+
+networks:
+  svcnet:
+    external: true

@@ -1,0 +1,76 @@
+# swarm 栈：9Router 本地 dashboard 代理（服务名 9router，非 P0，钉 ubuntu）
+# 敏感值（API_KEY_SECRET,JWT_SECRET）已迁 stack.override.yml（gitignored）
+# HEADROOM_URL 走 svcnet overlay DNS（2026-10-15 headroom 撤 ingress，仅内网）
+# 镜像：上游多架构（amd64+arm64），ubuntu 原生 amd64 直接用上游
+# 2026-10-13 起不再支持 codem：移除 CODEM_* 接入与 codem-home 卷（glibc loader 补丁层一并废弃）
+# 2026-10-15：/app/data 从 jfs-ol 迁本地 /docker-data/9router/data（jfs I/O error / 小文件污染）
+services:
+  9router:
+    stop_grace_period: 20s
+    image: ghcr.nju.edu.cn/decolua/9router:latest
+    ports:
+      - "20131:20128"
+    environment:
+      - JWT_SECRET=
+      - DATA_DIR=/app/data
+      - PORT=20128
+      - HOSTNAME=0.0.0.0
+      - NODE_ENV=production
+      - API_KEY_SECRET=
+      - MACHINE_ID_SALT=endpoint-proxy-salt
+      - ENABLE_REQUEST_LOGS=true
+      - OBSERVABILITY_ENABLED=true
+      - AUTH_COOKIE_SECURE=false
+      - BASE_URL=http://localhost:20131
+      - CLOUD_URL=https://9router.com
+      - NEXT_PUBLIC_BASE_URL=http://localhost:20131
+      - NEXT_PUBLIC_CLOUD_URL=https://9router.com
+      - HEADROOM_URL=http://headroom:8787
+      - HTTP_PROXY=
+      - http_proxy=
+      - HTTPS_PROXY=
+      - https_proxy=
+      - NO_PROXY=localhost,127.0.0.1,host.docker.internal,headroom,headroom_headroom
+      - no_proxy=localhost,127.0.0.1,host.docker.internal,headroom,headroom_headroom
+    volumes:
+      - /docker-data/jfs-ol/9router/data:/app/data
+      # 热补丁（ubuntu 本地）：strip 上游拒收的请求参数；全量镜像含此修复后可删
+      - /home/zhangliu/9router-patches/paramSupport.js:/app/open-sse/translator/concerns/paramSupport.js:ro
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:20128/api/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    networks: [svcnet]
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "5m"
+        max-file: "10"
+    deploy:
+      # HA: 保持 replicas:1 —— 嵌入式 SQLite（/app/data/db/data.sqlite）单写者；
+      # 两副本共卷会坏库；数据在 ubuntu 本地盘，与 ubuntu-home 不共享。
+      # 隧道侧 HA 靠 cloudflared 2/2 + Swarm ingress mesh（host.docker.internal:20131）。
+      replicas: 1
+      placement:
+        constraints:
+          - node.hostname == ubuntu
+      update_config:
+        parallelism: 1
+        delay: 10s
+        # start-first: ingress VIP allows overlap; avoids public 503 when sole primary replica rolls
+        # (cloudflared must stay stop-first due to max_replicas_per_node:1)
+        order: start-first
+      restart_policy:
+        # any: exit 0 / Complete 也补副本；on-failure 会让副本归零 → 孤儿无 :20131 → CF 502
+        condition: any
+        delay: 5s
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 512M
+
+networks:
+  svcnet:
+    external: true

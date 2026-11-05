@@ -1,0 +1,47 @@
+# 进阶验证：k3s pod 内直接跑 JuiceFS FUSE 挂载（swarm 做不到、k3s 才有的能力）
+# 对照 juicefs/README.md「swarm 化尝试」：stack deploy 忽略 privileged/devices/security_opt，
+# swarm 服务逃不出 apparmor confinement；k8s privileged: true 隐含 SYS_ADMIN + 全设备 + apparmor unconfined。
+# 挂载配置与 ubuntu-home 安全基线同型：不开 writeback / 不开 cache-dir（2026-10-12 缓存读损坏禁令），
+# 元数据与 S3 均走 Tailscale IP；--bucket 覆盖元数据固化的 127.0.0.1 端点（juicefs/README 已实测可行）。
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: jfs-inpod
+  namespace: k3s-verify
+  labels: {app: jfs-inpod}
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector:
+    matchLabels: {app: jfs-inpod}
+  template:
+    metadata:
+      labels: {app: jfs-inpod}
+    spec:
+      terminationGracePeriodSeconds: 60   # SIGTERM → juicefs 优雅 unmount 需要时间
+      containers:
+      - name: jfs-mount
+        image: juicedata/juicefs:v1.4.1   # 与宿主 1.4.1 精确一致（juicefs/README 版本纪律）
+        securityContext:
+          privileged: true
+        command: ["sh","-c"]
+        args:
+        - |
+          exec juicefs mount --foreground \
+            --cache-size 0 \
+            --bucket http://100.82.246.114:5246/posix-test \
+            redis://100.82.246.114:6390/1 /mnt/jfs
+        livenessProbe:   # 跨挂载读 canary（本挂载无缓存，读即云端）
+          exec:
+            command: ["sh","-c","test -f /mnt/jfs/k3s-verify/www/healthz"]
+          periodSeconds: 30
+          timeoutSeconds: 15
+          failureThreshold: 3
+        resources:
+          requests: {cpu: 100m, memory: 128Mi}
+          limits: {cpu: "1", memory: 512Mi}
+# 硬化变体（第二轮迭代项，k3s ≥1.31）：
+#   securityContext:
+#     capabilities: {add: [SYS_ADMIN]}
+#     appArmorProfile: {type: Unconfined}
+#   volumes: [{name: fuse, hostPath: {path: /dev/fuse, type: CharDevice}}]

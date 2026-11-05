@@ -1,0 +1,45 @@
+# swarm 栈：penguin-harness（非 P0，钉 ubuntu）
+# 镜像 penguin-harness:local 为本地构建，Phase 2 ubuntu 构建 amd64（源码 rsync 至 /docker-data/build/）
+# 原 omniroute external bridge 网络并入 svcnet（swarm overlay 全互通）
+services:
+  penguin-harness:
+    image: penguin-harness:local
+    ports:
+      - "8318:8318"
+    volumes:
+      - /docker-data/jfs-ol/penguin-harness/data:/app/data
+    environment:
+      - PENGUIN_HOME=/app/data
+      - HOST=0.0.0.0
+      - PORT=8318
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks: [svcnet]
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "5m"
+        max-file: "10"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "-T", "5", "http://127.0.0.1:8318/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 120s
+    deploy:
+      placement:
+        constraints:
+          - node.labels.tier == primary
+      update_config:
+        parallelism: 1
+        delay: 10s
+      restart_policy:
+        condition: on-failure
+      resources:
+        limits:
+          cpus: '2.0'
+          memory: 256M
+
+networks:
+  svcnet:
+    external: true

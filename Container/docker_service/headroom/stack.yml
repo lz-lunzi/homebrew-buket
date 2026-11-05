@@ -1,0 +1,46 @@
+services:
+  headroom:
+    image: ghcr.milu.moe/headroomlabs-ai/headroom:main
+    environment:
+    - HEADROOM_HOST=0.0.0.0
+    - HEADROOM_MODE=token
+    - HEADROOM_ALLOW_UNAUTHENTICATED_BIND=1
+    expose:
+    - '8787'
+    networks:
+    - svcnet
+    volumes:
+    - /docker-data/jfs-ol/headroom/data:/home/nonroot/.headroom
+    logging:
+      driver: json-file
+      options:
+        max-size: 5m
+        max-file: '10'
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - -m
+      - '5'
+      - http://127.0.0.1:8787/health
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 120s
+    deploy:
+      placement:
+        constraints:
+        - node.labels.tier == secondary
+      update_config:
+        parallelism: 1
+        delay: 10s
+      restart_policy:
+        condition: on-failure
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 256M
+networks:
+  svcnet:
+    external: true

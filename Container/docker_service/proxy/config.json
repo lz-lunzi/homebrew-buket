@@ -1,0 +1,28 @@
+{
+  "log": {
+    "level": "warn"
+  },
+  "inbounds": [
+    {
+      "type": "vless",
+      "tag": "vless-ws",
+      "listen": "0.0.0.0",
+      "listen_port": 8444,
+      "users": [
+        {
+          "uuid": "7dbef14d-df72-471a-874f-fa62b1bc3269"
+        }
+      ],
+      "transport": {
+        "type": "ws",
+        "path": "/vless"
+      }
+    }
+  ],
+  "outbounds": [
+    {
+      "type": "direct",
+      "tag": "direct"
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+# RustFS — Rust 实现的 S3 兼容对象存储
+# https://github.com/rustfs/rustfs
+#
+# 用途：work-sym 数据湖（DuckDB httpfs + parquet）。仅本机消费，不经 cloudflared。
+# 分工：JuiceFS 后端仍走 buzz-minio（元数据已绑定）；本服务只承载可再生数据
+#       （行情 parquet、因子、研究产物归档），坏桶重灌即可。
+#
+# 镜像：官方在线 docker.io/rustfs/rustfs:1.0.0（固定 tag，禁止本地构建）
+#       官方镜像配置走 env（RUSTFS_ACCESS_KEY / RUSTFS_SECRET_KEY）+ 数据目录位置参数；
+#       UID/GID 10001，bind mount ./data 属主需与之匹配；首次启动前在节点
+#       docker run --rm docker.io/rustfs/rustfs:1.0.0 --help 核对 command/env 语法
+#
+# 部署：docker compose up -d（compose 白名单，不走 stack.sh；镜像由 compose 自行拉取）
+# 存储：bind mount ./data（禁止命名卷，见 .rules/rules.md）
+
+services:
+  rustfs:
+    image: docker.io/rustfs/rustfs:1.0.0
+    container_name: rustfs
+    command: ["/data"]
+    environment:
+      - RUSTFS_CONSOLE_ENABLE=true
+      - RUSTFS_ACCESS_KEY=admin
+      - RUSTFS_SECRET_KEY=[REDACTED]   # 真实值由节点侧 gitignored 文件提供，不入库
+    volumes:
+      - ./data:/data
+    ports:
+      - "9010:9000"   # S3 API
+      - "9011:9001"   # Console
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:9000/health >/dev/null 2>&1 || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+    networks:
+      - rustfs_net
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 512M
+
+networks:
+  rustfs_net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 10.90.4.0/24   # Docker 默认地址池耗尽，显式指定（10.90.1-3 已占）

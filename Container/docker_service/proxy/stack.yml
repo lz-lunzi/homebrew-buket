@@ -1,0 +1,78 @@
+# swarm 栈：proxy 三合一（sing-box/mihomo/订阅 nginx）（非 P0，钉 ubuntu）
+# 节点配置含代理凭证 → 全部留节点本地盘 /docker-data/proxy/（不上 jfs-ol）
+services:
+  sing-box:
+    image: ghcr.nju.edu.cn/sagernet/sing-box:latest
+    command: run -c /etc/sing-box/config.json
+    volumes:
+      - /docker-data/proxy/config.json:/etc/sing-box/config.json:ro
+    ports:
+      - "8444:8444"
+    networks: [svcnet]
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "5m"
+        max-file: "10"
+    deploy:
+      update_config:
+        parallelism: 1
+        delay: 10s
+      restart_policy:
+        condition: on-failure
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 256M
+
+  mihomo:
+    image: metacubex/mihomo:latest
+    volumes:
+      - /docker-data/proxy/mihomo:/root/.config/mihomo
+    ports:
+      - "7890:7890"
+      - "9090:9090"
+    networks: [svcnet]
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "5m"
+        max-file: "10"
+    deploy:
+      update_config:
+        parallelism: 1
+        delay: 10s
+      restart_policy:
+        condition: on-failure
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 256M
+
+  subscription:
+    image: nginx:alpine
+    volumes:
+      - /docker-data/proxy/clash.yaml:/usr/share/nginx/html/clash.yaml:ro
+      - /docker-data/proxy/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    ports:
+      - "8307:8080"
+    networks: [svcnet]
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "5m"
+        max-file: "10"
+    deploy:
+      update_config:
+        parallelism: 1
+        delay: 10s
+      restart_policy:
+        condition: on-failure
+      resources:
+        limits:
+          cpus: '0.25'
+          memory: 128M
+
+networks:
+  svcnet:
+    external: true

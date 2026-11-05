@@ -1,0 +1,26 @@
+[Unit]
+Description=ZeroFS instance 2 - openlist S3 backend (POSIX feasibility test)
+Documentation=https://www.zerofs.net
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=exec
+User=zerofs
+Group=zerofs
+# Secrets (ZEROFS_PASSWORD, AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY) 独立 env 文件
+EnvironmentFile=/etc/zerofs/zerofs-openlist.env
+ExecStart=/usr/bin/zerofs run --config /etc/zerofs/config-openlist.toml
+Restart=on-failure
+RestartSec=5s
+CacheDirectory=zerofs-openlist
+CacheDirectoryMode=0750
+StateDirectory=zerofs-openlist
+RuntimeDirectory=zerofs-openlist
+RuntimeDirectoryMode=0750
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

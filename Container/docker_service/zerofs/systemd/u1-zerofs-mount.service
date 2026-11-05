@@ -1,0 +1,12 @@
+[Unit]
+Description=ZeroFS FUSE mount at /docker-data/zfs (u1)
+Requires=zerofs.service
+After=zerofs.service
+
+[Service]
+ExecStart=/usr/bin/zerofs mount unix:/run/zerofs/zerofs.9p.sock /docker-data/zfs --access all
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

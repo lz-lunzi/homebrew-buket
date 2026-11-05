@@ -1,0 +1,79 @@
+# swarm 栈：P0 openviking（公网 openviking 域名 → mesh 1933），钉 ubuntu-home（Linux overlay；勿钉 orbstack——见下方 placement 注释）
+# 镜像：ghcr.io 被墙 → 直接写南大代理全名 ghcr.nju.edu.cn/volcengine/openviking:v0.5.2.1，
+#       匿名可 pull、免认证，去掉「预拉后 retag 短名」那一步；stack.sh 会在目标节点自动 pull
+# 2026-10-15：仅 data/_system/queue 迁本地盘（queue.db-wal 曾胀到 ~2.9G 持续 churn）；其余仍 jfs-ol
+services:
+  openviking:
+    stop_grace_period: 20s
+    # 固定版本号，不用浮动 latest；v0.5.2.1 是上游真实 tag（2026-10-24 由 0.5.1.1 升到 0.5.2 系列）
+    image: ghcr.nju.edu.cn/volcengine/openviking:v0.5.2.1
+    ports:
+      # host 模式：绕过 UH Swarm ingress/UDP 破洞，大 JS chunk 才能稳定拉到
+      - target: 1933
+        published: 1933
+        protocol: tcp
+        mode: host
+      - target: 18791
+        published: 18791
+        protocol: tcp
+        mode: host
+    volumes:
+      - /docker-data/jfs-ol/openviking/data:/app/.openviking
+      # 覆盖队列目录：SQLite 热写/WAL 不走 jfs（阿里云盘后端）
+      - /docker-data/openviking/queue:/app/.openviking/data/_system/queue
+      # usage_audit 同样是 SQLite（WAL），FUSE 上 disk I/O error（2026-10-12 已坏过一次、留有 .broken 备份），挂本地盘
+      - /docker-data/openviking/usage_audit:/app/.openviking/data/_system/usage_audit
+    command: openviking-server --host 0.0.0.0 --port 1933 --with-bot --bot-port 18791
+    environment:
+      - OPENVIKING_GATEWAY_ENABLED=true
+      - OPENVIKING_PUBLIC_BASE_URL=https://openviking.r9zbjcb.dpdns.org
+      - OPENVIKING_GATEWAY_MANAGEMENT_KEY=
+    # Linux swarm 容器不自带 host.docker.internal；ov.conf 的 api_base 指向 host.docker.internal:4001（ai-gateway 路由网格）
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    healthcheck:
+      # Official compose baseline: interval 30s timeout 5s retries 3 start_period 30s
+      # JFS exception (2026-10-30): UH JuiceFS cold object GET via broken Swarm ingress
+      # docker-proxy caused ov.conf I/O stall; start_period lengthened to 300s while
+      # data plane uses mount --bucket to ubuntu TS + local cache-dir.
+      test: ["CMD", "openviking-entrypoint", "--healthcheck"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 300s
+    networks: [svcnet]
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "5m"
+        max-file: "10"
+    deploy:
+      update_config:
+        parallelism: 1
+        delay: 10s
+      restart_policy:
+        condition: on-failure
+      # Placement（务必读完再改）
+      # - 目标：集群内用服务名访问上游（如 http://9router:20128），不依赖 Tailscale/ZeroTier。
+      # - 现钉 ubuntu-home：与 9router(ubuntu)/Magpie(UH) 同为 Linux Swarm 节点，svcnet overlay 数据面互通。
+      # - 勿改回 node.hostname == orbstack（Mac Mini / OrbStack）：
+      #   · Mac 上 Docker 在 Linux VM 里；OrbStack↔ubuntu overlay VIP 常 DNS 通但 TCP 超时。
+      #   · Mini 上写 9router:20128 会「无法连接」；换 TS IP 能通但 TS/ZT 挂了就断。
+      # - 公网 tunnel：cloudflared 应指向 overlay 服务名或 UH 宿主口，勿再写 Mini Tailscale IP:1933。
+      # - 历史：2026-10-24 曾钉 Mac mini（arm64 + jfs-ol-mount-mac）；2026-10-30 为 overlay 改 UH。
+      placement:
+        constraints:
+          - node.hostname == ubuntu-home
+      resources:
+        # Official Helm workspace defaults / checklist: limit 2CPU/4Gi; reservations 0.5CPU/1Gi
+        # https://docs.openviking.ai/en/guides/19-deployment-checklist
+        reservations:
+          cpus: "0.5"
+          memory: 1G
+        limits:
+          cpus: "2.0"
+          memory: 4G
+
+networks:
+  svcnet:
+    external: true

@@ -1,0 +1,50 @@
+# swarm 栈：dockge compose 栈管理面板（非 P0，钉 ubuntu）
+# 迁移语义：改管 ubuntu 本机 Docker；原 network_mode:bridge（Mac 地址池耗尽 workaround）在 swarm 改 svcnet
+# 原 s3-data NFS 遮罩不再需要（ubuntu 无该挂载）
+services:
+  dockge:
+    image: louislam/dockge:latest
+    environment:
+      # 栈目录：容器内外同路径，compose 相对路径 bind mount 解析与宿主一致
+      - DOCKGE_STACKS_DIR=/docker-data
+      - TZ=Asia/Shanghai
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - /docker-data:/docker-data
+      - /docker-data/jfs-ol/dockge/data:/app/data
+    ports:
+      - "8321:5001"
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "5m"
+        max-file: "10"
+    networks: [svcnet]
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-m", "5", "http://127.0.0.1:5001/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 120s
+    deploy:
+      labels:
+        - "traefik.enable=true"
+        - "traefik.http.routers.dockge.rule=Host(`dockge.tail176f80.ts.net`)"
+        - "traefik.http.services.dockge.loadbalancer.server.port=5001"
+        - "traefik.http.routers.dockge.entrypoints=web"
+      placement:
+        constraints:
+          - node.labels.tier == primary
+      update_config:
+        parallelism: 1
+        delay: 10s
+      restart_policy:
+        condition: on-failure
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 256M
+
+networks:
+  svcnet:
+    external: true

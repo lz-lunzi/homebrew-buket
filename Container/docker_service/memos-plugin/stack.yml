@@ -1,0 +1,44 @@
+# swarm 栈：P0 记忆/技能自进化插件（公网 memos-plugin 域名 → mesh 18799），漂移成员
+# 镜像 memos-plugin:local 为本地构建：Mac 用现有 arm64；ubuntu 用 local-amd64 retag 同名（Phase 2）
+services:
+  memos-plugin:
+    stop_grace_period: 20s
+    image: memos-plugin:local
+    ports:
+      - "18799:18799"
+    volumes:
+      - /docker-data/jfs-ol/memos-plugin/data:/app/data
+    environment:
+      - MEMOS_HOME=/app/data
+      - MEMOS_CONFIG_FILE=/app/data/config.yaml
+      - HF_ENDPOINT=https://hf-mirror.com
+    extra_hosts:
+      - host.docker.internal:host-gateway
+    networks: [svcnet]
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "5m"
+        max-file: "10"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-m", "5", "http://127.0.0.1:18799/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 180s
+    deploy:
+      placement:
+        constraints:
+          - node.labels.tier == primary
+      update_config:
+        parallelism: 1
+        delay: 10s
+      restart_policy:
+        condition: on-failure
+      resources:
+        limits:
+          memory: 2G
+
+networks:
+  svcnet:
+    external: true

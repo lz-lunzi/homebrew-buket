@@ -1,0 +1,89 @@
+# 核心验证：nginx 文件服务，docroot 即 jfs-ol（宿主 FUSE 挂载 + 本地读缓存）
+# hostPath type: Directory = fail-closed（FUSE 未挂目录不存在，pod 起不来，等价 stack.sh 的 FUSE 守卫）
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: jfs-verify-nginx
+  namespace: k3s-verify
+data:
+  default.conf: |
+    server {
+      listen 80;
+      root /srv/jfs/www;
+      autoindex on;
+      add_header Cache-Control "no-store";
+    }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: jfs-verify
+  namespace: k3s-verify
+  labels: {app: jfs-verify}
+spec:
+  replicas: 1
+  strategy: {type: Recreate}   # 单节点 hostPath 同目录，避免新旧 pod 并存
+  selector:
+    matchLabels: {app: jfs-verify}
+  template:
+    metadata:
+      labels: {app: jfs-verify}
+    spec:
+      terminationGracePeriodSeconds: 30
+      initContainers:
+      - name: seed
+        image: busybox:1.36
+        command: ["sh","-c","mkdir -p /srv/jfs/www /srv/jfs/data && echo ok > /srv/jfs/www/healthz"]
+        volumeMounts:
+        - {name: jfs, mountPath: /srv/jfs}
+      containers:
+      - name: web
+        image: nginx:1.27-alpine
+        ports:
+        - {containerPort: 80}
+        volumeMounts:
+        - {name: jfs, mountPath: /srv/jfs}
+        - {name: local, mountPath: /srv/local}
+        - {name: nginx-conf, mountPath: /etc/nginx/conf.d/default.conf, subPath: default.conf}
+        resources:
+          requests: {cpu: 50m, memory: 64Mi}
+          limits: {cpu: 500m, memory: 256Mi}   # 瓶颈在 jfs 网盘链路，不在算力
+        startupProbe:    # FUSE 冷读慢，启动预算 300s（swarm healthcheck start_period 教训）
+          exec:
+            command: ["sh","-c","test -f /srv/jfs/www/healthz"]
+          periodSeconds: 10
+          failureThreshold: 30
+        readinessProbe:
+          exec:
+            command: ["sh","-c","wget -q -T 5 -O /dev/null http://127.0.0.1/healthz"]
+          periodSeconds: 10
+          failureThreshold: 2
+        livenessProbe:   # 探针走 FUSE：FUSE 死/重挂 → 失败 → 容器重启 → 重新 bind 新 superblock（自愈关键）
+          exec:
+            command: ["sh","-c","wget -q -T 5 -O /dev/null http://127.0.0.1/healthz"]
+          periodSeconds: 15
+          timeoutSeconds: 6
+          failureThreshold: 3
+      volumes:
+      - name: jfs
+        hostPath:
+          path: /docker-data/jfs-ol/k3s-verify
+          type: Directory
+      - name: local
+        hostPath:
+          path: /docker-data/k3s-verify-local
+          type: DirectoryOrCreate
+      - name: nginx-conf
+        configMap: {name: jfs-verify-nginx}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: jfs-verify
+  namespace: k3s-verify
+spec:
+  type: NodePort
+  selector:
+    app: jfs-verify
+  ports:
+  - {port: 80, targetPort: 80, nodePort: 30080}

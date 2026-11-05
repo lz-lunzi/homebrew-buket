@@ -1,0 +1,124 @@
+# juicefs-mac — Mac 侧 jfs-ol 挂载 + 存储关键件 standby（2026-10-10）
+
+# 目标：双机共挂 jfs-ol（JuiceFS→阿里云盘，栈见 juicefs-ubuntu/README.md）
+#   正常态：Mac 经 Tailscale 连 ubuntu 的 redis 元数据 + openlist u1 S3 网关
+#   ubuntu 故障：failover.sh 切本机 redis replica（提升）+ standby openlist，服务照跑
+# ⚠️ 本目录是 Mac 本地 compose（非 swarm，属基建层）；消费方 swarm 任务 bind /docker-data/jfs-ol/<svc>
+
+services:
+  # ── VM 目录准备：OrbStack VM 内 /docker-data 必须先存在（bind source 前提）──
+  vm-dir:
+    image: alpine:latest
+    container_name: jfs-ol-vm-dir
+    restart: "no"
+    volumes:
+      - /:/host
+    command: ["mkdir", "-p", "/host/docker-data"]
+
+  # ── jfs-ol 正式挂载（默认连 ubuntu 主）──
+  jfs-ol-mount:
+    image: docker.io/juicedata/mount:ce-v1.1.2   # 官方在线镜像、固定 tag；无 juicefs ENTRYPOINT，command 须显式带 juicefs 前缀
+    container_name: jfs-ol-mount-mac
+    restart: unless-stopped
+    privileged: true                # FUSE 需要 /dev/fuse（OrbStack 已验证）
+    depends_on:
+      vm-dir:
+        condition: service_completed_successfully
+    volumes:
+      # VM 路径 + rshared：FUSE 挂载传播回 VM 挂载树，swarm 任务/其他容器 bind 同路径可见
+      # （命名卷 + 默认 rprivate 不传播，实测此为唯一可行模式，见 README）
+      - type: bind
+        source: /docker-data/jfs-ol
+        target: /mnt/jfs-ol
+        bind:
+          propagation: rshared
+      - type: bind
+        source: ./cache
+        target: /var/jfsCache       # 本地盘缓存（勿上 NFS）
+    # sentinel HA：ubuntu + Mac 两票；OrbStack VM 内无 MagicDNS，只能写 TS IP
+    # 密码读 gitignored 的 .secrets.env（META_PASSWORD，juicefs 原生支持）
+    env_file: .secrets.env
+    # 阿里云盘经 OpenList 回源首字节实测 30-60s（默认 60s 超时会失败）；
+    # 缓存只留 Mac 上真正要用的数据，不把整盘 26G 搬过来
+    command: >
+      juicefs mount redis://jfs-master,100.82.246.114:26379,100.123.159.113:26379/1 /mnt/jfs-ol
+      --cache-dir /var/jfsCache
+      --bucket http://100.82.246.114:5246/posix-test
+      --cache-size 5000
+      --get-timeout 300
+      --put-timeout 300
+      --io-retries 3
+      --prefetch 1
+    healthcheck:
+      test: ["CMD-SHELL", "ls /mnt/jfs-ol/ >/dev/null 2>&1 || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+
+  # ── jfs 元数据 redis replica（常驻热备，主在 ubuntu jfs-redis-ubuntu）──
+  # AOF 持续落盘；failover 时 failover.sh 提升为主
+  jfs-redis-replica:
+    image: redis:7-alpine
+    container_name: jfs-redis-replica
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes", "--replicaof", "100.82.246.114", "6390"]
+    ports:
+      - "127.0.0.1:6390:6379"
+      # Tailscale IP 发布：failback 时 ubuntu 反向连 Mac 同步（见 failover.sh failback）
+      - "100.123.159.113:6390:6379"
+    volumes:
+      - ./redis-replica:/data
+
+  # ── standby openlist（平时不启；failover 时提供本机 S3 网关，数据来自 cron 冷备）──
+  openlist-standby:
+    image: openlistteam/openlist:latest
+    container_name: openlist-standby
+    profiles: ["failover"]
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:5246:5246"
+    volumes:
+      - ./openlist-standby/data:/opt/openlist/data
+    environment:
+      - UMASK=022
+
+  # ── failover 态挂载（连本机 replica + 本机 standby openlist）──
+  jfs-ol-mount-local:
+    image: docker.io/juicedata/mount:ce-v1.1.2
+    container_name: jfs-ol-mount-mac
+    profiles: ["failover"]
+    restart: unless-stopped
+    privileged: true
+    depends_on:
+      vm-dir:
+        condition: service_completed_successfully
+    volumes:
+      - type: bind
+        source: /docker-data/jfs-ol
+        target: /mnt/jfs-ol
+        bind:
+          propagation: rshared
+      - type: bind
+        source: ./cache
+        target: /var/jfsCache
+    command: >
+      juicefs mount redis://host.docker.internal:6390/1 /mnt/jfs-ol
+      --cache-dir /var/jfsCache
+      --bucket http://host.docker.internal:5246/posix-test
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    healthcheck:
+      test: ["CMD-SHELL", "ls /mnt/jfs-ol/ >/dev/null 2>&1 || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          memory: 1G

@@ -1,0 +1,10 @@
+# git 强化脱敏（2026-10-08）：第三方源码/生成目录扫描豁免
+# 真实凭证文件已 gitignored，不在扫描范围
+[allowlist]
+description = "third-party source & generated catalogs"
+paths = [
+  '''open-connector/cf-workers-src/src/''',
+  '''open-connector/cf-workers-src/dist/''',
+  '''youtu-agent/src/''',
+  '''octop/src/''',
+]

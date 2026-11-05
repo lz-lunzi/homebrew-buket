@@ -1,0 +1,30 @@
+[Unit]
+# 2026-10-13：主挂载已 swarm 化（stack.yml → juicefs_jfs-ol-mount，stack.sh juicefs deploy ubuntu）。
+# 本单元降级为回滚路径：systemctl start 前必须先 docker stack rm juicefs（防双挂载 stacked），
+# 切回后同样要跑 rebuild-dependents.sh run 重建全部 bind jfs-ol 的容器。
+Description=JuiceFS mount jfs-ol-test (data via openlist u1 S3 gateway, meta redis:6390) [回滚备用，主=swarm juicefs_jfs-ol-mount]
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+ExecStartPre=-/bin/sh -c "fusermount3 -u /docker-data/jfs-ol 2>/dev/null || umount -l /docker-data/jfs-ol 2>/dev/null || true"
+ExecStartPre=/bin/mkdir -p /docker-data/jfs-ol /docker-data/jfs-cache
+# --writeback：本地 staging 加速写（上传异步化），应用不等云盘；代价是云盘副本滞后
+# --max-uploads 32 / --buffer-size 1024（2026-10-13 调优）：
+#   BlockSize=4096 导致小对象泛滥（1MB 文件=256 个对象），默认 max-uploads=20 + buffer 300M
+#   追不上产出 → rawstaging 积压 4.8G/43.8 万文件、PUT 大面积 context canceled。
+#   提高上传并发与写缓冲缓解积压；积压本身不是读故障（读走本地缓存），
+#   但 staging 是"云盘尚无副本"的唯一持有者，需监控（>20G 告警）防缓存淘汰/磁盘单点丢失
+# 2026-10-20：元数据 redis 升级 sentinel HA（jfs-master：jfs_jfs-redis 6390 为 master，
+#   jfs-replica-ubuntu/jfs-replica-home 6391 为 replica，jfs-sentinel×3 quorum 2）。
+#   ExecStart 经 /home/zhangliu/fixjfs/wrapper.sh 走 sentinel URL（格式
+#   redis://:pass@jfs-master,host:26379,.../1 + env SENTINEL_PASSWORD），跟随 failover。
+#   ⚠️ 禁止改回直连 redis://127.0.0.1:6390/1——failover 后 6390 沦为只读 slave，
+#   全部 jfs 写将 IO error（2026-10-17~20 实踩，fixjfs 恢复记录见 .codem/memory/local.md）
+ExecStart=/home/zhangliu/fixjfs/wrapper.sh
+ExecStop=/usr/local/bin/juicefs umount /docker-data/jfs-ol
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

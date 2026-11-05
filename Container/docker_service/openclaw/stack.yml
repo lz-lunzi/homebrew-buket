@@ -1,0 +1,91 @@
+# swarm 栈：openclaw gateway（非 P0，钉 ubuntu）
+# 卷分类同 compose：workspace 文件类上 jfs-ol；config（token/state 热写）与 auth-profile-secrets（凭证）留本地盘
+services:
+  openclaw-gateway:
+    image: ghcr.nju.edu.cn/openclaw/openclaw:latest
+    environment:
+      - HOME=/home/node
+      - OPENCLAW_HOME=/home/node
+      - TERM=xterm-256color
+      - OPENCLAW_STATE_DIR=/home/node/.openclaw
+      - OPENCLAW_CONFIG_PATH=/home/node/.openclaw/openclaw.json
+      - OPENCLAW_CONFIG_DIR=/home/node/.openclaw
+      - OPENCLAW_WORKSPACE_DIR=/home/node/.openclaw/workspace
+      - OPENCLAW_ALLOW_INSECURE_PRIVATE_WS=
+      - HTTP_PROXY=
+      - http_proxy=
+      - HTTPS_PROXY=
+      - https_proxy=
+      - no_proxy=localhost,127.0.0.1,host.docker.internal
+      - NO_PROXY=localhost,127.0.0.1,host.docker.internal
+      - OPENCLAW_DISABLE_BONJOUR=1
+      - NODE_OPTIONS=--max-old-space-size=1400 --require /home/node/.openclaw/cpu-patch.js
+      - TZ=Asia/Shanghai
+      # OpenViking memory plugin (set on host / via service update; do not commit value)
+      - OPENVIKING_API_KEY=${OPENVIKING_API_KEY:-}
+      - OPENVIKING_BASE_URL=${OPENVIKING_BASE_URL:-http://openviking:1933}
+    volumes:
+      - /docker-data/openclaw/config:/home/node/.openclaw
+      - /docker-data/jfs-ol/openclaw/workspace:/home/node/.openclaw/workspace
+      - /docker-data/openclaw/auth-profile-secrets:/home/node/.config/openclaw
+    cap_drop:
+      - NET_RAW
+      - NET_ADMIN
+    security_opt:
+      - no-new-privileges:true
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+      # GitHub 直连被墙（SNI 阻断），gateway 的 update/identity 流程访问会卡满 5s 超时拖死事件循环
+      # （2026-10-11 g_007 实锤：identity 11.8s / registry 22s / ws 握手 20s 超时）。
+      # 相关功能本就不可用，指向 127.0.0.1 让其毫秒级快速失败，事件循环不再被阻塞（同 docker-compose.yml）。
+      - "github.com:127.0.0.1"
+      - "api.github.com:127.0.0.1"
+      - "raw.githubusercontent.com:127.0.0.1"
+      - "objects.githubusercontent.com:127.0.0.1"
+      - "codeload.github.com:127.0.0.1"
+      - "github.githubassets.com:127.0.0.1"
+    ports:
+      - "18789:18789"
+      - "18790:18790"
+      - "3978:3978"
+    init: true
+    # gateway 收 SIGTERM 后 drain 预算 315s；默认 10s grace 强杀 → state ownership 锁
+    # 残留 90s fresh → 新任务 GatewayLockError crash-loop（2026-10-11 实踩）
+    stop_grace_period: 5m
+    command: ["node", "dist/index.js", "gateway", "--bind", "lan", "--auth", "token", "--port", "18789", "--allow-unconfigured"]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:18789/healthz').then((r)=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 240s
+    networks:
+      svcnet:
+        aliases:
+          - openclaw
+          - openclaw-gateway
+          - openclaw_openclaw-gateway
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "5m"
+        max-file: "10"
+    deploy:
+      placement:
+        constraints:
+          - node.labels.tier == primary
+      restart_policy:
+        condition: on-failure
+      update_config:
+        parallelism: 1
+        delay: 10s
+        order: stop-first   # gateway 单副本，无滚动余地；靠 stop_grace_period:5m 保证 ownership 锁干净释放
+      resources:
+        limits:
+          cpus: '4.0'
+          # 启动后实测 rss 773MiB 触发 critical 压力告警，1G 贴 OOM 线，提至 1.5G
+          memory: 2G
+
+networks:
+  svcnet:
+    external: true

@@ -1,0 +1,31 @@
+#!MANAGED-CONFIG https://proxy.r9zbjcb.dpdns.org/clash.yaml interval=86400 strict=false
+
+mixed-port: 7890
+allow-lan: false
+mode: rule
+log-level: warning
+
+proxies:
+  - name: 自建 Cloudflare Tunnel
+    type: vless
+    server: proxy.r9zbjcb.dpdns.org
+    port: 443
+    uuid: 7dbef14d-df72-471a-874f-fa62b1bc3269
+    network: ws
+    tls: true
+    servername: proxy.r9zbjcb.dpdns.org
+    udp: false
+    ws-opts:
+      path: /vless
+      headers:
+        Host: proxy.r9zbjcb.dpdns.org
+
+proxy-groups:
+  - name: PROXY
+    type: select
+    proxies:
+      - 自建 Cloudflare Tunnel
+      - DIRECT
+
+rules:
+  - MATCH,PROXY

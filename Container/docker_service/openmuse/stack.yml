@@ -1,0 +1,120 @@
+# swarm 栈：OpenMuse CopilotKit agent（非 P0，钉 ubuntu）
+# 数据 /var/data/openmuse = PGlite 嵌入式 Postgres（DATA_DIR/postgres）→ 例外①，留本地盘不上 jfs-ol；
+#       browser-profiles 属文件类，已上 jfs-ol
+# 三本地镜像 openmuse-api/web/browser:local，Phase 2 ubuntu 构建 amd64（源码 ./src + Dockerfile.api）
+# api↔browser 经 svcnet 服务名互通（原专用网络并入）
+services:
+  openmuse-api:
+    image: openmuse-api:local
+    ports:
+      - "8331:8787"
+    environment:
+      - HOST=0.0.0.0
+      - PORT=8787
+      - WORKSPACE_MODE=live
+      - AGENT_BACKEND=model
+      - MODEL=openai/lingzhi/gpt-5.5
+      - OPENAI_BASE_URL=http://host.docker.internal:4001/v1
+      - PUBLIC_API_URL=https://openmuse-api.r9zbjcb.dpdns.org
+      - ALLOWED_ORIGINS=https://openmuse.r9zbjcb.dpdns.org
+      - DATA_DIR=/var/data/openmuse
+      - TASK_WORKER_ENABLED=true
+      - BROWSER_WORKER_URL=http://openmuse-browser:8790
+      - CPK_INTELLIGENCE_API_KEY=cpk-REPLACE_ME
+      - WEB_SEARCH_ENABLED=true
+      - OPENBOT_ENABLED=true
+      - OPENBOT_BASE_URL=http://openbot:3001
+      - OPENBOT_RUNTIME_PATH=/api/copilotkit
+      - OPENBOT_AGENT_ID=general-assistant
+    volumes:
+      - /docker-data/openmuse/api:/var/data/openmuse
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    healthcheck:
+      test: ["CMD-SHELL", "node -e \"fetch('http://127.0.0.1:8787/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))\""]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    networks: [svcnet]
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "5m"
+        max-file: "10"
+
+    deploy:
+      placement:
+        constraints:
+          - node.labels.tier == primary
+      restart_policy:
+        condition: on-failure
+      update_config:
+        parallelism: 1
+        delay: 10s
+  openmuse-web:
+    image: openmuse-web:local
+    ports:
+      - "8332:80"
+    networks: [svcnet]
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "5m"
+        max-file: "10"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "-T", "5", "http://127.0.0.1:80/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 120s
+
+    deploy:
+      placement:
+        constraints:
+          - node.labels.tier == primary
+      restart_policy:
+        condition: on-failure
+      update_config:
+        parallelism: 1
+        delay: 10s
+  openmuse-browser:
+    image: openmuse-browser:local
+    environment:
+      - WORKER_HOST=0.0.0.0
+      - WORKER_DATA_DIR=/data
+    volumes:
+      - /docker-data/jfs-ol/openmuse/browser-profiles:/data
+    tmpfs:
+      - /tmp:size=256m,mode=1777
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8790/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 120s
+    networks: [svcnet]
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "5m"
+        max-file: "10"
+    deploy:
+      placement:
+        constraints:
+          - node.labels.tier == primary
+      update_config:
+        parallelism: 1
+        delay: 10s
+      restart_policy:
+        condition: on-failure
+      resources:
+        limits:
+          memory: 2G
+          pids: 256
+
+networks:
+  svcnet:
+    external: true

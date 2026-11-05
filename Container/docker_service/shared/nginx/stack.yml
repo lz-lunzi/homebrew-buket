@@ -1,0 +1,40 @@
+# swarm 栈：shared-nginx（Basic Auth 反代）（非 P0，钉 ubuntu）
+# - paseo:9094 → paseo:6767（本体 P3 停机中，反代保留骨架）
+# - youtu:8313 → youtu-agent:8848（2026-10-15 公网加固；cloudflared 仍指 host:8313）
+# nginx.conf + htpasswd → 本地盘 /docker-data/shared/（部署前需 scp/同步）
+services:
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "9094:80"
+      - "8313:8313"
+    volumes:
+      - /docker-data/shared/nginx.conf:/etc/nginx/nginx.conf:ro
+      - /docker-data/shared/htpasswd-paseo:/etc/nginx/htpasswd-paseo:ro
+      - /docker-data/shared/htpasswd-youtu:/etc/nginx/htpasswd-youtu:ro
+    networks: [svcnet]
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "5m"
+        max-file: "10"
+    healthcheck:
+      test: ["CMD", "nginx", "-t"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    deploy:
+      update_config:
+        parallelism: 1
+        delay: 10s
+      restart_policy:
+        condition: on-failure
+      resources:
+        limits:
+          cpus: "0.25"
+          memory: 128M
+
+networks:
+  svcnet:
+    external: true

@@ -1,0 +1,43 @@
+# swarm 栈：octop（非 P0，钉 ubuntu）
+# 镜像 octop:chromium 为 ubuntu 本地构建（官方 1.0.1 + 内置 Chromium，见 Dockerfile）
+# OCTOP_DEFAULT_PASSWORD 从 compose 提取至 docker-compose.override.yml（stack.sh 渲染时自动合并）
+# entrypoint 经 patch-deps.sh 打 site-packages 启动补丁（包版本错配修复，详见脚本头注释）
+services:
+  octop:
+    image: octop:chromium
+    entrypoint: ["/bin/bash", "/patches/patch-deps.sh"]
+    ports:
+      - "8312:8088"
+    volumes:
+      - /docker-data/jfs-ol/octop/data:/data/.octop
+      - /docker-data/octop/patch-deps.sh:/patches/patch-deps.sh:ro
+    environment:
+      - HOME=/data
+      - OCTOP_BIND_HOST=0.0.0.0
+      - OCTOP_PORT=8088
+      - OCTOP_LOG_LEVEL=info
+      - OCTOP_ADMIN_USERNAME=admin
+      - OCTOP_ADMIN_DISPLAY_NAME=Admin
+      - PLAYWRIGHT_DOWNLOAD_HOST=https://cdn.npmmirror.com/binaries/playwright
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8088/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 90s
+    networks: [svcnet]
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "5m"
+        max-file: "10"
+
+    deploy:
+      restart_policy:
+        condition: on-failure
+      update_config:
+        parallelism: 1
+        delay: 10s
+networks:
+  svcnet:
+    external: true

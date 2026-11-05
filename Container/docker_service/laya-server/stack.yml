@@ -1,0 +1,47 @@
+# swarm 栈：laya-server（LAYA 结构化决策模型自托管 API + Web UI，1Panel-dev 出品）
+# 镜像内置 multilingual 模型（~2.8G，模型文件在镜像内 /opt/models，首次启动无需下载）
+# 数据 /data = sqlite（LAYA_DATABASE_PATH）+ hf-cache；SQLite 单文件 → 例外留节点本地盘（不上 jfs-ol）
+# 凭证经 gitignored stack.override.yml 注入（LAYA_ADMIN_PASSWORD）
+services:
+  laya-server:
+    image: 1panel/laya-server:v0.1.2  # 2026-10-15 最新 tag；ubuntu 经 docker.1ms.run 拉取后 retag（docker.io 直连超时）
+    environment:
+      - LAYA_ADMIN_USERNAME=admin
+      - LAYA_ADMIN_PASSWORD=
+    ports:
+      - "8308:8080"
+    volumes:
+      - /docker-data/laya-server:/data
+    networks: [svcnet]
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "5m"
+        max-file: "10"
+    healthcheck:
+      # 镜像自带 HEALTHCHECK 走 /health/live（urllib）；swarm 层面复刻
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health/live', timeout=3)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    deploy:
+      labels:
+        - "traefik.enable=true"
+        - "traefik.http.routers.laya.rule=Host(`laya.tail176f80.ts.net`)"
+        - "traefik.http.services.laya.loadbalancer.server.port=8080"
+        - "traefik.http.routers.laya.entrypoints=web"
+      placement:
+        constraints: [node.hostname == ubuntu]
+      update_config:
+        parallelism: 1
+        delay: 10s
+      restart_policy:
+        condition: on-failure
+      resources:
+        limits:
+          memory: 3G
+
+networks:
+  svcnet:
+    external: true

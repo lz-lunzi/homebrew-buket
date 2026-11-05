@@ -1,0 +1,24 @@
+# swarm 栈：dario-code CLI 容器（非 P0，钉 ubuntu）
+# 无 HTTP 端口；用法：ssh ubuntu 后 docker exec -it $(docker ps --filter name=dario -q) dario
+services:
+  dario:
+    image: dario:latest   # 本地构建镜像，ubuntu 构建 amd64（Phase 2）
+    volumes:
+      - /docker-data/jfs-ol/dario/data:/root/.dario
+      - /docker-data/jfs-ol/dario/workspace:/workspace
+    networks: [svcnet]
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "5m"
+        max-file: "10"
+
+    deploy:
+      restart_policy:
+        condition: on-failure
+      update_config:
+        parallelism: 1
+        delay: 10s
+networks:
+  svcnet:
+    external: true

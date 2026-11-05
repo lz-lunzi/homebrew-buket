@@ -1,0 +1,266 @@
+# swarm 栈：buzz nostr relay + workspace（P3）
+# 数据：postgres/redis/minio 热写留本地盘 /docker-data/buzz/（例外①，AGENTS.md 分类④）；git 工作区属文件类，已上 jfs-ol/buzz/git
+# Mac 侧 buzz-minio 独立常驻（Mac juicefs 对象存储后端），与 ubuntu 本栈 minio 无关、互不依赖
+# 镜像：ghcr → ghcr.nju.edu.cn 代理；minio/minio 1ms.run not found → docker save/load 预置到节点
+# minio-init 凭证经 $$ 转义取容器 env（BUZZ_S3_ACCESS_KEY 由 gitignored override 注入，不入库）
+services:
+  relay:
+    image: ghcr.nju.edu.cn/block/buzz:main
+    environment:
+      - BUZZ_BIND_ADDR=0.0.0.0:3000
+      - BUZZ_HEALTH_PORT=8080
+      - BUZZ_METRICS_PORT=9102
+      - REDIS_URL=
+      - BUZZ_S3_ENDPOINT=http://buzz-minio:9000
+      - BUZZ_S3_SECRET_KEY=
+      - BUZZ_S3_BUCKET=buzz-media
+      - BUZZ_GIT_REPO_PATH=/data/git
+      - BUZZ_AUTO_MIGRATE=true
+      - BUZZ_GIT_CONFORMANCE_PROBE=true
+      - RELAY_OWNER_PUBKEY=0e0d87e97a92e40e176f7714750530c5126e0e5c921de919af10a530ec565bdf
+      - BUZZ_REQUIRE_AUTH_TOKEN=true
+      - BUZZ_REQUIRE_RELAY_MEMBERSHIP=true
+      - BUZZ_ALLOW_NIP_OA_AUTH=true
+      - RELAY_URL=wss://buzz.r9zbjcb.dpdns.org
+      - BUZZ_MEDIA_BASE_URL=https://buzz.r9zbjcb.dpdns.org/media
+      - BUZZ_MEDIA_SERVER_DOMAIN=buzz.r9zbjcb.dpdns.org
+      - BUZZ_CORS_ORIGINS=https://buzz.r9zbjcb.dpdns.org
+      - RUST_LOG=buzz_relay=info,buzz_db=info,buzz_auth=info,buzz_pubsub=info,tower_http=info
+    ports:
+      - "8311:3000"
+    volumes:
+      - /docker-data/jfs-ol/buzz/git:/data/git
+    healthcheck:
+      test: ["CMD-SHELL", "bash -ec 'exec 3<>/dev/tcp/127.0.0.1/8080; printf \"GET /_readiness HTTP/1.1\\r\\nHost: 127.0.0.1\\r\\nConnection: close\\r\\n\\r\\n\" >&3; grep -q \"200 OK\" <&3'"]
+      interval: 10s
+      timeout: 3s
+      retries: 12
+      # 5m：git conformance probe 实测 >150s 才完成，start_period 太短会被 swarm 判
+      # unhealthy 杀掉（"dockerexec: unhealthy container" exit 137，2026-10-11 实踩；
+      # compose 只标记不杀故 Mac 时代未暴露）
+      start_period: 5m
+    networks:
+      - svcnet
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "5m"
+        max-file: "10"
+    deploy:
+      placement:
+        constraints: [node.hostname == ubuntu]
+      update_config:
+        parallelism: 1
+        delay: 10s
+      restart_policy:
+        condition: on-failure
+      resources:
+        limits:
+          cpus: '1.0'
+          # 512M：git conformance probe 32 并发 racer 在 256M 下 OOM(137)（2026-10-11 ubuntu 实测）
+          memory: 512M
+
+  # ── PG 高可用（2026-10-24）：Spilo 官方镜像（Patroni + etcd3），两成员钉不同节点，自动选主/降级/重建 ──
+  #   etcd：ubuntu/ubuntu-home/Mac 三节点（docker run，见 nodes/swarm.md「PG 高可用」）
+  #   入口：服务名仍是 buzz_postgres（haproxy，只转发给 Patroni /primary 返回 200 的成员），应用 DSN 不变
+  #   凭证：PGPASSWORD_SUPERUSER / PGPASSWORD_STANDBY 在 stack.override.yml
+  pg-a:
+    stop_grace_period: 60s
+    image: ghcr.nju.edu.cn/zalando/spilo-17:4.0-p3
+    hostname: buzz-pg-a
+    environment: &spilo_env
+      - SCOPE=buzz
+      - PGVERSION=17
+      - ALLOW_NOSSL=true
+      - ETCD3_HOSTS='100.82.246.114:2379','100.100.36.90:2379','100.123.159.113:2379'
+      - 'SPILO_CONFIGURATION={"bootstrap":{"dcs":{"ttl":30,"loop_wait":10,"retry_timeout":10,"maximum_lag_on_failover":1048576,"postgresql":{"use_pg_rewind":true,"use_slots":true,"parameters":{"wal_keep_size":"256MB","max_connections":100}}}},"postgresql":{"parameters":{"shared_buffers":"128MB"}}}'
+    volumes:
+      - /docker-data/buzz/pg-a:/home/postgres/pgdata
+    healthcheck: &spilo_hc
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8008/liveness"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 120s
+    networks: [svcnet]
+    logging: &log
+      driver: "json-file"
+      options:
+        max-size: "5m"
+        max-file: "10"
+    deploy:
+      placement:
+        constraints: [node.hostname == ubuntu]
+      update_config: &upd
+        parallelism: 1
+        delay: 10s
+      restart_policy: &rst
+        condition: on-failure
+      resources: &pgres
+        limits:
+          cpus: '1.0'
+          memory: 512M
+
+  pg-b:
+    stop_grace_period: 60s
+    image: ghcr.nju.edu.cn/zalando/spilo-17:4.0-p3
+    hostname: buzz-pg-b
+    environment: *spilo_env
+    volumes:
+      - /var/lib/patroni/buzz:/home/postgres/pgdata
+    healthcheck: *spilo_hc
+    networks: [svcnet]
+    logging: *log
+    deploy:
+      placement:
+        constraints: [node.hostname == ubuntu-home]
+      update_config: *upd
+      restart_policy: *rst
+      resources: *pgres
+
+  # haproxy：两节点各 1 副本，任一节点挂了入口仍在；服务名 buzz_postgres 由下方 networks alias 提供
+  postgres:
+    image: haproxy:3.0-alpine
+    configs:
+      - source: pg_haproxy
+        target: /usr/local/etc/haproxy/haproxy.cfg
+    environment:
+      - PG_A=buzz_pg-a
+      - PG_B=buzz_pg-b
+    ports:
+      - "5437:5432"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8404/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 10s
+    networks: [svcnet]
+    logging: *log
+    deploy:
+      replicas: 2
+      placement:
+        constraints: [node.labels.role == compute]
+        max_replicas_per_node: 1
+      update_config:
+        parallelism: 1
+        delay: 10s
+        order: start-first
+      restart_policy: *rst
+      resources:
+        limits:
+          cpus: '0.25'
+          memory: 64M
+
+  redis:
+    stop_grace_period: 15s
+    image: redis:7-alpine
+    # 密码由 override 的 REDIS_PASSWORD 注入；$$ 转义成容器内 $，运行时取 env，不入库
+    command: ["sh", "-c", "exec redis-server --appendonly yes --requirepass \"$$REDIS_PASSWORD\""]
+    volumes:
+      - /docker-data/buzz/redis:/data
+    ports:
+      - "6381:6379"
+    healthcheck:
+      test: ["CMD-SHELL", "REDISCLI_AUTH=\"$$REDIS_PASSWORD\" redis-cli ping | grep -q PONG"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 5s
+    networks:
+      - svcnet
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "5m"
+        max-file: "10"
+    deploy:
+      placement:
+        constraints: [node.hostname == ubuntu]
+      update_config:
+        parallelism: 1
+        delay: 10s
+      restart_policy:
+        condition: on-failure
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 256M
+
+  minio:
+    image: minio/minio:RELEASE.2025-09-07T16-13-09Z
+    command: server /data --console-address ":9001"
+    environment:
+      - MINIO_ROOT_PASSWORD=
+    volumes:
+      - /docker-data/buzz/minio:/data
+    ports:
+      - "9005:9000"
+      - "9006:9001"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://127.0.0.1:9000/minio/health/live"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+    networks:
+      svcnet:
+        aliases:
+          - buzz-minio
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "5m"
+        max-file: "10"
+    deploy:
+      placement:
+        constraints: [node.hostname == ubuntu]
+      update_config:
+        parallelism: 1
+        delay: 10s
+      restart_policy:
+        condition: on-failure
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 512M
+
+  minio-init:
+    # svcnet 上 postgres/redis 短名与 multica/cumora/omnigent 等栈撞名（DNS 轮询到别库，实踩 2026-10-11），
+    # 同栈互访一律用 <stack>_<service> 限定名（cumora 同例）；唯 S3 例外——buzz_minio 含下划线被
+    #   MinIO Host 校验拒（Invalid Request: invalid hostname，实踩 2026-10-11），minio 用连字符别名 buzz-minio
+    # → rclone 替代（ghcr 官方镜像走 nju 代理）：rclone mkdir 幂等建 bucket；
+    #   MinIO 新 bucket 默认 private，等价原 mc anonymous set none
+    image: ghcr.nju.edu.cn/rclone/rclone:latest
+    environment:
+      - BUZZ_S3_SECRET_KEY=
+      - BUZZ_S3_BUCKET=buzz-media
+    entrypoint: >
+      /bin/sh -c 'rclone mkdir ":s3:$$BUZZ_S3_BUCKET" --s3-provider Minio --s3-endpoint http://buzz-minio:9000 --s3-access-key-id "$$BUZZ_S3_ACCESS_KEY" --s3-secret-access-key "$$BUZZ_S3_SECRET_KEY"'
+    networks:
+      - svcnet
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "5m"
+        max-file: "10"
+    deploy:
+      placement:
+        constraints: [node.hostname == ubuntu]
+      update_config:
+        parallelism: 1
+        delay: 10s
+      restart_policy:
+        condition: none
+      resources:
+        limits:
+          cpus: '0.25'
+          memory: 128M
+
+networks:
+  svcnet:
+    external: true
+
+configs:
+  pg_haproxy:
+    file: ../nodes/pg-haproxy.cfg

@@ -1,0 +1,237 @@
+# Cloudflare Tunnel 配置文件
+# 文档: https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/configure-tunnels/local-management/
+
+tunnel: 100f2fe4-e872-474d-b916-e4d0086ffe2b
+credentials-file: /etc/cloudflared/credentials.json
+
+# 2026-10-30: ingress 全面改 svcnet overlay 服务 DNS（container port）；
+# 2026-10-30 anti-drift：qm/youtu/paseo/panel 改 ubuntu Tailscale 100.82.246.114（禁 HDI；Mini Orb 将撤）。
+ingress:
+  # ============================================================
+  # 公网域名: http://r9zbjcb.dpdns.org
+  # ============================================================
+
+  # 主域名 -> cloudflare-os 8300（服务已删除 2026-09-30，保留路由防误占）
+  # - hostname: r9zbjcb.dpdns.org
+  #   service: http://host.docker.internal:8300
+
+  # Paperclip -> 本地服务 30002 (已停用，能效比低，配置保留)
+  # - hostname: paperclip.r9zbjcb.dpdns.org
+  #   service: http://paperclip_server:3100
+  
+  # Omniroute Dashboard -> 本地服务 20128
+  # 2026-10-29：liu 要求停公网，仅内网/Tailscale（ubuntu-home :20128 / 100.100.36.90:20128；API :20129 / 9r-compat :20130）
+  # - hostname: omniroute.r9zbjcb.dpdns.org
+    # service: http://omniroute:20128
+    # 2026-10-15: originRequest 缓解 Next 大 chunk 经 CF/tunnel 卡住（同 laya/qwenpaw）
+    # originRequest:
+      # disableChunkedEncoding: true
+      # connectTimeout: 30s
+      # keepAliveTimeout: 90s
+  
+  # 9Router 公网入口 -> 9router 20131（2026-10-11：原指向远端 9Router 机器 HA 隧道 9f04d22f，
+  # 该机器离线致 502，切本隧道由 9router 承接 /login；/v1 同走其代理，旧 key（远端机器签发）需在面板重发）
+  # 2026-10-29：liu 要求停公网，仅内网/Tailscale（ubuntu :20131 / 100.82.246.114:20131）
+  # - hostname: 9router.r9zbjcb.dpdns.org
+    # service: http://9router:20131
+    # 2026-10-19: long SSE (Pi/Claude THINK) — raise origin keepalive vs default 90s idle discard;
+    # does NOT extend CF edge ~100s quiet window; upstream lingzhi ~60s idle still vendor-side.
+    # originRequest:
+      # connectTimeout: 30s
+      # tcpKeepAlive: 30s
+      # keepAliveTimeout: 300s
+      # keepAliveConnections: 32
+      # noHappyEyeballs: true
+
+  # Magpie -> Web 3430；/v1 与 /v1beta 转网关 3425（外部客户端需 gateway key）
+  # Magpie -> overlay DNS（cloudflared 在 ubuntu；host.docker.internal 指错机/ingress 异常）
+  # 2026-10-30: coco/swarm — Web :3430；/v1|/v1beta -> 网关 :3425
+  - hostname: magpie.r9zbjcb.dpdns.org
+    path: ^/(v1|v1beta)(/|$)
+    service: http://magpie:3425
+    originRequest:
+      connectTimeout: 30s
+      tcpKeepAlive: 30s
+      keepAliveTimeout: 300s
+      keepAliveConnections: 32
+      noHappyEyeballs: true
+  - hostname: magpie.r9zbjcb.dpdns.org
+    service: http://magpie:3430
+    originRequest:
+      connectTimeout: 30s
+      tcpKeepAlive: 30s
+      keepAliveTimeout: 300s
+      noHappyEyeballs: true
+
+  # AI 入口 -> 1Panel AI Gateway (聚合路由，LiteLLM 替代)
+  - hostname: ai.r9zbjcb.dpdns.org
+    service: http://ai-gateway:8080
+
+  
+  # Bitwarden (Vaultwarden) -> 本地服务 8305
+  - hostname: bitwarden.r9zbjcb.dpdns.org
+    service: http://bitwarden_vaultwarden:80
+
+  # Omnigent -> 本地服务 8000
+  - hostname: omnigent.r9zbjcb.dpdns.org
+    service: http://omnigent_omnigent:8000
+
+  # OmniAgent -> 本地服务 8000 (omnigent 别名)
+  - hostname: omniagent.r9zbjcb.dpdns.org
+    service: http://omnigent_omnigent:8000
+
+  # DPanel -> 本地服务 8807
+  # 2026-10-11 安全整改：dpanel 挂 /var/run/docker.sock:rw（+ /docker-data），公网可达 = 宿主机 root
+  # 入口，已下公网。恢复需先去掉 sock 挂载或加 TGW/认证；本机与 Tailscale 100.113.73.61:8807 照常可用
+  # - hostname: dpanel.r9zbjcb.dpdns.org
+  #   service: http://host.docker.internal:8807
+
+  # Dockge (compose 栈管理面板) -> 本地服务 8321
+  # 2026-10-11 安全整改：dockge 挂 /var/run/docker.sock:rw + /docker-data:rw，同上
+  # - hostname: dockge.r9zbjcb.dpdns.org
+  #   service: http://host.docker.internal:8321
+
+
+
+  # Sing-box WebSocket Proxy -> 本地服务 8444
+  - hostname: proxy2.r9zbjcb.dpdns.org
+    service: ws://proxy_sing-box:8444
+  # Clash 订阅 -> 本地服务 8307
+  - hostname: proxy.r9zbjcb.dpdns.org
+    path: ^/clash\.yaml$
+    service: http://proxy_subscription:8080
+  # Clash VLESS WebSocket Proxy -> 本地服务 8444
+  - hostname: proxy.r9zbjcb.dpdns.org
+    service: ws://proxy_sing-box:8444
+
+  # openclaw/hermes/octop/qwenpaw/laya 已并回本隧道（2026-10-15 销毁 edge）
+
+  # Paperclip Agent 平台 -> 本机 30002（2026-10-20 恢复启用，swarm 栈钉 ubuntu-1）
+  - hostname: paperclip.r9zbjcb.dpdns.org
+    service: http://paperclip_server:3100
+
+  # Gotify -> 本地服务 8385
+  - hostname: gotify.r9zbjcb.dpdns.org
+    service: http://gotify_gotify:80
+
+  # LobeHub -> 本地服务 8304
+  - hostname: lobehub.r9zbjcb.dpdns.org
+    service: http://lobehub:3210
+  # LobeHub S3 -> ubuntu openlist u1 S3 网关 5246（bucket lobe）
+  - hostname: lobehub-s3.r9zbjcb.dpdns.org
+    service: http://openlist:5246
+  # OpenHands Agent Canvas -> 本地服务 8306 (已停用，能效比低，配置保留)
+  # - hostname: openhands.r9zbjcb.dpdns.org
+  #   service: http://openhands_openhands:8306
+
+  # PenguinHarness -> 本地服务 8318
+  - hostname: penguin.r9zbjcb.dpdns.org
+    service: http://penguin-harness_penguin-harness:8318
+  # Multica Frontend -> 本地服务 8303
+  - hostname: multica.r9zbjcb.dpdns.org
+    service: http://multica_frontend:3000
+  # Multica Backend API -> 本地服务 8302
+  - hostname: multica-api.r9zbjcb.dpdns.org
+    service: http://multica_backend:8080
+  # TDAI Memory Gateway -> 本地服务 8420 (需 Bearer Token)
+  - hostname: memory.r9zbjcb.dpdns.org
+    service: http://tencentdb-agent-memory_memory-core:8420
+  # TDAI Memory Hub Panel UI -> 本地服务 8125
+  - hostname: memory-hub.r9zbjcb.dpdns.org
+    service: http://tencentdb-agent-memory_memory-hub:8125
+  # TDAI Memory Proxy -> 本地服务 8096
+  - hostname: memory-proxy.r9zbjcb.dpdns.org
+    service: http://tencentdb-agent-memory_memory-proxy:8096
+  # Buzz - Nostr Relay -> 本地服务 8311
+  - hostname: buzz.r9zbjcb.dpdns.org
+    service: http://buzz_relay:3000
+  # OpenViking（2026-10-30 official）：公网只走 :1933（API+Studio+embedded gateway /gateway|/v1）
+  # 已移除 :1935 规则（1935 仅 standalone gateway；本栈为 embedded + OPENVIKING_GATEWAY_ENABLED）
+  # overlay svcnet：cloudflared@ubuntu 与 openviking@ubuntu-home 同网，勿写 Mini TS IP / host.docker.internal
+  - hostname: openviking.r9zbjcb.dpdns.org
+    service: http://100.100.36.90:1933
+    originRequest:
+      connectTimeout: 30s
+      tcpKeepAlive: 30s
+      keepAliveTimeout: 90s
+      keepAliveConnections: 16
+      noHappyEyeballs: true
+  # MemOS Plugin (memory+skill) -> 本地服务 18799
+  - hostname: memos-plugin.r9zbjcb.dpdns.org
+    service: http://memos-plugin_memos-plugin:18799
+
+
+  # QM -> 本地服务 8083 (portal front door, playground 匿名登录)
+  # anti-drift: 非 Swarm 宿主进程 → ubuntu Tailscale（勿 HDI；Orb/Mini 将撤）
+  - hostname: qm.r9zbjcb.dpdns.org
+    service: http://100.82.246.114:8083
+  # Octop 已迁 ubuntu-1 本机 edge tunnel（routing.yml，2026-10-10 拆双隧道、2026-10-13 合入本目录）
+  # Youtu-Agent Web UI -> shared-nginx Basic Auth :8313 -> youtu-agent:8848（2026-10-15 加固）
+  # anti-drift: shared-nginx 宿主口；上 swarm 后可改 shared-nginx_nginx:8313
+  - hostname: youtu.r9zbjcb.dpdns.org
+    service: http://100.82.246.114:8313
+  # DeepSeek Harness Web UI (dsh 0.1.2 自带 token+cookie 鉴权, httpHostHeader 透传域名过围栏) -> 本地服务 3080
+  - hostname: dsh.r9zbjcb.dpdns.org
+    service: http://deepseek-harness_deepseek-harness:3080
+    httpHostHeader: dsh.r9zbjcb.dpdns.org
+
+
+  # OpenList 2026-10-10 撤公网，仅内网/Tailscale 访问（作存储后端，Web UI 不需公网）
+
+  # Cumora (agent team chat, self-hosted) -> 本地服务 8399
+  - hostname: cumora.r9zbjcb.dpdns.org
+    service: http://cumora_server:5181
+
+  # Paseo Web UI (shared-nginx Basic Auth + Paseo 密码) -> 本地服务 9094
+  # anti-drift: shared-nginx 宿主口（paseo 本体 P3 停机）
+  - hostname: paseo.r9zbjcb.dpdns.org
+    service: http://100.82.246.114:9094
+
+  # OpenConnector (agent connector gateway) -> 本地服务 8398
+  - hostname: connector.r9zbjcb.dpdns.org
+    service: http://open-connector_open-connector:3000
+
+  # nanoMuse Cloud（自建中继 relay）-> 本地服务 8314
+  - hostname: nanomuse.r9zbjcb.dpdns.org
+    service: http://nanomuse_relay:8787
+
+  # OpenBot (CopilotKit 企业自托管 agent 平台，单镜像 embedded PG) -> 本地服务 8320
+
+  # OpenDots (CopilotKit AI 同事模板, app) -> 本地服务 8330
+  - hostname: opendots.r9zbjcb.dpdns.org
+    service: http://opendots_opendots:4310
+
+  # OpenMuse (CopilotKit 个人 agent, web 静态站) -> 本地服务 8332
+  - hostname: openmuse.r9zbjcb.dpdns.org
+    service: http://openmuse_openmuse-web:80
+  # OpenMuse API -> 本地服务 8331
+  - hostname: openmuse-api.r9zbjcb.dpdns.org
+    service: http://openmuse_openmuse-api:8787
+
+
+
+  # ---- migrated from edge tunnel 4c6d1c1a (2026-10-15 destroy edge) ----
+  - hostname: openclaw.r9zbjcb.dpdns.org
+    service: http://openclaw_openclaw-gateway:18789
+  - hostname: hermes.r9zbjcb.dpdns.org
+    service: http://hermes:9119
+  - hostname: octop.r9zbjcb.dpdns.org
+    service: http://octop:8088
+  - hostname: qwenpaw.r9zbjcb.dpdns.org
+    service: http://qwenpaw_qwenpaw:8088
+    originRequest:
+      disableChunkedEncoding: true
+      connectTimeout: 30s
+      keepAliveTimeout: 90s
+  - hostname: laya.r9zbjcb.dpdns.org
+    service: http://laya-server:8080
+    originRequest:
+      disableChunkedEncoding: true
+      connectTimeout: 30s
+      keepAliveTimeout: 90s
+  # ---- migrated from HA-B tunnel 9f04d22f (panel) ----
+  # anti-drift: 1Panel 在 ubuntu 宿主 :21251
+  - hostname: panel.r9zbjcb.dpdns.org
+    service: http://100.82.246.114:21251
+
+  - service: http_status:404

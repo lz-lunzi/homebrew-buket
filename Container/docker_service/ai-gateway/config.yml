@@ -1,0 +1,24 @@
+# ai-gateway 运行配置（容器内 /etc/ai-gateway/config.yml，bind mount 只读）
+# 键名经二进制 schema 实测（v1.0.0, config.Config）：
+#   server: {listen_address, http_port, secure_cookies, graceful_shutdown}
+#   security: {initial_admin_username, initial_admin_password, credential_keys(map), active_credential_key_id, credential_key_path}
+#   database: {driver: sqlite|postgres, sqlite_path, postgres_dsn, connection_timeout, connection_max_lifetime, connection_max_idle_time, max_open_connections, max_idle_connections}
+#   elasticsearch: {endpoint, workers, flush_interval, queue_max_bytes, bulk_max_bytes, ca_cert_path, ...}
+#   未知键直接启动失败（yaml unmarshal strict），改前先看上面注释。
+server:
+  listen_address: "0.0.0.0"
+  http_port: 8080
+  secure_cookies: false   # 走 cloudflared HTTP，无 TLS 终结，true 会导致 cookie 下发失败
+  graceful_shutdown: 10s
+
+security:
+  # 初始管理员凭证由 compose environment 注入（AI_GATEWAY_INITIAL_ADMIN_*，env 优先于本文件）
+
+database:
+  driver: sqlite
+  sqlite_path: /opt/ai-gateway/data/db/ai-gateway.db
+  connection_timeout: 5s
+  connection_max_lifetime: 1h
+  connection_max_idle_time: 10m
+  max_open_connections: 20
+  max_idle_connections: 5

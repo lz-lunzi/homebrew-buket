@@ -1,0 +1,61 @@
+# swarm 栈：openlist ubuntu 实例（2026-10-17 由 docker-compose.yml 拆分迁 swarm，原 compose 项目退役）
+# 角色：ubuntu 侧冷归档 S3 网关（web 5244 / S3 5246）+ jfs-ol 数据面（bucket posix-test → /ali 阿里云盘）
+# 数据留 ubuntu-1 本地盘 /docker-data/openlist/data：openlist u1 是 jfs-ol 的 S3 后端，
+#   存储提供方禁止上 jfs-ol（自举死环，见 AGENTS.md 存储分层）；故钉死 node.hostname==ubuntu，
+#   容器挂了原地拉起，ubuntu 整机宕机不在本栈容灾范围（未来 MinIO 分布式另议）
+# 单实例应用（OpenList v4 无集群能力，sqlite + 内存态 storagesMap + S3 分片上传本机临时文件），
+#   严禁 replicas>1 + ingress 负载均衡（分片落到不同实例必坏）
+# S3 5246 改 host 发布：仅 ubuntu 宿主监听；跨机（UH/piglet）必须用 ubuntu Tailscale :5246，禁止本机 127.0.0.1/mesh
+# Mac 主实例走本目录 docker-compose.yml（context orbstack），两实例已分离，勿用本文件起 Mac 实例
+# 2026-10-13 OOM 教训：128M 内存限被击穿 → OOM-kill 取消在途 PUT → JuiceFS "object not found"/
+#   "context canceled" → 冷读挂死；GOMEMLIMIT(800MiB) 软上限让 GC 提前收敛 + 硬限 1G 兜底
+# healthcheck：镜像有 busybox wget（2026-10-24 容器内实测 /ping → pong）；retries 5×30s 才判死，
+#   避免 jfs-ol 后端被误杀。stop_grace_period 20s 给在途 S3 PUT 收尾
+services:
+  openlist:
+    image: openlistteam/openlist:latest
+    stop_grace_period: 20s
+    user: '0:0'
+    volumes:
+      - /docker-data/jfs-ol/openlist/data:/opt/openlist/data
+    ports:
+      # host mode：仅 ubuntu 宿主有 :5244/:5246，避免其它节点 ingress docker-proxy 指错容器（JFS 冷读坑）
+      - target: 5244
+        published: 5244
+        protocol: tcp
+        mode: host
+      - target: 5246
+        published: 5246
+        protocol: tcp
+        mode: host
+    environment:
+      - UMASK=022
+      - GOMEMLIMIT=800MiB
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "-T", "5", "http://127.0.0.1:5244/ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    networks: [svcnet]
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "5m"
+        max-file: "10"
+    deploy:
+      replicas: 1
+      placement:
+        constraints: [node.hostname == ubuntu]
+      restart_policy:
+        condition: on-failure
+      update_config:
+        parallelism: 1
+        delay: 10s
+      resources:
+        limits:
+          cpus: '2.0'
+          memory: 1G
+networks:
+  svcnet:
+    external: true

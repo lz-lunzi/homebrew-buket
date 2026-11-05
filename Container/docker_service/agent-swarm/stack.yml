@@ -1,0 +1,217 @@
+# swarm 栈：agent-swarm — desplega-ai/agent-swarm agentic OS（P3，钉 ubuntu）
+# 上游：https://github.com/desplega-ai/agent-swarm（v2.4.2，MIT）
+# 镜像：ghcr.nju.edu.cn（ghcr.io 直连 RST，同 magpie/freellmapi 先例）
+# 数据：本地盘 /docker-data/agent-swarm/{api,minio}（SQLite+MinIO 热写例外①）、
+#       agentfs（S3 后端 /data，数据性质待确认，暂留本地盘）；
+#       workspace（agent personal/shared/logs）上 jfs-ol（冷文件类）
+# 仅 Tailscale/svcnet，不上公网 cloudflared
+services:
+  api:
+    image: ghcr.nju.edu.cn/desplega-ai/agent-swarm:2.4.2
+    container_name: agent-swarm-api
+    environment:
+      - API_KEY=
+      - SECRETS_ENCRYPTION_KEY=
+      - MCP_BASE_URL=http://api:3013
+      - APP_URL=https://app.agent-swarm.dev
+      - RBAC_ENABLED=true
+      - AGENT_FS_API_URL=http://agent-fs:7433
+      - AGENT_FS_REGISTER_EMAIL=swarm-admin@agent-fs.local
+      # OPENROUTER_API_KEY 不覆盖 embeddings；空缺时记忆检索回退全文搜索
+      - OPENROUTER_API_KEY=
+      - OPENROUTER_BASE_URL=
+      - MEMORY_RATERS=implicit-citation,explicit-self
+      - MEMORY_HYBRID_SEARCH=1
+      - MEMORY_GRAPH_EXPANSION=1
+      - MEMORY_DEMOTION_FLOOR=1.0
+      - SLACK_DISABLE=true
+    volumes:
+      - /docker-data/agent-swarm/api:/app/data
+    networks: [svcnet]
+    logging:
+      driver: "json-file"
+      options: {max-size: "5m", max-file: "5"}
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:3013/health || wget -q --spider http://127.0.0.1:3013/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    deploy:
+      placement:
+        constraints:
+          - node.labels.tier == primary
+      replicas: 1
+      restart_policy: {condition: on-failure, delay: 5s, max_attempts: 3, window: 120s}
+      resources:
+        limits: {cpus: "1.0", memory: 1G}
+        reservations: {memory: 256M}
+
+  minio:
+    image: pgsty/minio:RELEASE.2026-08-04T00-00-00Z
+    command: server /data --console-address ":9001"
+    container_name: agent-swarm-minio
+    environment:
+      - MINIO_ROOT_USER=minioadmin
+      - MINIO_ROOT_PASSWORD=
+    volumes:
+      - /docker-data/agent-swarm/minio:/data
+    networks: [svcnet]
+    logging:
+      driver: "json-file"
+      options: {max-size: "5m", max-file: "5"}
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://127.0.0.1:9000/minio/health/live || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    deploy:
+      placement:
+        constraints:
+          - node.labels.tier == primary
+      replicas: 1
+      restart_policy: {condition: on-failure}
+      resources:
+        limits: {cpus: "0.5", memory: 512M}
+
+  minio-init:
+    image: pgsty/minio:RELEASE.2026-08-04T00-00-00Z
+    container_name: agent-swarm-minio-init
+    command:
+      - /bin/sh
+      - -ec
+      - |
+        mc alias set local http://minio:9000 minioadmin "$${MINIO_ROOT_PASSWORD}" &&
+        mc mb --ignore-existing local/agentfs &&
+        mc version enable local/agentfs
+    environment:
+      - MINIO_ROOT_PASSWORD=
+    networks: [svcnet]
+    logging:
+      driver: "json-file"
+      options: {max-size: "2m", max-file: "3"}
+    deploy:
+      mode: replicated-job
+      restart_policy: {condition: none}
+      resources:
+        limits: {cpus: "0.2", memory: 128M}
+
+  agent-fs:
+    image: ghcr.nju.edu.cn/desplega-ai/agent-fs:0.18.5
+    container_name: agent-swarm-agent-fs
+    environment:
+      - AGENT_FS_HOME=/data
+      - HOST=0.0.0.0
+      - SERVER_HOST=0.0.0.0
+      - PORT=7433
+      - SERVER_PORT=7433
+      - S3_ENDPOINT=http://minio:9000
+      - S3_PUBLIC_ENDPOINT=http://localhost:9000
+      - S3_BUCKET=agentfs
+      - S3_ACCESS_KEY_ID=minioadmin
+      - S3_SECRET_ACCESS_KEY=
+      - S3_REGION=us-east-1
+      - S3_PROVIDER=minio
+      - EMBEDDING_PROVIDER=local
+    volumes:
+      - /docker-data/agent-swarm/agentfs:/data
+    networks: [svcnet]
+    logging:
+      driver: "json-file"
+      options: {max-size: "5m", max-file: "5"}
+    healthcheck:
+      # 镜像无 curl/wget，用 node fetch；首启下载本地 embedding 模型，放宽重试
+      test:
+        ["CMD-SHELL", "node -e \"fetch('http://127.0.0.1:7433/health').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))\""]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 10s
+    deploy:
+      placement:
+        constraints:
+          - node.labels.tier == primary
+      replicas: 1
+      restart_policy: {condition: on-failure}
+      resources:
+        limits: {cpus: "1.0", memory: 1G}
+
+  lead:
+    image: ghcr.nju.edu.cn/desplega-ai/agent-swarm-worker:2.4.2
+    container_name: agent-swarm-lead
+    environment:
+      - HARNESS_PROVIDER=pi
+      - MODEL_OVERRIDE=
+      - OPENROUTER_API_KEY=
+      - OPENROUTER_BASE_URL=
+      - MEMORY_RATERS=implicit-citation,explicit-self
+      - API_KEY=
+      - AGENT_ID=
+      - AGENT_ROLE=lead
+      - TEMPLATE_ID=official/lead
+      - MCP_BASE_URL=http://api:3013
+      - AGENT_FS_API_URL=http://agent-fs:7433
+      - YOLO=true
+      - GITHUB_TOKEN=
+      - GITHUB_EMAIL=
+      - GITHUB_NAME=
+      - SWARM_URL=localhost
+    volumes:
+      - /docker-data/jfs-ol/agent-swarm/lead:/workspace/personal
+      - /docker-data/jfs-ol/agent-swarm/shared:/workspace/shared
+      - /docker-data/jfs-ol/agent-swarm/logs:/logs
+    networks: [svcnet]
+    logging:
+      driver: "json-file"
+      options: {max-size: "5m", max-file: "5"}
+    deploy:
+      placement:
+        constraints:
+          - node.labels.tier == primary
+      replicas: 1
+      restart_policy: {condition: on-failure, delay: 10s, max_attempts: 5, window: 300s}
+      resources:
+        limits: {cpus: "1.0", memory: 2G}
+        reservations: {memory: 512M}
+
+  worker-1:
+    image: ghcr.nju.edu.cn/desplega-ai/agent-swarm-worker:2.4.2
+    container_name: agent-swarm-worker-1
+    environment:
+      - HARNESS_PROVIDER=pi
+      - MODEL_OVERRIDE=
+      - OPENROUTER_API_KEY=
+      - OPENROUTER_BASE_URL=
+      - MEMORY_RATERS=implicit-citation,explicit-self
+      - API_KEY=
+      - AGENT_ID=
+      - AGENT_ROLE=worker
+      - TEMPLATE_ID=official/coder
+      - MCP_BASE_URL=http://api:3013
+      - AGENT_FS_API_URL=http://agent-fs:7433
+      - YOLO=true
+      - GITHUB_TOKEN=
+      - GITHUB_EMAIL=
+      - GITHUB_NAME=
+      - SWARM_URL=localhost
+    volumes:
+      - /docker-data/jfs-ol/agent-swarm/worker-1:/workspace/personal
+      - /docker-data/jfs-ol/agent-swarm/shared:/workspace/shared
+      - /docker-data/jfs-ol/agent-swarm/logs:/logs
+    networks: [svcnet]
+    logging:
+      driver: "json-file"
+      options: {max-size: "5m", max-file: "5"}
+    deploy:
+      placement:
+        constraints:
+          - node.labels.tier == primary
+      replicas: 1
+      restart_policy: {condition: on-failure, delay: 10s, max_attempts: 5, window: 300s}
+      resources:
+        limits: {cpus: "1.0", memory: 2G}
+        reservations: {memory: 512M}
+
+networks:
+  svcnet:
+    external: true

@@ -1,0 +1,41 @@
+# swarm 栈：P0 聚合入口（公网 ai/9router 域名 → mesh 4001），漂移成员
+# config.yml 含上游凭证 → 本地盘例外（不上 jfs-ol），Phase 2 同步到两节点 /docker-data/ai-gateway/
+services:
+  ai-gateway:
+    image: 1panel/ai-gateway:v1.5.0   # 2026-10-26 用户定规：官方 latest=v1.5.0，禁止 838c-local
+    entrypoint: ["/usr/bin/ai-gateway"]
+    command: ["-config", "/etc/ai-gateway/config.yml"]
+    # Linux swarm 容器不自带 host.docker.internal；upstream_accounts 的 omniroute 指向 host.docker.internal:20129
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "4001:8080"   # ingress mesh：两节点宿主均监听 4001
+    environment:
+      - AI_GATEWAY_INITIAL_ADMIN_USERNAME=admin
+    volumes:
+      - /docker-data/ai-gateway/config.yml:/etc/ai-gateway/config.yml:ro
+      - /docker-data/ai-gateway/data:/opt/ai-gateway   # SQLite 热写例外①：本地盘（FUSE 上 I/O error，2026-10-26 实踩；jfs-ol 旧路径仅留档）
+    networks: [svcnet]
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "5m"
+        max-file: "10"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "-T", "5", "http://127.0.0.1:8080/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 120s
+
+    deploy:
+      placement:
+        constraints: [node.hostname == ubuntu]
+      restart_policy:
+        condition: on-failure
+      update_config:
+        parallelism: 1
+        delay: 10s
+networks:
+  svcnet:
+    external: true

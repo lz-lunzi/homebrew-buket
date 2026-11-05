@@ -1,0 +1,84 @@
+ # swarm 栈：OpenDots 常驻 AI 同事（非 P0，钉 ubuntu）
+# 数据 /data = opendots.sqlite + workspace.sqlite（node:sqlite）→ SQLite 例外①，留本地盘不上 jfs-ol
+# 两本地镜像 opendots:local / opendots-browser:local，Phase 2 ubuntu 构建 amd64（源码 ./src）
+services:
+  opendots:
+    image: opendots:local
+    ports:
+      - "8330:4310"
+    environment:
+      - DATABASE_PATH=/data/opendots.sqlite
+      - HOST=0.0.0.0
+      - OWNER_ID=opendots-owner
+      - APP_ORIGIN=https://opendots.r9zbjcb.dpdns.org
+      - INTELLIGENCE_API_KEY=cpk-REPLACE_ME
+      - OPENAI_BASE_URL=http://host.docker.internal:4001/v1
+      - OPENAI_MODEL=lingzhi/gpt-5.5
+      - BROWSER_URL=http://opendots-browser:4311
+    volumes:
+      - /docker-data/opendots/app:/data
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    init: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    networks: [svcnet]
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "5m"
+        max-file: "10"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4310/health',{signal:AbortSignal.timeout(5000)}).then((r)=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 120s
+
+    deploy:
+      placement:
+        constraints:
+          - node.labels.tier == primary
+      restart_policy:
+        condition: on-failure
+      update_config:
+        parallelism: 1
+        delay: 10s
+  opendots-browser:
+    image: opendots-browser:local
+    init: true
+    shm_size: 256mb
+    read_only: true
+    tmpfs:
+      - /tmp:size=256m
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    healthcheck:
+      test: ["CMD-SHELL", "node -e \"fetch('http://127.0.0.1:4311/').catch(()=>process.exit(1))\" || node -e \"process.exit(0)\""]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    networks: [svcnet]
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "5m"
+        max-file: "10"
+
+    deploy:
+      placement:
+        constraints:
+          - node.labels.tier == primary
+      restart_policy:
+        condition: on-failure
+      update_config:
+        parallelism: 1
+        delay: 10s
+networks:
+  svcnet:
+    external: true

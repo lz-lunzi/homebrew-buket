@@ -1,0 +1,29 @@
+# OpenMuse 无官方镜像，此文件为本地部署新增（build context 是本目录，源码在 src/）。
+# 三个 target：
+#   build: pnpm install + build:server + expo export web
+#   api:   node dist/apps/server/src/index.js (Hono API + 内置 task worker)
+#   web:   nginx 托管 Expo web 静态导出（EXPO_PUBLIC_API_URL 在 build 期固化）
+# 上游参考：src/render.yaml、src/apps/worker/Dockerfile（browser 用上游自带的）。
+
+FROM node:24-bookworm-slim AS build
+RUN corepack enable
+WORKDIR /repo
+COPY src/ /repo/
+# 国内网络：pnpm 下载走 npmmirror（本机部署改动）
+RUN pnpm config set registry https://registry.npmmirror.com && pnpm install --frozen-lockfile
+RUN pnpm build:server
+ARG EXPO_PUBLIC_API_URL=https://openmuse-api.r9zbjcb.dpdns.org
+RUN cd apps/mobile && EXPO_PUBLIC_API_URL=${EXPO_PUBLIC_API_URL} pnpm exec expo export --platform web --output-dir dist/web --clear
+
+FROM node:24-bookworm-slim AS api
+ENV NODE_ENV=production HOST=0.0.0.0 PORT=8787
+WORKDIR /repo
+COPY --from=build /repo/package.json /repo/pnpm-lock.yaml ./
+COPY --from=build /repo/node_modules ./node_modules
+COPY --from=build /repo/dist ./dist
+EXPOSE 8787
+CMD ["node", "dist/apps/server/src/index.js"]
+
+FROM nginx:alpine AS web
+COPY nginx-web.conf /etc/nginx/conf.d/default.conf
+COPY --from=build /repo/apps/mobile/dist/web /usr/share/nginx/html

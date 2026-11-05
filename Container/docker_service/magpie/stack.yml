@@ -1,0 +1,57 @@
+# swarm 栈：Magpie — yetone/magpie LLM 网关 + Web UI（P3，钉 ubuntu-home）
+# 镜像：ghcr.nju.edu.cn（ghcr.io 直连 RST，同 freellmapi）
+# 数据：本地盘 /docker-data/magpie/config（凭证+订阅登录，例外②不上 jfs-ol；uid 65532）
+# 仅 Tailscale/svcnet，不上公网 cloudflared
+# 升级：每周一 12:00 Asia/Shanghai 在 ubuntu-home 上 pull :latest（stable-like，≥3 天候选、不降级；工作时间便于感知）；
+# 详见 magpie/README-upgrade.md；暂停 touch ~/.config/magpie-upgrade/PAUSE
+# 代理：勿用容器全局 HTTP(S)_PROXY。需要时在 Magpie Settings › Proxy 选 Custom
+# （地址预填 FDQ FlClash mixed http://100.86.160.17:7891），或按 Provider/账号单独选；
+# 代理异常只影响所选那一条，不拖垮服务本体。
+services:
+  magpie:
+    image: ghcr.nju.edu.cn/yetone/magpie:latest
+    command: ["web", "--addr", "0.0.0.0:3430", "--no-open"]
+    ports:
+      - "3425:3425"
+      - "3430:3430"
+    environment:
+      - MAGPIE_ADDR=0.0.0.0:3425
+      # 与现网 cloudflared 公网入口对齐（勿回退成仅 TS IP）
+      - MAGPIE_PUBLIC_URL=https://magpie.r9zbjcb.dpdns.org
+      - MAGPIE_WEB_KEY=
+    # MagicDNS 名 ubuntu 在容器内不走 Tailscale DNS；固定映射到 9router 节点 TS IP
+    # 便于 http://ubuntu:20131；优先仍建议用 svcnet http://9router:20128
+    extra_hosts:
+      - "ubuntu:100.82.246.114"
+      - "ubuntu.tail176f80.ts.net:100.82.246.114"
+    volumes:
+      - /docker-data/magpie/config:/config
+    healthcheck:
+      test: ["CMD", "/magpie", "healthcheck"]
+      interval: 30s
+      timeout: 5s
+      start_period: 15s
+      retries: 3
+    networks: [svcnet]
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "5m"
+        max-file: "5"
+    deploy:
+      placement:
+        constraints:
+          - node.hostname == ubuntu-home
+      update_config:
+        parallelism: 1
+        delay: 10s
+      restart_policy:
+        condition: on-failure
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 1G
+
+networks:
+  svcnet:
+    external: true

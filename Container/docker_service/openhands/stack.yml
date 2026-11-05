@@ -1,0 +1,72 @@
+# swarm 栈：openhands（P3 已停用存档栈，2026-10-13 由 compose 迁入；无指令不 up）
+# 敏感值（LOCAL_BACKEND_API_KEY/OH_SECRET_KEY）在 stack.override.yml（gitignored）
+# 数据卷 jfs-ol（/docker-data/jfs-ol/openhands/）；nginx.conf 恢复部署前同步到 ubuntu /docker-data/openhands/
+services:
+  agent-canvas:
+    image: ghcr.nju.edu.cn/openhands/agent-canvas:latest
+    container_name: openhands-agent-canvas
+    environment:
+      - PORT=8002
+      - PUBLIC_MODE_PORT=8000
+      - NO_PROXY=localhost,127.0.0.1,host.docker.internal
+      - no_proxy=localhost,127.0.0.1,host.docker.internal
+    volumes:
+      - /docker-data/jfs-ol/openhands/data:/home/openhands/.openhands
+      - /docker-data/jfs-ol/openhands/projects:/projects
+    expose:
+      - "8002"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1:8002/ || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+    networks: [svcnet]
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "5m"
+        max-file: "10"
+    deploy:
+      restart_policy:
+        condition: on-failure
+      update_config:
+        parallelism: 1
+        delay: 10s
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 512M
+
+  nginx:
+    image: nginx:alpine
+    container_name: openhands-nginx
+    ports:
+      - "8306:80"
+    volumes:
+      - /docker-data/openhands/nginx.conf:/etc/nginx/nginx.conf:ro
+    networks: [svcnet]
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "5m"
+        max-file: "10"
+    deploy:
+      labels:
+        - "traefik.enable=true"
+        - "traefik.http.routers.openhands.rule=Host(`openhands.tail176f80.ts.net`)"
+        - "traefik.http.services.openhands.loadbalancer.server.port=80"
+        - "traefik.http.routers.openhands.entrypoints=web"
+      restart_policy:
+        condition: on-failure
+      update_config:
+        parallelism: 1
+        delay: 10s
+      resources:
+        limits:
+          cpus: '0.25'
+          memory: 128M
+
+networks:
+  svcnet:
+    external: true

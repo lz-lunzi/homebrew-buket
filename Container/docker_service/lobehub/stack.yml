@@ -1,0 +1,216 @@
+# swarm 栈：lobehub（P3，2026-10-13 由 compose 迁入；默认钉 ubuntu 常驻（nodes/stack.sh lobehub deploy ubuntu））
+# 敏感值（KEY_VAULTS_SECRET/AUTH_SECRET/DATABASE_URL/POSTGRES_PASSWORD/JWKS_KEY/S3_*）在 stack.override.yml（gitignored）
+# 数据落位（恢复：searxng-settings.yml → /docker-data/jfs-ol/lobehub/；redis 仍 /docker-data/lobehub/）：
+#   redis = ubuntu 本地盘 /docker-data/lobehub/（热写例外）；searxng 配置/缓存 = jfs-ol /docker-data/jfs-ol/lobehub/；对象存储 = openlist u1 S3 bucket lobe → /ali/lobehub
+# ── PG 高可用（2026-10-24）：Spilo 官方镜像（Patroni + etcd3），同 buzz 栈模式，见 nodes/swarm.md「PG 高可用」──
+#   原 paradedb 镜像（pg_search BM25）不在 Spilo 里 → lobehub 改官方支持的 FTS_SEARCH_PROVIDER=pg_like（纯 ILIKE，
+#   无扩展，适合个人规模），BM25 索引与 pg_search 扩展迁移时剔除
+#   入口服务名仍是 postgresql（haproxy），应用 DSN 不变；迁移前备份 ubuntu /docker-data/backup-pg-20261024/lobehub-final-20261024.dump
+services:
+  pg-a:
+    stop_grace_period: 60s
+    image: ghcr.nju.edu.cn/zalando/spilo-17:4.0-p3
+    hostname: lobehub-pg-a
+    environment: &spilo_env
+      - SCOPE=lobehub
+      - PGVERSION=17
+      - ALLOW_NOSSL=true
+      - ETCD3_HOSTS='100.82.246.114:2379','100.100.36.90:2379','100.123.159.113:2379'
+      - 'SPILO_CONFIGURATION={"bootstrap":{"dcs":{"ttl":30,"loop_wait":10,"retry_timeout":10,"maximum_lag_on_failover":1048576,"postgresql":{"use_pg_rewind":true,"use_slots":true,"parameters":{"wal_keep_size":"256MB","max_connections":100}}}},"postgresql":{"parameters":{"shared_buffers":"128MB"}}}'
+    volumes:
+      - /docker-data/lobehub/pg-a:/home/postgres/pgdata
+    healthcheck: &spilo_hc
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8008/liveness"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 120s
+    networks: [svcnet]
+    logging: &log
+      driver: "json-file"
+      options:
+        max-size: "5m"
+        max-file: "10"
+    deploy:
+      placement:
+        constraints: [node.hostname == ubuntu]
+      update_config: &upd
+        parallelism: 1
+        delay: 10s
+      restart_policy: &rst
+        condition: on-failure
+      resources: &pgres
+        limits:
+          cpus: '1.0'
+          memory: 512M
+
+  pg-b:
+    stop_grace_period: 60s
+    image: ghcr.nju.edu.cn/zalando/spilo-17:4.0-p3
+    hostname: lobehub-pg-b
+    environment: *spilo_env
+    volumes:
+      - /var/lib/patroni/lobehub:/home/postgres/pgdata
+    healthcheck: *spilo_hc
+    networks: [svcnet]
+    logging: *log
+    deploy:
+      placement:
+        constraints: [node.hostname == ubuntu-home]
+      update_config: *upd
+      restart_policy: *rst
+      resources: *pgres
+
+  postgresql:
+    image: haproxy:3.0-alpine
+    configs:
+      - source: pg_haproxy
+        target: /usr/local/etc/haproxy/haproxy.cfg
+    environment:
+      - PG_A=lobehub_pg-a
+      - PG_B=lobehub_pg-b
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8404/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 10s
+    networks: [svcnet]
+    logging: *log
+    deploy:
+      replicas: 2
+      placement:
+        constraints: [node.labels.role == compute]
+        max_replicas_per_node: 1
+      update_config:
+        parallelism: 1
+        delay: 10s
+        order: start-first
+      restart_policy: *rst
+      resources:
+        limits:
+          cpus: '0.25'
+          memory: 64M
+
+  redis:
+    stop_grace_period: 15s
+    image: redis:7-alpine
+    container_name: lobehub-redis
+    command: ["redis-server", "--save", "60", "1000", "--appendonly", "yes"]
+    volumes:
+      - /docker-data/lobehub/redis:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 30s
+    networks: [svcnet]
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "5m"
+        max-file: "10"
+    deploy:
+      placement:
+        constraints: [node.hostname == ubuntu]
+      restart_policy:
+        condition: on-failure
+      update_config:
+        parallelism: 1
+        delay: 10s
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 256M
+
+
+  searxng:
+    image: searxng/searxng:latest
+    container_name: lobehub-searxng
+    environment:
+      - SEARXNG_SETTINGS_FILE=/etc/searxng/settings.yml
+    volumes:
+      - /docker-data/jfs-ol/lobehub/searxng-settings.yml:/etc/searxng/settings.yml:ro
+      - /docker-data/jfs-ol/lobehub/searxng/config:/etc/searxng
+      - /docker-data/jfs-ol/lobehub/searxng/cache:/var/cache/searxng
+    # 探针容器内实测 2026-10-24：wget 可用，/healthz 返回 200 OK
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "-T", "5", "http://127.0.0.1:8080/healthz"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    networks: [svcnet]
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "5m"
+        max-file: "10"
+    deploy:
+      restart_policy:
+        condition: on-failure
+      update_config:
+        parallelism: 1
+        delay: 10s
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 512M
+
+  lobehub:
+    image: lobehub/lobehub:latest
+    container_name: lobehub
+    ports:
+      - "8304:3210"
+    environment:
+      - APP_URL=https://lobehub.r9zbjcb.dpdns.org
+      - INTERNAL_APP_URL=http://localhost:3210
+      - S3_ENDPOINT=https://lobehub-s3.r9zbjcb.dpdns.org  # openlist u1 :5246 via cloudflared
+      - S3_BUCKET=lobe
+      - S3_ENABLE_PATH_STYLE=1
+      - S3_ACCESS_KEY=zerofs-u1
+      - S3_ACCESS_KEY_ID=zerofs-u1
+      - S3_SET_ACL=0
+      - SEARXNG_URL=http://searxng:8080
+      - REDIS_URL=redis://redis:6379
+      - REDIS_PREFIX=lobechat
+      - REDIS_TLS=0
+      - AUTH_ALLOWED_EMAILS=[REDACTED — 见 stack.override.yml]   # 登录白名单属个人隐私，真实值在 gitignored 凭证层
+      - ENABLE_OIDC=1
+      - LLM_VISION_IMAGE_USE_BASE64=1
+      # Spilo 无 pg_search：官方 pg_like 后端（v2.2.20 文档 self-hosting/advanced/full-text-search）
+      - FTS_SEARCH_PROVIDER=pg_like
+    healthcheck:
+      test: ["CMD-SHELL", "node -e \"fetch('http://127.0.0.1:3210/api/v1/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))\""]
+      interval: 30s
+      timeout: 10s
+      retries: 10
+      start_period: 180s
+    networks: [svcnet]
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "5m"
+        max-file: "10"
+    deploy:
+      placement:
+        constraints:
+          - node.labels.tier == primary
+      restart_policy:
+        condition: on-failure
+      update_config:
+        parallelism: 1
+        delay: 10s
+      resources:
+        limits:
+          cpus: '2.0'
+          memory: 1G
+
+networks:
+  svcnet:
+    external: true
+
+configs:
+  pg_haproxy:
+    file: ../nodes/pg-haproxy.cfg

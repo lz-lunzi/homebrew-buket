@@ -1,0 +1,42 @@
+# Orca 私有化 Server — headless serve
+# 公网: https://orca.r9zbjcb.dpdns.org (Basic Auth via shared-nginx, admin / cs-sk-…)
+# orca serve 监听容器内 6768，shared-nginx 反代 + Basic Auth + WebSocket upgrade
+# 加入 proxy-net 网络，shared-nginx 通过容器名 orca:6768 访问
+
+services:
+  orca:
+    image: orca-serve:1.4.188
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: orca
+    restart: "no"
+    command: ["--pairing-address", "https://orca.r9zbjcb.dpdns.org"]
+    expose:
+      - "6768"
+    volumes:
+      # 数据走 JuiceFS→S3 阿里云盘（/docker-data/jfs-ol，juicefs-ubuntu 栈）
+        - /docker-data/jfs-ol/orca/data:/home/orca/.config
+    ipc: host
+    # Electron/Chromium 需要的 capabilities
+    cap_add:
+      - SYS_ADMIN
+    security_opt:
+      - seccomp:unconfined
+    healthcheck:
+      test: ["CMD", "bash", "-c", "curl -sf http://127.0.0.1:6768 || exit 0"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    networks:
+      - proxy-net
+    deploy:
+      resources:
+        limits:
+          cpus: '2.0'
+          memory: 512M
+
+networks:
+  proxy-net:
+    external: true
+    name: proxy-net
