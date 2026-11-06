@@ -12,6 +12,9 @@ cask "multipass" do
     strategy :github_latest
   end
 
+  deprecate! date: "2026-11-06", because: "moved to homebrew/cask", replacement_cask: "multipass"
+  disable! date: "2027-11-06", because: "moved to homebrew/cask", replacement_cask: "multipass"
+
   depends_on macos: :sonoma
 
   pkg "multipass-#{version}+mac-Darwin.pkg"
