@@ -10,7 +10,7 @@
 file, kind, name, dep_date, dis_date = ARGV
 abort "usage: add_retire.rb <file> <formula|cask> <name> <deprecate_date> <disable_date>" unless file && kind && name && dep_date && dis_date
 
-source = File.read(file)
+source = File.read(file, encoding: "UTF-8")
 if source.match?(/^\s*(deprecate!|disable!)\s/)
   warn "#{file}: already has deprecate!/disable!, skipping"
   exit 0

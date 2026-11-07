@@ -9,6 +9,9 @@ class Jcode < Formula
     strategy :github_latest
   end
 
+  deprecate! date: "2026-11-06", because: "moved to homebrew/core", replacement_formula: "jcode"
+  disable! date: "2027-11-06", because: "moved to homebrew/core", replacement_formula: "jcode"
+
   on_macos do
     on_arm do
       url "https://github.com/1jehuang/jcode/releases/download/v0.99.1/jcode-macos-aarch64.tar.gz"

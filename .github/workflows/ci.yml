@@ -227,6 +227,10 @@ jobs:
                 echo "  $name: intentionally newer than official, skip retirement"
                 return 0
                 ;;
+              cask:hifox|formula:hifox)  # 上游仅自有 CDN 分发，无 GitHub releases、无官方收录；本 tap 唯一分发渠道
+                echo "  $name: self-maintained, official never carries it, skip retirement"
+                return 0
+                ;;
             esac
             local url="$API_BASE/$kind/$name.json"
             local code

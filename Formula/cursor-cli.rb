@@ -1,7 +1,7 @@
 class CursorCli < Formula
   desc "Command-line agent for Cursor"
   homepage "https://cursor.com/"
-  version "2026.10.22-27dcf5f"
+  version "2026.11.05-86047df"
   license :cannot_represent
 
   # The official install script pins the lab version inside its download URL.
@@ -18,20 +18,20 @@ class CursorCli < Formula
   # Intel Mac 与官方 cask 重复，交由 homebrew/cask/cursor-cli）。
   on_macos do
     on_arm do
-      url "https://downloads.cursor.com/lab/2026.10.22-27dcf5f/darwin/arm64/agent-cli-package.tar.gz"
-      sha256 "2f5b0a3dd5fb951cecffac813867d8a08d810e59837d59fd5f12d69b922398d7"
+      url "https://downloads.cursor.com/lab/2026.11.05-86047df/darwin/arm64/agent-cli-package.tar.gz"
+      sha256 "67847e47e3ebd32b64c3fb4e6f36d475f1971b76e033b0ed6c9e01a3c1b440d7"
     end
   end
 
   on_linux do
     on_intel do
-      url "https://downloads.cursor.com/lab/2026.10.22-27dcf5f/linux/x64/agent-cli-package.tar.gz"
-      sha256 "85296944e4600a83c4b764f578d1502bf9c416db200d33a593e8f3ecabfdc294"
+      url "https://downloads.cursor.com/lab/2026.11.05-86047df/linux/x64/agent-cli-package.tar.gz"
+      sha256 "170b77786cbf4c93064d64fff12b71a178b968730561c64afc2e8e752535442e"
     end
 
     on_arm do
-      url "https://downloads.cursor.com/lab/2026.10.22-27dcf5f/linux/arm64/agent-cli-package.tar.gz"
-      sha256 "22a36df9720830668ccd4d707e5190204ab9c8a0efb2f068cc914895f804d3ec"
+      url "https://downloads.cursor.com/lab/2026.11.05-86047df/linux/arm64/agent-cli-package.tar.gz"
+      sha256 "131554bfdbf683d8ebfef83a2bb46ac4e5d060f198711040b07ed063c2471871"
     end
   end
 
