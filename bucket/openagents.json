@@ -1,0 +1,78 @@
+{
+    "version": "1.1.12",
+    "description": "OpenAgents Launcher — 把本机 AI Agent 接入共享工作区的桌面应用",
+    "homepage": "https://openagents.org/",
+    "license": "Apache-2.0",
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/openagents-org/openagents/releases/download/launcher-v1.1.12/OpenAgents-1.1.12-win-x64.exe#/dl.7z",
+            "hash": "76be2ad90b213efac545f9de60eb8281b1ea7ec4c7f88b6be91b99ef2fc49598",
+            "pre_install": [
+                "Expand-7zipArchive \"$dir\\`$PLUGINSDIR\\app-64.7z\" \"$dir\"",
+                "Remove-Item \"$dir\\`$*\", \"$dir\\Uninstall*\" -Force -Recurse"
+            ]
+        }
+    },
+    "bin": "OpenAgents.exe",
+    "shortcuts": [
+        [
+            "OpenAgents.exe",
+            "OpenAgents"
+        ]
+    ],
+    "installer": {
+        "script": [
+            "$links = @(@{ Path = (Join-Path $env:APPDATA 'OpenAgents'); Target = (Join-Path $persist_dir 'appdata') }, @{ Path = (Join-Path $env:USERPROFILE '.openagents'); Target = (Join-Path $persist_dir 'home') })",
+            "foreach ($link in $links) {",
+            "    ensure $link.Target | Out-Null",
+            "    $item = Get-Item -Path $link.Path -ErrorAction SilentlyContinue",
+            "    if ($item) {",
+            "        if ($item.LinkType -eq 'Junction') { Remove-Item -Path $link.Path -Force -ErrorAction SilentlyContinue }",
+            "        else {",
+            "            Get-ChildItem -Path $link.Path -Force | Move-Item -Destination $link.Target -Force -ErrorAction SilentlyContinue",
+            "            Remove-Item -Path $link.Path -Force -Recurse -ErrorAction SilentlyContinue",
+            "        }",
+            "    }",
+            "    New-Item -Path $link.Path -ItemType Junction -Target $link.Target -Force | Out-Null",
+            "}"
+        ]
+    },
+    "uninstaller": {
+        "script": [
+            "foreach ($p in @((Join-Path $env:APPDATA 'OpenAgents'), (Join-Path $env:USERPROFILE '.openagents'))) {",
+            "    $item = Get-Item -Path $p -ErrorAction SilentlyContinue",
+            "    if ($item -and $item.LinkType -eq 'Junction') { Remove-Item -Path $p -Force -ErrorAction SilentlyContinue }",
+            "}"
+        ]
+    },
+    "checkver": {
+        "url": "https://api.github.com/repos/openagents-org/openagents/releases/latest",
+        "jsonpath": "$.tag_name",
+        "regex": "launcher-v([\\d.]+)"
+    },
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/openagents-org/openagents/releases/download/launcher-v$version/OpenAgents-$version-win-x64.exe#/dl.7z"
+            }
+        }
+    },
+    "notes": [
+        "OpenAgents Launcher 已安装（electron-builder NSIS 强解便携版）。",
+        "",
+        "  - 桌面应用：OpenAgents.exe；CLI / 无头连接用官方 agn（install.ps1）。",
+        "  - 上游 release：https://github.com/openagents-org/openagents/releases/tag/launcher-v1.1.12",
+        "  - 安装包为 NSIS，用 #/dl.7z 强解出 app-64.7z，不运行安装器、无需管理员。",
+        "  - 版本来自 GitHub release tag（launcher-v*），哈希取自 GitHub release",
+        "    资产的官方 sha256 digest，不下载安装包计算。",
+        "",
+        "持久化（卸载零残留）：installer 把 %APPDATA%\\OpenAgents 与",
+        "%USERPROFILE%\\.openagents 建成指向 Scoop persist 的 Junction，",
+        "已有数据会先迁移；uninstaller 拆链接。~/.openagents 同时是官方 agn CLI",
+        "的数据目录，若同机还装了官方 CLI 请勿混装。",
+        "",
+        "请勿使用应用内自动更新，统一用 scoop update openagents 升级。",
+        "卸载：scoop uninstall openagents",
+        "官网：https://openagents.org/"
+    ]
+}

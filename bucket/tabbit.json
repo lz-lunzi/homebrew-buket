@@ -11,10 +11,10 @@
     },
     "installer": {
         "script": [
-            "Get-ChildItem "$dir" -Filter '*.7z' | Rename-Item -NewName 'payload.7z'",
-            "expand-7zipArchive "$dir\payload.7z" "$dir\extract"",
-            "Get-ChildItem "$dir\extract\Chrome-bin" | Move-Item -Destination "$dir" -Force",
-            "Remove-Item "$dir\extract", "$dir\payload.7z" -Recurse -Force"
+            "Get-ChildItem \"$dir\" -Filter '*.7z' | Rename-Item -NewName 'payload.7z'",
+            "expand-7zipArchive \"$dir\\payload.7z\" \"$dir\\extract\"",
+            "Get-ChildItem \"$dir\\extract\\Chrome-bin\" | Move-Item -Destination \"$dir\" -Force",
+            "Remove-Item \"$dir\\extract\", \"$dir\\payload.7z\" -Recurse -Force"
         ]
     },
     "bin": "Tabbit.exe",

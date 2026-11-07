@@ -1,0 +1,45 @@
+{
+    "version": "0.4.495",
+    "description": "HiFox — 多人与多 Agent 的协作平台桌面端（Windows 客户端）",
+    "homepage": "https://hifox.com/",
+    "license": "Freeware",
+    "architecture": {
+        "64bit": {
+            "url": "https://file-assets.hifox.com/download/HiFox-windows-x64-latest.zip"
+        }
+    },
+    "installer": {
+        "script": [
+            "$setup = Get-ChildItem -Path $dir -Filter 'HiFox-*-setup.exe' | Select-Object -First 1",
+            "if (!$setup) { throw 'HiFox setup.exe not found in the downloaded zip' }",
+            "Start-Process -FilePath $setup.FullName -ArgumentList \"/S\", \"/D=$dir\" -Wait",
+            "Remove-Item -Path $setup.FullName -Force"
+        ]
+    },
+    "bin": "HiFox.exe",
+    "shortcuts": [
+        [
+            "HiFox.exe",
+            "HiFox"
+        ]
+    ],
+    "notes": [
+        "HiFox 桌面端已安装（Windows x64）。",
+        "",
+        "  - 官方 zip（HiFox-windows-x64-latest.zip）只含 HiFox-<version>-setup.exe，",
+        "    由 installer 脚本以 NSIS 静默参数 /S /D=$dir 展开到 Scoop 目录后删除安装包。",
+        "  - 上游只有自有 CDN（file-assets.hifox.com），没有 GitHub release、latest.yml、",
+        "    SHASUMS 或下载页校验值；OSS 响应头 ETag 是 multipart（带 -53 后缀）、",
+        "    只有 CRC64，Scoop 无法使用。按 AGENTS「禁止下载算哈希」规则不带 hash，",
+        "    Scoop 安装时会提示无校验值（同仓库 autonomous-coding.json）。",
+        "  - 版本取自官方 zip 中央目录里的 HiFox-<version>-setup.exe / -arm64.dmg，",
+        "    与 mac cask、Linux formula 同源，统一由 homebrew/scripts/update_hifox.rb bump；",
+        "    URL 为 unversioned latest，installer 用通配符匹配 setup.exe，版本变化不失效。",
+        "  - bin/shortcuts 假定应用主程序为 HiFox.exe（productName=HiFox）；",
+        "    按仓库规则未下载安装包解包核实，如实际不同请改这两处。",
+        "  - 应用内自带 updater，请勿混用 scoop update 抢版本；NSIS 会在 HKCU 写卸载项，",
+        "    非完全便携，卸载后可用 scoop uninstall 清目录。",
+        "",
+        "官网：https://hifox.com/  web 端：https://app.hifox.com"
+    ]
+}

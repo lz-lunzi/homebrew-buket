@@ -102,4 +102,23 @@ else
   puts "Formula: already up to date."
 end
 
+# ---- scoop manifest: version only ----
+# Windows 侧只有 unversioned latest.zip，且上游不发布任何校验值；按仓库
+# 「禁止下载算哈希」规则 manifest 不带 hash。这里只同步 version 字段，
+# installer.script 用通配符匹配 setup.exe，版本变化不需要改脚本。
+scoop_file = File.expand_path("../bucket/hifox.json", File.dirname(formula_file))
+if File.exist?(scoop_file)
+  scoop = File.read(scoop_file)
+  cur = scoop.match(/"version"\s*:\s*"([^"]+)"/)&.[](1)
+  puts "Scoop: current #{cur || "(none)"}"
+  if cur != version
+    scoop.sub!(/"version"\s*:\s*"[^"]+"/, "\"version\": \"#{version}\"")
+    File.write(scoop_file, scoop)
+    changed = true
+    puts "Scoop: updated to #{version}"
+  else
+    puts "Scoop: already up to date."
+  end
+end
+
 exit changed ? 0 : 0
