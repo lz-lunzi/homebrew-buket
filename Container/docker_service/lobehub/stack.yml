@@ -159,10 +159,11 @@ services:
           memory: 512M
 
   lobehub:
-    image: lobehub/lobehub:latest
+    image: lobehub/lobehub:2.3.2
     container_name: lobehub
-    ports:
-      - "8304:3210"
+    # 2026-11-08: 去掉 ingress 端口发布。ubuntu 节点残留旧 ingress 网络（与 Leader 的
+    # bqhfkcfxh2ut... 不一致），发布端口会让容器报 "network ... not found" 卡在 Created；
+    # 公网入口 cloudflared 走 svcnet DNS http://lobehub:3210，无需宿主 8304 端口。
     environment:
       - APP_URL=https://lobehub.r9zbjcb.dpdns.org
       - INTERNAL_APP_URL=http://localhost:3210
