@@ -1,0 +1,75 @@
+{
+    "version": "0.1.128",
+    "description": "Cindy — 开源、开箱即用的 AI Agent（中国大陆版），跨设备任务、文件、模型与内置远程桌面",
+    "homepage": "https://cindy.cn/",
+    "license": "Apache-2.0",
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/makecindy/cindy/releases/download/v0.1.128/cindy-0.1.128-win32-x64-cn.exe#/dl.7z",
+            "hash": "8300805b6ac9a6a98b7ea1eb936aa8022d8423f0604315e63d1f7f18367b23ee",
+            "pre_install": [
+                "Expand-7zipArchive \"$dir\\`$PLUGINSDIR\\app-64.7z\" \"$dir\"",
+                "Remove-Item \"$dir\\`$*\", \"$dir\\Uninstall*\" -Force -Recurse"
+            ]
+        }
+    },
+    "installer": {
+        "script": [
+            "ensure \"$persist_dir\" | Out-Null",
+            "$targetPath = \"$env:APPDATA\\Cindy\"",
+            "$linkType = (Get-Item -Path $targetPath -ErrorAction SilentlyContinue).LinkType",
+            "if (Test-Path $targetPath) {",
+            "    if ($linkType -eq 'Junction') {",
+            "        Remove-Item -Path $targetPath -Force",
+            "    } else {",
+            "        Get-ChildItem -Path $targetPath -Force | Move-Item -Destination $persist_dir -Force",
+            "        Remove-Item -Path $targetPath -Force -Recurse",
+            "    }",
+            "}",
+            "New-Item \"$env:APPDATA\\Cindy\" -ItemType Junction -Target \"$persist_dir\" | Out-Null"
+        ]
+    },
+    "uninstaller": {
+        "script": "Remove-Item \"$env:APPDATA\\Cindy\" -Recurse -Force -ErrorAction 'SilentlyContinue'"
+    },
+    "bin": "Cindy.exe",
+    "shortcuts": [
+        [
+            "Cindy.exe",
+            "Cindy"
+        ]
+    ],
+    "checkver": {
+        "url": "https://hotfix.cindy.com.cn/cindy/manifest-win32-x64.json",
+        "jsonpath": "$.app.version",
+        "regex": "([\\d.]+)"
+    },
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/makecindy/cindy/releases/download/v$version/cindy-$version-win32-x64-cn.exe#/dl.7z"
+            }
+        },
+        "hash": {
+            "url": "https://hotfix.cindy.com.cn/cindy/manifest-win32-x64.json",
+            "mode": "json",
+            "jp": "$.app.installer.sha256"
+        }
+    },
+    "notes": [
+        "Cindy 已安装（中国大陆 cn 构建，来自 https://cindy.cn/）。",
+        "",
+        "上游是 electron-builder NSIS 安装包，用 #/dl.7z 强解出 app-64.7z，",
+        "不运行 NSIS 安装器，无需管理员权限，也不会写安装器的卸载项/服务。",
+        "",
+        "配置与数据：installer 脚本把 %APPDATA%\\Cindy 建为指向 Scoop persist",
+        "目录的 Junction（已有数据会先迁移）。若同机还装了官方 NSIS 版，",
+        "两者共用该目录，请勿混装。",
+        "",
+        "版本与哈希来自官方 CDN manifest（manifest-win32-x64.json 的 app.version",
+        "与 app.installer.sha256），不下载安装包计算。",
+        "",
+        "更新：scoop update cindy",
+        "卸载：scoop uninstall cindy"
+    ]
+}
