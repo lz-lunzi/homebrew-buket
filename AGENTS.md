@@ -74,6 +74,27 @@ brew install --cask <cask>
 公式/cask 里不要依赖其他第三方 tap（例如 `hudochenkov/sshpass`、`xiaomiku01/tap`）；
 官方已有（如 `homebrew/core/sshpass`）就直接交给官方，不要在本仓重复。
 
+## 推送前强制安全检查（防凭证泄漏）
+
+`git push` 前自动跑敏感信息扫描，命中即**终止推送**（fail-closed）。
+
+- **主闸**：`bash scripts/install-hooks.sh` 把 `core.hooksPath` 指向 `.githooks/`，之后每次 `git push` 自动触发 `.githooks/pre-push` → `python3 scripts/secret_scan.py --hook`。`core.hooksPath` 是本机 `.git/config` 配置、不随 clone 分发，**每新 clone 一份都要跑一次**（写绝对路径，仓库整体移动后重跑）。
+- **扫描范围**：stdin 里所有待更新 refs 推出去的**每一个 commit** 的新增行与新增文件名（逐 commit 取 diff，不是只看最终 tree —— 中间提交加过又删掉的密钥同样会外泄）。
+- **规则**（`scripts/secret_scan.py`，纯标准库、无第三方依赖）：凭证类文件名（`stack.override.yml`/`htpasswd`/`.pem`/`.key`/`.env`/`.token`/`sentinel.conf`/`credentials.json`/`daemon-keypair.json`/`*.bak` 等）；内部 token 前缀（`ovgm_`/`ovgw_`/`ovr-`/`sk-`/`ghp_`/`AKIA`/`cpk-`/`cs-sk-`）；非赋值形态（`sshpass -p`、`requirepass "..."`、bcrypt/apr1/`{SHA}` 哈希、私钥 PEM 头、`Authorization: Basic`、JWT、URL 内嵌 `://user:pass@`）；敏感 `KEY/SECRET/TOKEN/PASSWORD=<非空值>`；中文「密码/管理密码/数据库密码：`值`」。规则只用形态、**不写入任何真实凭证值**，命中内容脱敏打印。
+- **失败即拦截**：扫描器缺失、无 `python3`、脚本异常、发现凭证 —— 任意非零退出都让 `git push` 中止，不会因「检查跑不起来」而放行。
+- **被拦截后**：真实值迁到 gitignored `<service>/stack.override.yml`（主 `stack.yml` 只留空 `KEY=`）、文档改 `[REDACTED — 见 gitignored 凭证层]`、脚本 `sshpass -p` 改 `sshpass -e`（`SSHPASS`）、运行时生成配置 `git rm --cached` + `.gitignore`；修完重新提交再 push。
+- **本地自检**：`python3 scripts/secret_scan.py --all`（扫全部 tracked 文件）/ `--range A..B` / `--staged`。改规则前后都要跑 `--all` 与规则自测，确保零误报且各规则仍能检出。
+
+### 绕过口与服务端兜底（强制 ≠ 不可绕过）
+
+| 绕过方式 | 处理 |
+|---|---|
+| `git push --no-verify`、`git -c core.hooksPath=… push` | 明令禁止；`source scripts/git-push-guard.sh` 包装 `git` 拦截这两类写法（只约束当前 shell，`command git` 仍可绕） |
+| `GIT_CONFIG_COUNT/GIT_CONFIG_KEY_*` 注入 hooksPath | 客户端 hook 无解，只能靠服务端 |
+| **CI 里的自动 push**（`ci.yml` 的 `update`/`retire` 等 job 直接 `git push`，容器里没有 `core.hooksPath`） | 客户端 hook 完全不覆盖；需在服务端兜底：加一个跑 `python3 scripts/secret_scan.py --all` 的 job + 分支保护。**尚未接入** |
+
+> 注意：`ci.yml` 的 `on.push.paths` / `on.pull_request.paths` 只列了 `Formula/**`、`Casks/**`、`bucket/**`、`scripts/**` 等，**不含 `Container/**`** —— 所以 Container 侧改动连 CI 都不会触发。要真正拦住服务端泄漏，除加扫描 job 外还得放开这些路径或另建一个不带 `paths` 过滤的 workflow。
+
 ## 路径约定
 
 - Scoop workflow 引用 `scoop/scripts/*.ps1`

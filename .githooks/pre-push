@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# pre-push：推送前强制敏感信息检查。
+#
+# 由 scripts/install-hooks.sh 设置 `core.hooksPath` 后，每次 `git push` 自动触发。
+# git 从 stdin 传入待更新的 refs，每行：
+#   <local ref> <local sha> <remote ref> <remote sha>
+#
+# 设计是 fail-closed：扫描器缺失、python3 缺失、扫描器异常、发现凭证 —— 任意
+# 一种都返回非零，git push 立即中止。绝不因为「检查跑不起来」而放行。
+#
+# 绕过方式 `git push --no-verify`（或 `git -c core.hooksPath=... push`）不会执行
+# 本脚本；需要拦截时 source scripts/git-push-guard.sh。CI 里的自动 push 也不经过
+# 客户端 hook，服务端兜底见 AGENTS.md「推送前强制安全检查」。
+
+set -euo pipefail
+
+ROOT="$(git rev-parse --show-toplevel 2>/dev/null || true)"
+if [ -z "$ROOT" ]; then
+  echo '[pre-push] ❌ 无法确定仓库根目录，拒绝推送' >&2
+  exit 1
+fi
+
+SCANNER="$ROOT/scripts/secret_scan.py"
+if [ ! -f "$SCANNER" ]; then
+  echo "[pre-push] ❌ 扫描器缺失：$SCANNER（拒绝推送，请先恢复该文件）" >&2
+  exit 1
+fi
+if ! command -v python3 >/dev/null 2>&1; then
+  echo '[pre-push] ❌ 未找到 python3，无法执行检查（拒绝推送）' >&2
+  exit 1
+fi
+
+# 退出码 0=通过 / 1=发现凭证 / 2=扫描器内部错误；后两者都会被 set -e 带出。
+python3 "$SCANNER" --hook
