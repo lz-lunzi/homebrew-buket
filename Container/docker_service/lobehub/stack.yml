@@ -166,6 +166,7 @@ services:
     # 公网入口 cloudflared 走 svcnet DNS http://lobehub:3210，无需宿主 8304 端口。
     environment:
       - APP_URL=https://lobehub.r9zbjcb.dpdns.org
+      - OPENAI_PROXY_URL=https://magpie.r9zbjcb.dpdns.org/v1
       - INTERNAL_APP_URL=http://localhost:3210
       - S3_ENDPOINT=https://lobehub-s3.r9zbjcb.dpdns.org  # openlist u1 :5246 via cloudflared
       - S3_BUCKET=lobe
