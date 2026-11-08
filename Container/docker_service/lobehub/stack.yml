@@ -15,7 +15,7 @@ services:
       - SCOPE=lobehub
       - PGVERSION=17
       - ALLOW_NOSSL=true
-      - ETCD3_HOSTS='100.82.246.114:2379','100.100.36.90:2379','100.123.159.113:2379'
+      - ETCD3_HOSTS='100.82.246.114:2379','100.100.36.90:2379'
       - 'SPILO_CONFIGURATION={"bootstrap":{"dcs":{"ttl":30,"loop_wait":10,"retry_timeout":10,"maximum_lag_on_failover":1048576,"postgresql":{"use_pg_rewind":true,"use_slots":true,"parameters":{"wal_keep_size":"256MB","max_connections":100}}}},"postgresql":{"parameters":{"shared_buffers":"128MB"}}}'
     volumes:
       - /docker-data/lobehub/pg-a:/home/postgres/pgdata
