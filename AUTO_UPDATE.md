@@ -1,14 +1,15 @@
 # 自动更新说明
 
-## 使用的 Homebrew 命令
+## 版本检测与更新机制
 
-本仓库逐个 formula/cask 调用官方命令检测并更新版本：
+`update` job 跑 `python3 scripts/bump_packages.py`：一次 `brew livecheck --json` 拿到全部包的最新版本，再逐个改文件。**GitHub release 分发的包零配置自动更新**（见下节），其余才回退到官方命令：
 
-| 命令 | 用途 |
+| 机制 | 用途 |
 |--------|------|
-| `setup-homebrew` (Action) | 安装和配置 Homebrew 环境 |
-| `brew bump-formula-pr --write-only` | 检测并更新单个 Formula 版本 |
-| `brew bump-cask-pr --write-only` | 检测并更新单个 Cask 版本 |
+| `python3 scripts/bump_packages.py` | 批量 livecheck + 通用 GitHub release 更新（主路径） |
+| `brew bump-formula-pr --write-only` | 回退：非 GitHub / 无 digest 的单个 Formula |
+| `brew bump-cask-pr --write-only` | 回退：非 GitHub / 无 digest 的单个 Cask |
+| `ruby homebrew/scripts/update_multiarch.rb` 及 `update_*.rb` | 多架构二进制、CDN / yml feed 等专属更新 |
 
 WorkBuddy Linux：图标按 deb 中的原始尺寸目录安装；formula 修复经 `git push`、`brew update` 生效，再运行 `brew install --formula lz-lunzi/buket/workbuddy`，不直接覆盖本机 tap。
 
@@ -24,10 +25,25 @@ WorkBuddy Linux：图标按 deb 中的原始尺寸目录安装；formula 修复�
 
 - **更新流程**：
   1. 设置 Homebrew 环境 (`setup-homebrew`)
-  2. 逐个调用 `brew bump-formula-pr` / `brew bump-cask-pr` 检测并更新
+  2. 跑 `python3 scripts/bump_packages.py`：批量 livecheck，GitHub release 包走通用引擎，其余回退 `brew bump-*-pr`
+  3. 跑 `ruby homebrew/scripts/update_multiarch.rb` 与各 `update_*.rb` 专属脚本
+  4. `git add -A` + 提交 + push
 
 - **前置条件**：
   - 需要配置 `HOMEBREW_GITHUB_API_TOKEN` Secret（需要比默认 `GITHUB_TOKEN` 更高权限的 Personal Access Token，用于创建 PR）
+
+### 通用 GitHub release 更新（零配置）
+
+`scripts/bump_packages.py` 对**所有** GitHub release 分发的 formula/cask 自动生效，无需白名单、无需逐包登记：
+
+- 从文件里任意 `github.com/owner/repo` 的 url / homepage 推断仓库；
+- 从现有 `.../releases/download/<tag>/` 提取 tag 模板（兼容 `v#{version}`、`#{version}`、硬编码版本号），再依次试 `v<version>` / `<version>` / 最近 releases 定位对应发布；
+- 校验值一律取 GitHub Release API 每个 asset 的 **`digest: sha256:...`** 字段 —— 官方值、零下载，符合 AGENTS「校验值获取（禁止下载算哈希）」，不再依赖 SHA256SUMS 文件或本地计算；
+- 自动改 `version`、渲染 url 里的版本号（**保留 `#{version}` 插值模板**，只替换硬编码旧版本号）、把每个 64 位 `sha256` 行按就近 url 换成对应资产的 digest；
+- 天然覆盖 `on_arm`/`on_intel` 分架构 cask、嵌套 `on_macos`/`on_linux` 块、`sha256 :no_check`（只改 version + url，不查 API）、以及普通单资产包；
+- 找不到 repo / release / digest 时**不写文件**，回退 `brew bump-*-pr`；仍失败则打印 FAILED。
+
+> 仍按各自机制处理的例外：`version { ... }` 哈希形式 cask（无单一 version 行）、多架构二进制 formula（`update_multiarch.rb`）、Virtualenv formula、CDN / yml feed 分发（专属 `update_*.rb`）。
 
 ### 支持的自动更新
 
@@ -52,13 +68,14 @@ ai-gateway、codebuddy-cn、flclash、github-store、nyro、otty、quotio、skil
 当自动更新无法工作时：
 
 1. 从官网或 GitHub releases 获取最新版本号
-2. 更新对应的 `.rb` 文件中的 `version` 字段
-3. 获取下载文件的 SHA256（如果需要）
+2. 更新 `.rb` 的 `version` 与 url 里的版本号（保留 `#{version}` 模板）
+3. 校验值从官方 release API / 元数据获取（**禁止下载安装包到本地算哈希**，见 AGENTS「校验值获取」）
 4. 提交并推送到 GitHub
 
 ```bash
-# 获取 SHA256 示例
-curl -sL <download-url> | shasum -a 256
+# 官方 release API 每个 asset 直接带 digest 字段（零下载）
+curl -s https://api.github.com/repos/<owner>/<repo>/releases/tags/v<version> \
+  | jq -r '.assets[] | "\(.name)  \(.digest)"'
 ```
 
 ### 用户更新方式

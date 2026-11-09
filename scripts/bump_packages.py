@@ -6,28 +6,40 @@ one `brew livecheck --json` call returns every package's current/latest version,
 so we avoid ~100 sequential livecheck invocations (each ~3-17s) and the
 awk/sed text-parsing that broke on ANSI escapes.
 
+Generic GitHub release bumping (zero per-package config):
+  * derive owner/repo from any `github.com/...` url or homepage in the file
+  * locate the release matching the new version (tag template from the existing
+    `.../releases/download/<tag>/` url, then `v<version>` / `<version>`, then a
+    scan of recent releases)
+  * read each asset's **official sha256 from the GitHub Release API `digest`
+    field** — no artifact is ever downloaded, per AGENTS「校验值获取（禁止下载算哈希）」
+  * render every url (`#{version}` interpolation *and* hard-coded old versions)
+  * pair each 64-hex `sha256` line with its nearest url line and replace it
+    with that asset's digest (handles `on_arm`/`on_intel`, nested
+    `on_macos`/`on_linux` blocks, and plain single-asset formulae/casks)
+  * casks with `sha256 :no_check` only need version+url rewritten — no API call
+
+Nothing here is a whitelist: any package whose urls point at GitHub releases is
+handled automatically. Non-GitHub packages, missing digests, or unpaired
+sha256 lines fall back to `brew bump-{formula,cask}-pr` (and report FAILED if
+that fails too). `version { ... }` hash-form casks are still skipped (no single
+version line to compare).
+
 Skips, in order:
   * files already marked `disable!` / `deprecate!` (retired)
   * multi-arch binary formulae (`on_macos do` / `on_linux do` blocks) — handled
     by update_multiarch.rb
   * Virtualenv formulae (resources must match the livecheck result)
-  * casks whose `version` line is a `version:` hash (arm/intel/linux split);
-    bump-cask-pr needs a single `--version`
+  * casks whose `version` line is a `version:` hash (arm/intel/linux split)
   * packages with no livecheck result or already at latest
-
-Casks with per-architecture sha256 (`on_arm` / `on_intel` blocks) cannot be
-rewritten by `brew bump-cask-pr` (it expects one sha256). Those listed in
-SHA256SUMS_CASKS are bumped from the upstream release's SHA256SUMS asset —
-official checksums only, never computed by downloading the artifact (AGENTS
-「校验值获取（禁止下载算哈希）」). Add an entry there when a split-arch cask
-ships a sums file; unknown split-arch casks still go through the generic path
-and report FAILED, which is the signal to add a config or a dedicated updater.
 """
 import json
+import os
 import re
 import subprocess
 import sys
 from pathlib import Path
+from urllib.parse import quote
 
 REPO = Path(__file__).resolve().parent.parent
 FORMULAE = REPO / "Formula"
@@ -38,22 +50,19 @@ MULTIARCH_RE = re.compile(r"^\s*on_(?:macos|linux)\s+do\b", re.MULTILINE)
 VIRTUALENV_RE = re.compile(r"^\s*Virtualenv\b", re.MULTILINE)
 CASK_VERSION_RE = re.compile(r'^\s*version\s+(?:"[^"]+"|\d[\w.]*|\{.*\})\s*$', re.MULTILINE)
 
-# Split-arch casks bumped from the upstream release's checksum asset.
-#   repo        GitHub owner/repo (for the releases API)
-#   tag_prefix  release tag prefix ("v0.9.3" -> "v")
-#   sums_asset  asset name holding the sha256 lines
-#   arch_files  cask block name -> filename template inside the sums file
-SHA256SUMS_CASKS = {
-    "flclash": {
-        "repo": "chen08209/FlClash",
-        "tag_prefix": "v",
-        "sums_asset": "SHA256SUMS",
-        "arch_files": {
-            "on_arm": "FlClash-{version}-macos-arm64.dmg",
-            "on_intel": "FlClash-{version}-macos-amd64.dmg",
-        },
-    },
-}
+GITHUB_REPO_RE = re.compile(r'github\.com[/:]([^\s"\'/]+)/([^\s"\'/#?]+)')
+DOWNLOAD_TAG_RE = re.compile(r'/releases/download/([^/"\']+)/')
+VERSION_LINE_RE = re.compile(r'^([ \t]*)version[ \t]+"([^"]+)"[ \t]*$')
+URL_LINE_RE = re.compile(r'^([ \t]*)url[ \t]+"([^"]+)"[ \t]*$')
+SHA256_LINE_RE = re.compile(r'^([ \t]*)sha256[ \t]+"([0-9a-fA-F]{64})"[ \t]*$')
+
+# A sha256 line and its url are adjacent in Homebrew DSL; cap the distance so
+# a stray line is never paired with an unrelated url.
+MAX_PAIR_DISTANCE = 10
+
+
+class DigestUnavailable(Exception):
+    """Raised when a sha256 line cannot be resolved to an official digest."""
 
 
 def sh(cmd, **kw):
@@ -107,6 +116,176 @@ def livecheck_all(kind, names):
     return out
 
 
+# ---------------------------------------------------------------------------
+# Generic GitHub release bumping
+# ---------------------------------------------------------------------------
+
+def github_repo(text):
+    m = GITHUB_REPO_RE.search(text)
+    if not m:
+        return None
+    return m.group(1) + "/" + re.sub(r"\.git$", "", m.group(2))
+
+
+def render_url(url, cur, version):
+    """Fully rendered url — used only to match a release asset's basename."""
+    out = url.replace("#{version}", version)
+    if cur and cur != version:
+        out = re.sub(r"(?<![\d.])" + re.escape(cur) + r"(?![\d.])",
+                     lambda _m: version, out)
+    return out
+
+
+def rewrite_url_line(url, cur, version):
+    """What to write back: keep `#{version}` interpolation templates intact
+    (brew resolves them), only replace hard-coded old version numbers."""
+    if "#{version}" in url:
+        return url
+    if cur and cur != version:
+        return re.sub(r"(?<![\d.])" + re.escape(cur) + r"(?![\d.])",
+                      lambda _m: version, url)
+    return url
+
+
+def api_get(url):
+    cmd = ["curl", "-sL", "--max-time", "30", "-H", "Accept: application/vnd.github+json"]
+    token = os.environ.get("GITHUB_TOKEN") or os.environ.get("HOMEBREW_GITHUB_API_TOKEN")
+    if token:
+        cmd += ["-H", "Authorization: Bearer " + token]
+    cmd.append(url)
+    r = sh(cmd)
+    if r.returncode != 0 or not r.stdout.strip():
+        return None
+    try:
+        return json.loads(r.stdout)
+    except json.JSONDecodeError:
+        return None
+
+
+def tag_candidates(text, cur, version):
+    tags = []
+    m = DOWNLOAD_TAG_RE.search(text)
+    if m:
+        tags.append(render_url(m.group(1), cur, version))
+    tags += ["v" + version, version]
+    seen, out = set(), []
+    for t in tags:
+        if t and t not in seen:
+            seen.add(t)
+            out.append(t)
+    return out
+
+
+def find_release(repo, cur, version, text):
+    base = "https://api.github.com/repos/" + repo
+    for tag in tag_candidates(text, cur, version):
+        d = api_get(base + "/releases/tags/" + quote(tag, safe=""))
+        if isinstance(d, dict) and d.get("assets"):
+            return d
+    rels = api_get(base + "/releases?per_page=30")
+    if isinstance(rels, list):
+        for rel in rels:
+            if version in (rel.get("tag_name") or ""):
+                return rel
+    return None
+
+
+def digest_map(release):
+    """GitHub Release API exposes `digest: sha256:...` per asset (no download)."""
+    out = {}
+    for a in release.get("assets", []):
+        d = a.get("digest") or ""
+        if d.startswith("sha256:"):
+            out[a.get("name", "")] = d[7:].lower()
+    return out
+
+
+def pair_sha_to_url(lines):
+    urls, shas = [], []
+    for i, line in enumerate(lines):
+        m = URL_LINE_RE.match(line)
+        if m:
+            urls.append((i, m.group(2)))
+        m = SHA256_LINE_RE.match(line)
+        if m:
+            shas.append((i, m.group(2)))
+    used, pairs = set(), []
+    for si, _ in shas:
+        best = None
+        for ui, _ in urls:
+            if ui in used:
+                continue
+            d = abs(ui - si)
+            if best is None or d < best[0]:
+                best = (d, ui)
+        if best and best[0] <= MAX_PAIR_DISTANCE:
+            used.add(best[1])
+            pairs.append((si, best[1]))
+        else:
+            pairs.append((si, None))
+    return pairs
+
+
+def rewrite_github(text, cur, version, digests):
+    """Pure text rewrite. Raises DigestUnavailable rather than writing a wrong hash."""
+    lines = text.split("\n")
+    out = list(lines)
+    rendered = {}
+
+    for i, line in enumerate(lines):
+        m = VERSION_LINE_RE.match(line)
+        if m:
+            out[i] = m.group(1) + 'version "' + version + '"'
+            break
+    else:
+        raise DigestUnavailable("未找到 version 行")
+
+    for i, line in enumerate(lines):
+        m = URL_LINE_RE.match(line)
+        if m:
+            u = m.group(2)
+            rendered[i] = render_url(u, cur, version)     # 匹配 release asset
+            nu = rewrite_url_line(u, cur, version)          # 写回：保留模板
+            if nu != u:
+                out[i] = line.replace(u, nu, 1)
+
+    for si, ui in pair_sha_to_url(lines):
+        if ui is None or ui not in rendered:
+            raise DigestUnavailable("sha256 行找不到就近 url")
+        base = rendered[ui].rsplit("/", 1)[-1].split("?")[0].split("#")[0]
+        d = digests.get(base)
+        if not d:
+            raise DigestUnavailable("release 缺资产 %s 的 sha256" % base)
+        m = SHA256_LINE_RE.match(lines[si])
+        out[si] = m.group(1) + 'sha256 "' + d + '"'
+
+    return "\n".join(out)
+
+
+def github_release_bump(path, cur, version):
+    """Bump one file from GitHub release metadata. False => let caller fall back."""
+    text = path.read_text()
+    repo = github_repo(text)
+    if not repo or "/releases/download/" not in text:
+        return False
+    pairs = pair_sha_to_url(text.split("\n"))
+    digests = {}
+    if pairs:
+        release = find_release(repo, cur, version, text)
+        if not release:
+            return False
+        digests = digest_map(release)
+    try:
+        new_text = rewrite_github(text, cur, version, digests)
+    except DigestUnavailable as e:
+        print(f"    (GitHub digest 不可用，回退: {e})", file=sys.stderr)
+        return False
+    if new_text == text:
+        return False
+    path.write_text(new_text)
+    return True
+
+
 def bump(kind, paths, latest_map):
     changed = []
     for path in sorted(paths):
@@ -114,13 +293,14 @@ def bump(kind, paths, latest_map):
         latest = latest_map.get(name)
         if not latest:
             continue
-        if kind == "formula":
-            cur = current_version_json(name)
-        else:
-            cur = cask_current_version(path)
+        cur = current_version_json(name) if kind == "formula" else cask_current_version(path)
         if not cur or cur == latest:
             continue
         print(f"  {name}: {cur} -> {latest}")
+        if github_release_bump(path, cur, latest):
+            print("    (GitHub release digest)")
+            changed.append(name)
+            continue
         cmd = ["brew", f"bump-{'formula' if kind == 'formula' else 'cask'}-pr",
                name, "--version", latest, "--write-only", "--no-fork", "--no-audit"]
         r = sh(cmd)
@@ -128,92 +308,6 @@ def bump(kind, paths, latest_map):
             print(f"    FAILED: {r.stderr.strip() or r.stdout.strip()}", file=sys.stderr)
             continue
         changed.append(name)
-    return changed
-
-
-def parse_sums(text):
-    """SHA256SUMS lines: '<64hex>  [./]<filename>' -> {filename: digest}."""
-    out = {}
-    for line in text.splitlines():
-        m = re.match(r"^\s*([0-9a-fA-F]{64})\s+(?:\./)?(\S+)\s*$", line)
-        if m:
-            out[m.group(2)] = m.group(1).lower()
-    return out
-
-
-def fetch_sums(cfg, version):
-    """Read the release's checksum asset via the GitHub API.
-
-    Direct `.../releases/download/...` URLs often 504 behind the proxy, while
-    api.github.com is reachable; the asset endpoint redirects to the same blob.
-    Only the small sums file is fetched — never the dmg/exe/AppImage itself.
-    """
-    tag = cfg["tag_prefix"] + version
-    base = "https://api.github.com/repos/" + cfg["repo"]
-    meta = sh(["curl", "-sL", "--max-time", "30", base + "/releases/tags/" + tag])
-    if meta.returncode != 0 or not meta.stdout.strip():
-        raise RuntimeError("release metadata 获取失败")
-    try:
-        assets = json.loads(meta.stdout).get("assets", [])
-    except (ValueError, AttributeError):
-        raise RuntimeError("release metadata 不是 JSON（可能被网关拦截）")
-    asset_id = next((a.get("id") for a in assets if a.get("name") == cfg["sums_asset"]), None)
-    if asset_id is None:
-        raise RuntimeError("release 无 %s 资产" % cfg["sums_asset"])
-    raw = sh(["curl", "-sL", "--max-time", "30", "-H", "Accept: application/octet-stream",
-              base + "/releases/assets/" + str(asset_id)])
-    if raw.returncode != 0 or "<html" in raw.stdout[:300].lower():
-        raise RuntimeError("%s 下载失败（网关/超时）" % cfg["sums_asset"])
-    sums = parse_sums(raw.stdout)
-    if not sums:
-        raise RuntimeError("%s 内容为空或格式不符" % cfg["sums_asset"])
-    return sums
-
-
-def rewrite_sums_cask(text, version, cfg, sums):
-    # [ \t] 而非 \s：\s 含换行，贪婪的 `\s*$` 会吃掉 version 行后的空行。
-    new_text, n = re.subn(
-        r'(?m)^([ \t]*)version[ \t]+"[^"]+"[ \t]*$',
-        lambda m: m.group(1) + 'version "' + version + '"',
-        text, count=1)
-    if n != 1:
-        raise RuntimeError("cask 未找到 version 行")
-    for block, tmpl in cfg["arch_files"].items():
-        fn = tmpl.format(version=version)
-        digest = sums.get(fn) or sums.get("./" + fn)
-        if not digest:
-            raise RuntimeError("SHA256SUMS 缺 " + fn)
-        pat = re.compile(r'(^[ \t]*' + re.escape(block) + r'[ \t]+do\b[\s\S]*?^[ \t]*end[ \t]*$)', re.M)
-        m = pat.search(new_text)
-        if not m:
-            raise RuntimeError("cask 缺 " + block + " 块")
-        new_block, k = re.subn(r'sha256\s+"[0-9a-fA-F]{64}"',
-                               'sha256 "' + digest + '"', m.group(1), count=1)
-        if k != 1:
-            raise RuntimeError(block + " 块内未找到 sha256")
-        new_text = new_text[:m.start()] + new_block + new_text[m.end():]
-    return new_text
-
-
-def bump_sums_casks(latest_map):
-    changed = []
-    for name, cfg in SHA256SUMS_CASKS.items():
-        latest = latest_map.get(name)
-        if not latest:
-            continue
-        path = CASKS / (name + ".rb")
-        if not path.exists():
-            continue
-        cur = cask_current_version(path)
-        if not cur or cur == latest:
-            continue
-        print(f"  {name}: {cur} -> {latest} (SHA256SUMS)")
-        try:
-            sums = fetch_sums(cfg, latest)
-            path.write_text(rewrite_sums_cask(path.read_text(), latest, cfg, sums))
-            changed.append(name)
-        except Exception as e:
-            print(f"    FAILED (SHA256SUMS): {e}", file=sys.stderr)
     return changed
 
 
@@ -229,24 +323,21 @@ def candidates(kind):
             continue
         m = CASK_VERSION_RE.search(text) if kind == "cask" else None
         if m and m.group(0).lstrip().startswith("version {"):
-            continue  # arm/intel/linux split hash; bump-cask-pr needs a single --version
+            continue  # arm/intel/linux split hash; no single version line
         out.append(p)
     return out
 
 
 def main():
     formula_paths = candidates("formula")
-    all_cask_paths = candidates("cask")
+    cask_paths = candidates("cask")
     formula_latest = livecheck_all("formulae", [p.stem for p in formula_paths])
-    # SHA256SUMS-driven casks still need a livecheck result, so query them too.
-    cask_latest = livecheck_all("casks", [p.stem for p in all_cask_paths])
-    generic_cask_paths = [p for p in all_cask_paths if p.stem not in SHA256SUMS_CASKS]
+    cask_latest = livecheck_all("casks", [p.stem for p in cask_paths])
 
-    print(f"==> {len(formula_paths)} formulae / {len(all_cask_paths)} casks eligible; "
+    print(f"==> {len(formula_paths)} formulae / {len(cask_paths)} casks eligible; "
           f"livecheck found {len(formula_latest)} / {len(cask_latest)} with a latest version")
     changed = bump("formula", formula_paths, formula_latest)
-    changed += bump("cask", generic_cask_paths, cask_latest)
-    changed += bump_sums_casks(cask_latest)
+    changed += bump("cask", cask_paths, cask_latest)
 
     if changed:
         print(f"==> bumped {len(changed)}: {' '.join(changed)}")
