@@ -1,9 +1,9 @@
 class GithubStore < Formula
   desc "Free, open-source app store for GitHub releases with one-click installation"
   homepage "https://github.com/komi-store/komi-store"
-  url "https://github.com/komi-store/komi-store/releases/download/v1.9.2/Komi-Store-x86_64.AppImage"
-  version "1.9.2"
-  sha256 "e3a883c0ad1dd54e110607a187ba52c1ba9aaa23982549204615d234414f0ae0"
+  url "https://github.com/komi-store/komi-store/releases/download/v1.9.4/Komi-Store-x86_64.AppImage"
+  version "1.9.4"
+  sha256 "0244dcc248119a314d9a081ec6fcd806b6bdb4362c569c83e4aac0d77a33846b"
   license "Apache-2.0"
 
   livecheck do

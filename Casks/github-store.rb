@@ -1,12 +1,12 @@
 cask "github-store" do
-  version "1.9.2"
+  version "1.9.4"
 
   on_arm do
-    sha256 "df371a7c4c821125810dacaab04a7fb0bcd40162bc996b798caf21c586fd0f0f"
+    sha256 "637629d4e3d6dcf3220e16006e9a162eb2bf784932b04a6cb193caea450b255e"
     url "https://github.com/komi-store/komi-store/releases/download/v#{version}/Komi-Store-#{version}-arm64.dmg"
   end
   on_intel do
-    sha256 "2d95aa11a273528978cb2dad427e592d0705bb8e67c099a91a3216677abc4315"
+    sha256 "a0b35ffd7f806917b3e7786a83bb4953807601d76a3f173a254f950de9d99735"
     url "https://github.com/komi-store/komi-store/releases/download/v#{version}/Komi-Store-#{version}-x64.dmg"
   end
 

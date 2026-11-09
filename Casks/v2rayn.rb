@@ -1,5 +1,5 @@
 cask "v2rayn" do
-  version "7.25.4"
+  version "7.25.6"
   sha256 :no_check
 
   on_arm do
