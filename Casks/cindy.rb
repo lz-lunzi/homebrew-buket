@@ -1,7 +1,7 @@
 cask "cindy" do
   arch arm: "arm64", intel: "x64"
 
-  version "0.1.128"
+  version "0.1.130"
   sha256 arm:   "5cdf1e5a75cf6a5a11685a5b2f6818844f32d38edda2bcd40556c7d4db4f00d3",
          intel: "e20c34944e5ec24a3cb69c6437aff23a07bee3e6eaae4c294c186191abb6c84b"
 
