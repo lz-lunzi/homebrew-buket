@@ -1,5 +1,5 @@
 cask "agnes-code" do
-  version "1.1.3"
+  version "1.1.4"
   # 官方只发 electron-updater 的 sha512（latest-mac.yml），且 yml 里仅有 zip 的
   # 校验值，dmg 无任何官方哈希；cask 仅支持 sha256。按 AGENTS「校验值获取
   # （禁止下载算哈希）」用 :no_check，不本地下载计算，完整性由版本 feed +

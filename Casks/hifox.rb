@@ -1,9 +1,9 @@
 cask "hifox" do
-  version "0.4.507"
-  sha256 "2c65d46ac328bc054eb02425b89e7ecd02f2b71103a0d14c8cf30eaa0d698473"
+  version "0.4.513"
+  sha256 "836a376b2dba5f50eb516da6b26c4b81966ca308607af53e56d150f487355c01"
 
   # 官方 homebrew/cask 无此包（formulae.brew.sh 404）；本 tap 维护。
-  url "https://file-assets.hifox.com/download/HiFox-0.4.507-arm64.dmg"
+  url "https://file-assets.hifox.com/download/HiFox-0.4.513-arm64.dmg"
   name "HiFox"
   desc "AI-native collaboration platform connecting teams with AI Agents"
   homepage "https://hifox.com/"
