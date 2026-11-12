@@ -1,7 +1,7 @@
 class Octop < Formula
   desc "Self-hosted AI assistant with multi-user, multi-agent support (portable)"
   homepage "https://github.com/TencentCloud/Octop"
-  version "1.0.3b4"
+  version "1.0.3b5"
   license "MIT"
 
   livecheck do
@@ -12,19 +12,19 @@ class Octop < Formula
   on_macos do
     # 官方仅提供 Apple Silicon 构建；Intel Mac 明确拒绝而非报缺失 URL
     on_arm do
-      url "https://github.com/TencentCloud/Octop/releases/download/v1.0.3b4/Octop-portable-darwin-arm64-1.0.3b4.zip"
-      sha256 "835c80bb11c27e41a17ecbf46cb701fcc7c59ff9fed250453c0b24c817d54ba4"
+      url "https://github.com/TencentCloud/Octop/releases/download/v1.0.3b5/Octop-portable-darwin-arm64-1.0.3b5.zip"
+      sha256 "f3731d5c39745cf1f6b4fbd9ebfd0574d82808d5ccddcd085e29625ce6682298"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/TencentCloud/Octop/releases/download/v1.0.3b4/Octop-portable-linux-arm64-1.0.3b4.zip"
-      sha256 "ff2ceef786814a91e8cbec7dbd37fb5a1825ceef03979e55358d4981a9ed1472"
+      url "https://github.com/TencentCloud/Octop/releases/download/v1.0.3b5/Octop-portable-linux-arm64-1.0.3b5.zip"
+      sha256 "3e789713b5bcf6f948bf9667c89a516856d4ff12fbb032f9556dda04da8ea9ab"
     end
     on_intel do
-      url "https://github.com/TencentCloud/Octop/releases/download/v1.0.3b4/Octop-portable-linux-amd64-1.0.3b4.zip"
-      sha256 "27c4635091bc0f58936b3b266fc2a720eced128f0d9f155f7b429f85d039a42b"
+      url "https://github.com/TencentCloud/Octop/releases/download/v1.0.3b5/Octop-portable-linux-amd64-1.0.3b5.zip"
+      sha256 "f8d803f1d7d3fed910500b23f96b28077e7a305e3107dcafd4fe00fda75d0766"
     end
   end
 

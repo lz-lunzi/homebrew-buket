@@ -1,7 +1,7 @@
 cask "escrcpy" do
   arch arm: "arm64", intel: "x64"
 
-  version "3.2.0"
+  version "3.3.1"
   sha256 arm:   "cb201c25c819c5d942ebefd8e21fef6280a241927feebba2c092a11b92768ac4",
          intel: "bba0dba3b4a26a12b52d2caa6c623018250d201e893f4533c37c5dd635ea7efe"
 
