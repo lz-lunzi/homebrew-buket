@@ -5,8 +5,8 @@ class Multica < Formula
   # Linux-only。顶层 url/sha256 必须存在（tap 解析要求），指向 linux-x64 AppImage；
   # arm64 在 on_linux on_arm 中 override。上游 checksums.txt 不含 desktop，sha256 取自
   # GitHub API assets digest 字段。
-  url "https://github.com/multica-ai/multica/releases/download/v0.8.2/multica-desktop-0.8.2-linux-x86_64.AppImage"
-  sha256 "be05b300f25b4e29fc6ea8f2181785678152630379d0b7a3e86d60dbb0be999d"
+  url "https://github.com/multica-ai/multica/releases/download/v0.9.0/multica-desktop-0.9.0-linux-x86_64.AppImage"
+  sha256 "c4bb15325c387acddfa8d0c0a1bd3f80dab5e5e340fa0d20a1cbdc8f7fdeb444"
 
   license "Apache-2.0"
 
@@ -19,8 +19,8 @@ class Multica < Formula
 
   on_linux do
     on_arm do
-      url "https://github.com/multica-ai/multica/releases/download/v0.8.2/multica-desktop-0.8.2-linux-arm64.AppImage"
-      sha256 "b01ab1a04e2c3ab394947603a7eba464c4bb05cd5c225d351395be5200cb163b"
+      url "https://github.com/multica-ai/multica/releases/download/v0.9.0/multica-desktop-0.9.0-linux-arm64.AppImage"
+      sha256 "0c30dee6563585b9a6c8ef69dc1e5cf58e1aeafb700cb384d6cc1dd14d65d642"
     end
   end
 

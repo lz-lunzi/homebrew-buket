@@ -2,7 +2,7 @@ class Codex < Formula
   desc "OpenAI's coding agent that runs in your terminal"
   homepage "https://github.com/openai/codex"
   url "https://github.com/openai/codex/releases/download/rust-v0.162.1/codex-x86_64-unknown-linux-musl.tar.gz"
-  version "0.167.2"
+  version "0.169.0"
   sha256 "86f268d81b898f3e144c5ecff2ad2fda2c5802e042d6195b72538fe0fa125057"
   license "Apache-2.0"
 
@@ -17,8 +17,8 @@ class Codex < Formula
   # GitHub release tarball；tar 内为单个 target-triple 命名的二进制。
   on_linux do
     on_arm do
-      url "https://github.com/openai/codex/releases/download/rust-v0.167.2/codex-aarch64-unknown-linux-musl.tar.gz"
-      sha256 "ed81fa2c7d209689af061b6f305ed554218de92a1c2c4019142b28f66fa64add"
+      url "https://github.com/openai/codex/releases/download/rust-v0.169.0/codex-aarch64-unknown-linux-musl.tar.gz"
+      sha256 "97b97d87eea075c5cb7709c7f6156a451622a7667953ecda40e0276637196f3f"
     end
   end
 

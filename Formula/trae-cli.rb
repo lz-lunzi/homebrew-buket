@@ -1,7 +1,7 @@
 class TraeCli < Formula
   desc "AI-powered coding assistant for terminal"
   homepage "https://trae.cn"
-  version "0.214.1"
+  version "0.215.0"
   license :cannot_represent
 
   # Release manifest: JSON listing every platform artifact and its sha256.
@@ -16,19 +16,19 @@ class TraeCli < Formula
 
   on_macos do
     on_arm do
-      url "https://lf-cdn.trae.com.cn/obj/trae-com-cn/trae-cli/v2/releases/0.214.1/traex-macos-aarch64.gz"
-      sha256 "9c9681aecdd8fbd9cb493b588aa618bc0b5ccabd3167dbd34676b3a5ab6c659f"
+      url "https://lf-cdn.trae.com.cn/obj/trae-com-cn/trae-cli/v2/releases/0.215.0/traex-macos-aarch64.gz"
+      sha256 "d785172b5e82fc13497314125feb42b024efe465e20e78803175ca5c1d0fe48b"
     end
   end
 
   on_linux do
     on_intel do
-      url "https://lf-cdn.trae.com.cn/obj/trae-com-cn/trae-cli/v2/releases/0.214.1/traex-linux-x86_64.gz"
-      sha256 "0a8ea02e0445c95a36718c54d41749e3ab32f0a71366ed615a3a0cdce0141191"
+      url "https://lf-cdn.trae.com.cn/obj/trae-com-cn/trae-cli/v2/releases/0.215.0/traex-linux-x86_64.gz"
+      sha256 "dbd52742922c64b67ea235b160016ea56560f6e3535967e82ea3f32a39a98ec9"
     end
     on_arm do
-      url "https://lf-cdn.trae.com.cn/obj/trae-com-cn/trae-cli/v2/releases/0.214.1/traex-linux-aarch64.gz"
-      sha256 "3770fe6eb6ad6c87edf061b5accc6955fd45c1296430a77afd5ab206d90775ab"
+      url "https://lf-cdn.trae.com.cn/obj/trae-com-cn/trae-cli/v2/releases/0.215.0/traex-linux-aarch64.gz"
+      sha256 "1eb5d277fdebd8b75a2a4f02d380d3a3387283a08ea39874f3d3bf64cf197045"
     end
   end
 
@@ -36,19 +36,19 @@ class TraeCli < Formula
   resource "code-mode-host" do
     on_macos do
       on_arm do
-        url "https://lf-cdn.trae.com.cn/obj/trae-com-cn/trae-cli/v2/releases/0.214.1/traex-code-mode-host-macos-aarch64.gz"
-        sha256 "e595540e744fc515b6280d2f6225a27a5c8470951a9c1acc3bb8ee882352c938"
+        url "https://lf-cdn.trae.com.cn/obj/trae-com-cn/trae-cli/v2/releases/0.215.0/traex-code-mode-host-macos-aarch64.gz"
+        sha256 "eec9e1b12ba20cc81006286ada9d92383459f3c6003c9f33a68319d44a28e9e0"
       end
     end
 
     on_linux do
       on_intel do
-        url "https://lf-cdn.trae.com.cn/obj/trae-com-cn/trae-cli/v2/releases/0.214.1/traex-code-mode-host-linux-x86_64.gz"
-        sha256 "c013c637ae6b92494e1dcb7c47c41fc26f10b2bcf8f38f42fe41515fd20104a6"
+        url "https://lf-cdn.trae.com.cn/obj/trae-com-cn/trae-cli/v2/releases/0.215.0/traex-code-mode-host-linux-x86_64.gz"
+        sha256 "6af1b758f90c087365a13895dfcba9ffb6366ecb9451c7524376da85b786c977"
       end
       on_arm do
-        url "https://lf-cdn.trae.com.cn/obj/trae-com-cn/trae-cli/v2/releases/0.214.1/traex-code-mode-host-linux-aarch64.gz"
-        sha256 "2df3c2262c29b692a5c0da9eac4ccf653efe07af1b95ed33fc7f654e2098dbd7"
+        url "https://lf-cdn.trae.com.cn/obj/trae-com-cn/trae-cli/v2/releases/0.215.0/traex-code-mode-host-linux-aarch64.gz"
+        sha256 "92f3fc5675aea28386d88cb2bc1ce4b983610c796aa7dfa9e615a46a64cc89b5"
       end
     end
   end
