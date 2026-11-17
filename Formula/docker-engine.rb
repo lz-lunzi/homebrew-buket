@@ -2,7 +2,7 @@ class DockerEngine < Formula
   desc "官方静态二进制 Docker Engine（dockerd、docker CLI、containerd、runc）"
   homepage "https://docs.docker.com/engine/install/binaries/"
   url "https://download.docker.com/linux/static/stable/x86_64/docker-29.9.1.tgz"
-  version "29.9.3"
+  version "29.10.0"
   sha256 "c158ecc55adb3afb01bbd3539ed3b997d20c26dbdc418080506cc1bf5243ff57"
   license "Apache-2.0"
 
@@ -21,8 +21,8 @@ class DockerEngine < Formula
 
   on_linux do
     on_arm do
-      url "https://download.docker.com/linux/static/stable/aarch64/docker-29.9.3.tgz"
-      sha256 "1b27fd739378ef938401e81ce5afb73b7ad7432d4f598814a9ff5f826bb464d2"
+      url "https://download.docker.com/linux/static/stable/aarch64/docker-29.10.0.tgz"
+      sha256 "8cab9a95e2f5b5c6a79efa26836d10a14e00a3ff8b91b488b80cfe41c0b5cf29"
     end
   end
 

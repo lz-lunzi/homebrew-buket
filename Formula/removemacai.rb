@@ -1,9 +1,9 @@
 class Removemacai < Formula
   desc "Debloat macOS: turn off Apple Intelligence, analytics, ads and pop-ups"
   homepage "https://github.com/omlahore/RemoveMacAI"
-  url "https://github.com/omlahore/RemoveMacAI/releases/download/v1.2.0/removemacai-darwin-arm64.tar.gz"
-  version "1.2.0"
-  sha256 "8b15e8cebe008846606c9af5e605da44671ccfa3f5fe6ac2d700e7c6b595245f"
+  url "https://github.com/omlahore/RemoveMacAI/releases/download/v1.2.1/removemacai-darwin-arm64.tar.gz"
+  version "1.2.1"
+  sha256 "dae3e5cbfce19718e47e60d7e26a41546614492ee3f69b17538203350735daf7"
   license "MIT"
 
   livecheck do
