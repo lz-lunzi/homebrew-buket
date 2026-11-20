@@ -2,8 +2,8 @@ class Hifox < Formula
   desc "AI-native collaboration platform connecting teams with AI Agents"
   homepage "https://hifox.com/"
   url "https://file-assets.hifox.com/download/HiFox-linux-x64-latest.tar.gz"
-  version "0.4.544"
-  sha256 "d72b9d44f6c43839d5d08a413cb8dfb4ec4ddf116000aacaef15238ba019520c"
+  version "0.4.549"
+  sha256 "b18c33653e0cde40d89b428e516e445b8a2cd7af095422bff3f14278c1b1dd3c"
   license :cannot_represent
 
   # 官方 Linux 仅提供 AppImage / deb / tar.gz，无带版本直链（404），

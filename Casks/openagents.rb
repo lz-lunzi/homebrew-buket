@@ -1,7 +1,7 @@
 cask "openagents" do
   arch arm: "arm64", intel: "x64"
 
-  version "1.1.15"
+  version "1.1.16"
   sha256 arm:   "79fc65db4d6321ae1670dc2fac24de678fb9cd7a0dc0da24c0fa00cd3e1dfcf0",
          intel: "5b0b44b9a6a8f056d7dae7bf1ce6d35a12c5cb81a02b715a4ef622f9a830a682"
 
