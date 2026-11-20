@@ -1,0 +1,73 @@
+# swarm 栈：etcd（pg-ha 三节点集群的 etcd-home 成员，2026-11-20 由 docker run 迁入）
+# 集群拓扑（member list 实测）：etcd-ubuntu / etcd-ubuntu2（均 100.82.246.114）、etcd-home（本节点）
+# 数据目录 /var/lib/etcd 原样沿用：member id db9b184595a054e1 不变，同 peer URL 重新入簇
+# 网络：host 模式（监听 127.0.0.1:2379 与 100.100.36.90:2379/2380）
+#   —— swarm 无 host 网络模式，用 external host-network 声明绕过（官方推荐做法）；
+#      nft 锁定规则不覆盖 2379/2380，本就仅 Tailscale 网段可达，暴露面与迁移前一致
+# 注意：数据目录必须与旧容器一致（/var/lib/etcd），否则 member 冲突无法入簇
+services:
+  etcd:
+    image: quay.nju.edu.cn/coreos/etcd:v3.5.21
+    command:
+      - etcd
+      - --name
+      - etcd-home
+      - --listen-client-urls
+      - http://127.0.0.1:2379,http://100.100.36.90:2379
+      - --advertise-client-urls
+      - http://100.100.36.90:2379
+      - --listen-peer-urls
+      - http://100.100.36.90:2380
+      - --initial-advertise-peer-urls
+      - http://100.100.36.90:2380
+      - --data-dir
+      - /etcd-data
+      # initial-cluster/initial-cluster-state：已有数据时 etcd 忽略这些 flag，仅首次引导用；
+      # 保留原值以支持从零重建
+      - --initial-cluster
+      - etcd-ubuntu=http://100.82.246.114:2380,etcd-home=http://100.100.36.90:2380,etcd-mac=http://100.123.159.113:2380
+      - --initial-cluster-token
+      - pg-etcd
+      - --initial-cluster-state
+      - new
+      - --auto-compaction-mode
+      - periodic
+      - --auto-compaction-retention
+      - 1h
+      - --quota-backend-bytes
+      - "1073741824"
+    volumes:
+      - /var/lib/etcd:/etcd-data
+    networks:
+      hostnet:
+        aliases: [etcd-home]
+    healthcheck:
+      # etcd 镜像是 distroless（无 sh），必须用 exec 数组形式；CMD-SHELL 会因无 shell 永远失败并触发 swarm 任务轮换循环
+      test: ["CMD", "etcdctl", "--endpoints=http://127.0.0.1:2379", "endpoint", "health"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "5m"
+        max-file: "5"
+    restart: unless-stopped
+    deploy:
+      mode: replicated
+      replicas: 1
+      placement:
+        constraints:
+          - node.labels.tier == secondary
+      restart_policy:
+        condition: any
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 1G
+
+networks:
+  hostnet:
+    external: true
+    name: host

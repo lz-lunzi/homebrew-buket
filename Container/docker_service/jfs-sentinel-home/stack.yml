@@ -1,0 +1,44 @@
+# swarm 栈：jfs-ol 元数据 redis 的 Sentinel（jfs-sentinel-home，2026-11-20 由 docker run 迁入）
+# 拓扑：sentinel 三票之 etcd-home 票（100.100.36.90:26379），监控 master=100.82.246.114:6390
+# 配置文件：/mnt/ssd/CloudStorage/Virtual/jfs-sentinel-home/sentinel.conf（本地盘，含 requirepass，
+#   bind 127.0.0.1+100.100.36.90；CONFIG REWRITE 需可写，不挂 :ro）
+# 网络：host 模式（swarm 无 host 网络模式，用 external host-network 声明绕过）
+services:
+  jfs-sentinel:
+    image: redis:7-alpine
+    command: ["redis-sentinel", "/data/sentinel.conf"]
+    volumes:
+      - /mnt/ssd/CloudStorage/Virtual/jfs-sentinel-home:/data
+    networks:
+      hostnet:
+        aliases: [jfs-sentinel-home]
+    healthcheck:
+      # requirepass 不写入仓库（密钥红线）；grep+tr+cut 零转义歧义提取（yml 内 $$=字面 $）
+      test: ["CMD-SHELL", "RP=$$(grep ^requirepass /data/sentinel.conf | head -1 | tr -d '\\042' | cut -d ' ' -f2); redis-cli --no-auth-warning -a $$RP -p 26379 ping | grep -q PONG"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "5m"
+        max-file: "5"
+    restart: unless-stopped
+    deploy:
+      mode: replicated
+      replicas: 1
+      placement:
+        constraints:
+          - node.labels.tier == secondary
+      restart_policy:
+        condition: any
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 256M
+
+networks:
+  hostnet:
+    external: true
+    name: host
