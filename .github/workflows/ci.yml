@@ -6,6 +6,7 @@ name: CI
 #   excavate (ubuntu)  每日 04:00 CST scoop checkver/autoupdate + push（pwsh + hub，Linux 原生分支）
 #   retire   (ubuntu)  每日 07:00 CST 官方重复包 deprecate/disable
 #   linux    (ubuntu)  push/PR 安装测试 Linux formula
+#   lint     (ubuntu)  push/PR tap 结构/冲突标记/凭证扫描 + brew readall
 #   scoop-ci (ubuntu)  push/PR manifest 格式测试（pwsh + Scoop.Validator.dll）
 
 on:
@@ -24,6 +25,7 @@ on:
       - 'homebrew/scripts/**'
       - 'scoop/scripts/**'
       - '.github/workflows/ci.yml'
+      - '.githooks/**'
   pull_request:
     paths:
       - 'Formula/**'
@@ -33,6 +35,7 @@ on:
       - 'homebrew/scripts/**'
       - 'scoop/scripts/**'
       - '.github/workflows/ci.yml'
+      - '.githooks/**'
   workflow_dispatch:
 
 permissions:
@@ -402,6 +405,58 @@ jobs:
             echo "::error::Failed on Linux: ${failed[*]}"
             exit 1
           fi
+
+  lint:
+    name: Tap lint (conflict markers / structure / secrets)
+    if: github.event_name == 'push' || github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
+    runs-on: ${{ vars.ACTIONS_RUNNER == 'hosted' && 'ubuntu-latest' || fromJSON('["self-hosted","Linux","X64","container-jobs"]') }}
+    container:
+      image: ubuntu:22.04
+    timeout-minutes: 15
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: '1'
+    steps:
+      - name: Install base tools
+        run: |
+          sed -i 's|http://archive.ubuntu.com/ubuntu|http://mirrors.ustc.edu.cn/ubuntu|g; s|http://security.ubuntu.com/ubuntu|http://mirrors.ustc.edu.cn/ubuntu|g' /etc/apt/sources.list
+          # apt 走中科大 HTTP，避开容器里 FDQ 代理；GitHub 步骤仍用 runner 注入的代理
+          env -u http_proxy -u https_proxy -u HTTP_PROXY -u HTTPS_PROXY -u ALL_PROXY -u all_proxy \
+            apt-get update -qq
+          env -u http_proxy -u https_proxy -u HTTP_PROXY -u HTTPS_PROXY -u ALL_PROXY -u all_proxy \
+            DEBIAN_FRONTEND=noninteractive apt-get install -y -qq git curl ca-certificates sudo python3
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Homebrew
+        uses: Homebrew/actions/setup-homebrew@main
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Ensure brew on PATH
+        run: |
+          for d in /home/linuxbrew/.linuxbrew/bin /opt/homebrew/bin /usr/local/bin; do
+            [ -x "$d/brew" ] && echo "$d" >> "$GITHUB_PATH" && eval "$("$d/brew" shellenv)" && break
+          done
+          command -v brew
+
+      - name: Register repository as a tap
+        run: |
+          tap_dir="$(brew --repository)/Library/Taps/${GITHUB_REPOSITORY%/*}"
+          mkdir -p "$tap_dir"
+          ln -s "$GITHUB_WORKSPACE" "$tap_dir/${GITHUB_REPOSITORY##*/}"
+
+      - name: Static lint (conflict markers + formula/cask structure)
+        run: python3 scripts/tap_lint.py --all
+
+      - name: Secret scan (full tracked tree)
+        run: python3 scripts/secret_scan.py --all
+
+      - name: brew readall (current platform, no cross-platform simulation noise)
+        shell: bash
+        run: |
+          owner="${GITHUB_REPOSITORY%/*}"
+          name="${GITHUB_REPOSITORY##*/}"
+          brew readall --no-simulate "$owner/${name#homebrew-}"
 
   scoop-ci:
     name: Scoop manifest tests

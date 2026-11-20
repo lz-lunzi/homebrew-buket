@@ -9,6 +9,11 @@ class Freebuff < Formula
   # Explicit version: URL-based inference reads the "64" in "arm64" instead.
   version "0.2.36"
 
+  # 顶层 url/sha256 仅为 tap 解析及 brew readall 模拟 macOS x86_64 提供占位；
+  # 实际下载由下方 on_macos / on_linux 各块按平台覆盖。值取自官方 on_linux/on_intel。
+  url "https://ghfast.top/https://github.com/CodebuffAI/codebuff-community/releases/download/freebuff-v0.2.36/freebuff-linux-x64.tar.gz"
+  sha256 "672d66c3444f7469cc21b9c8a1c2c06c09676ca8f6a1771568282575a445a695"
+
   on_macos do
     on_arm do
       url "https://ghfast.top/https://github.com/CodebuffAI/codebuff-community/releases/download/freebuff-v0.2.36/freebuff-darwin-arm64.tar.gz"

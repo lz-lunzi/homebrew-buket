@@ -4,6 +4,11 @@ class CursorCli < Formula
   version "2026.11.17-f532c45"
   license :cannot_represent
 
+  # 顶层 url/sha256 仅为 tap 解析及 brew readall 模拟 macOS x86_64 提供占位；
+  # 实际下载由下方 on_macos / on_linux 各块按平台覆盖。值取自官方 on_linux/on_intel。
+  url "https://downloads.cursor.com/lab/2026.11.13-eacade1/linux/x64/agent-cli-package.tar.gz"
+  sha256 "c02e4321f20d691ee03af94d29948dc3a81c6c34e7328da7bb1afade4c75812f"
+
   # The official install script pins the lab version inside its download URL.
   # The unix payload is a self-contained Node bundle (dist-package/: a
   # `cursor-agent` launcher, `node`, index.js and native helpers).

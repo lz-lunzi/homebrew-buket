@@ -74,16 +74,17 @@ brew install --cask <cask>
 公式/cask 里不要依赖其他第三方 tap（例如 `hudochenkov/sshpass`、`xiaomiku01/tap`）；
 官方已有（如 `homebrew/core/sshpass`）就直接交给官方，不要在本仓重复。
 
-## 推送前强制安全检查（防凭证泄漏）
+## 提交/推送前强制检查（防凭证泄漏 + 结构错误）
 
-`git push` 前自动跑敏感信息扫描，命中即**终止推送**（fail-closed）。
+`git commit` / `git push` 前自动跑凭证扫描与 tap 结构 lint，命中即**终止操作**（fail-closed）。
 
-- **主闸**：`bash scripts/install-hooks.sh` 把 `core.hooksPath` 指向 `.githooks/`，之后每次 `git push` 自动触发 `.githooks/pre-push` → `python3 scripts/secret_scan.py --hook`。`core.hooksPath` 是本机 `.git/config` 配置、不随 clone 分发，**每新 clone 一份都要跑一次**（写绝对路径，仓库整体移动后重跑）。
+- **主闸**：`bash scripts/install-hooks.sh` 把 `core.hooksPath` 指向 `.githooks/`，之后每次 `git commit` 触发 `.githooks/pre-commit`（`tap_lint.py --staged` + `secret_scan.py --staged`，快扫暂存区），每次 `git push` 触发 `.githooks/pre-push`（`secret_scan.py --hook` 逐 commit + `tap_lint.py --hook` 查待推 tip）。`core.hooksPath` 是本机 `.git/config` 配置、不随 clone 分发，**每新 clone 一份都要跑一次**（写绝对路径，仓库整体移动后重跑）。
 - **扫描范围**：stdin 里所有待更新 refs 推出去的**每一个 commit** 的新增行与新增文件名（逐 commit 取 diff，不是只看最终 tree —— 中间提交加过又删掉的密钥同样会外泄）。
 - **规则**（`scripts/secret_scan.py`，纯标准库、无第三方依赖）：凭证类文件名（`stack.override.yml`/`htpasswd`/`.pem`/`.key`/`.env`/`.token`/`sentinel.conf`/`credentials.json`/`daemon-keypair.json`/`*.bak` 等）；内部 token 前缀（`ovgm_`/`ovgw_`/`ovr-`/`sk-`/`ghp_`/`AKIA`/`cpk-`/`cs-sk-`）；非赋值形态（`sshpass -p`、`requirepass "..."`、bcrypt/apr1/`{SHA}` 哈希、私钥 PEM 头、`Authorization: Basic`、JWT、URL 内嵌 `://user:pass@`）；敏感 `KEY/SECRET/TOKEN/PASSWORD=<非空值>`；中文「密码/管理密码/数据库密码：`值`」。规则只用形态、**不写入任何真实凭证值**，命中内容脱敏打印。
 - **失败即拦截**：扫描器缺失、无 `python3`、脚本异常、发现凭证 —— 任意非零退出都让 `git push` 中止，不会因「检查跑不起来」而放行。
 - **被拦截后**：真实值迁到 gitignored `<service>/stack.override.yml`（主 `stack.yml` 只留空 `KEY=`）、文档改 `[REDACTED — 见 gitignored 凭证层]`、脚本 `sshpass -p` 改 `sshpass -e`（`SSHPASS`）、运行时生成配置 `git rm --cached` + `.gitignore`；修完重新提交再 push。
-- **本地自检**：`python3 scripts/secret_scan.py --all`（扫全部 tracked 文件）/ `--range A..B` / `--staged`。改规则前后都要跑 `--all` 与规则自测，确保零误报且各规则仍能检出。
+- **结构 lint**（`scripts/tap_lint.py`，纯标准库）：扫冲突标记残留（`<<<<<<<`/`=======`/`>>>>>>>`，含 Scoop `bucket/*.json`）、跨平台 formula 的 macOS x86_64 URL 可解析、cask 缺 `depends_on`。规则精确校准过：`on_macos` 内已有 `on_intel` 分支的 11 个 formula 不误报。`--staged`/`--all`/`--hook` 三模式，退出码 0/1/2（异常 fail-closed）。
+- **本地自检**：`python3 scripts/secret_scan.py --all`（凭证）/ `python3 scripts/tap_lint.py --all`（结构）。改规则前后都要跑 `--all` 与规则自测，确保零误报且各规则仍能检出。
 
 ### 绕过口与服务端兜底（强制 ≠ 不可绕过）
 
@@ -91,9 +92,9 @@ brew install --cask <cask>
 |---|---|
 | `git push --no-verify`、`git -c core.hooksPath=… push` | 明令禁止；`source scripts/git-push-guard.sh` 包装 `git` 拦截这两类写法（只约束当前 shell，`command git` 仍可绕） |
 | `GIT_CONFIG_COUNT/GIT_CONFIG_KEY_*` 注入 hooksPath | 客户端 hook 无解，只能靠服务端 |
-| **CI 里的自动 push**（`ci.yml` 的 `update`/`retire` 等 job 直接 `git push`，容器里没有 `core.hooksPath`） | 客户端 hook 完全不覆盖；需在服务端兜底：加一个跑 `python3 scripts/secret_scan.py --all` 的 job + 分支保护。**尚未接入** |
+| **CI 里的自动 push**（`ci.yml` 的 `update`/`retire` 等 job 直接 `git push`，容器里没有 `core.hooksPath`） | 客户端 hook 完全不覆盖；服务端兜底 = `ci.yml` 的 `lint` job（`tap_lint.py --all` + `secret_scan.py --all` + `brew readall --no-simulate`），push/PR/dispatch 触发。分支保护仍需仓库设置 |
 
-> 注意：`ci.yml` 的 `on.push.paths` / `on.pull_request.paths` 只列了 `Formula/**`、`Casks/**`、`bucket/**`、`scripts/**` 等，**不含 `Container/**`** —— 所以 Container 侧改动连 CI 都不会触发。要真正拦住服务端泄漏，除加扫描 job 外还得放开这些路径或另建一个不带 `paths` 过滤的 workflow。
+> 注意：`ci.yml` 的 `on.push.paths` / `on.pull_request.paths` 只列了 `Formula/**`、`Casks/**`、`bucket/**`、`scripts/**`、`.githooks/**` 等，**不含 `Container/**`** —— 所以 Container 侧改动连 CI 都不会触发。要真正拦住服务端泄漏，除加扫描 job 外还得放开这些路径或另建一个不带 `paths` 过滤的 workflow。
 
 ## 路径约定
 
@@ -205,6 +206,7 @@ apt 只留系统底座（内核、驱动、桌面、库、系统服务）；用�
 
 - `boot-audit.timer`（开机后 3min）跑 `/usr/local/sbin/boot-audit`：对 failed 的 system/user unit 先 reset 再重启一次；jfs-ol 没挂载就重挂；检查 swarm（期望本机 `active`、是 manager、集群 3 manager，有 manager 不可达也报）、etcd 3/3 健康、三套 PG（buzz/multica/lobehub）各自 1 主 1 streaming 副本、jfs sentinel 3 票；同时扫本次 boot 日志里的回归信号（swarm 超时、juicefs 首挂失败、`Failed at step EXEC` 缺可执行文件）。发现问题发桌面通知给 liu，详情看 `journalctl -u boot-audit -b`。unit 的 drop-in `path.conf` 补了 brew PATH（缺了它 `docker` 找不到，检查会全部静默失效）。
 - unit 里调 `timeout` 一律写 `/usr/bin/timeout`；brew 没装 coreutils，`/home/linuxbrew/.linuxbrew/bin/timeout` 不存在（dockerd 的 `tailscale wait` 曾因此被静默跳过）。
+- **集群拓扑实测（2026-11-15）与文档不符**：在 `liu@ubuntu-home` 上 `docker node ls` 显示 `ubuntu-home` 是唯一 Leader/manager，`ubuntu`、`mini-server` 为 worker，`fdq-server` Down，`orbstack` 已不在集群，即只剩 1 个 manager（无 quorum）。节点 label 仍在：`ubuntu=role=compute,tier=primary`、`ubuntu-home=tier=secondary`、`mini-server=tier=edge`。`Container/docker_service/nodes/swarm.md` 的「ubuntu-1 Leader / 3 manager」与 boot-audit「集群 3 manager」期望均已过时，别照抄；排查或部署前先 `docker node ls` 实测。Mac 侧 `docker` CLI 与 OrbStack socket 都不存在（`~/.docker/config.json` 里 `currentContext=orbstack` 是残留），`docker --context orbstack` 不可用。
 - **arp-weaknet.service**（内网学习实验，纯本机资产，不进本仓）：脚本实体 `/usr/local/sbin/arp-weaknet.py` + unit `/etc/systemd/system/arp-weaknet.service`。多目标：unit 里 `TARGET_MACS` 逗号分隔（现为 `22:29:42:f9:11:e7` + `2a:5b:3f:63:6f:45`），按各 MAC 定位目标 IP：优先读取路由器 `devInfo?type=1/0` 在线设备列表（cookie 在 root 600 的 `/etc/arp-weaknet.conf`，经 unit `EnvironmentFile` 注入），处理 IP 变化与离线；查询失败才回退 ip neigh + 主动 ARP 扫描（手工构造 op=1 广播请求、解析 op=2 应答，不依赖目标回 ICMP），兜底支持同 MAC 多 IP，但 neigh 候选必须实际 ARP 应答且 MAC 匹配才采用，单 IP 连续 3 次 ARP probe 无应答才判离线。双向 ARP 单毒 + nft `inet arppoison` 表 limit 丢包模拟弱网；IPv6 只做 fe80 链路本地：可选 8080 `getuserdevinfo.asp` 识别，未配置凭据时用 IPv6 neigh + MAC 推导 EUI-64 候选 + NDP NS/NA 实测；目标休眠不回 NA 时，只有存在同 MAC 邻居记录才用 EUI-64 兜底，避免把无邻居记录的离线设备判在线。双向 NDP NA + 独立二层中继及同 RATE 令牌桶（链路本地地址不可交给内核路由转发，中继未就绪不发 NDP）；不处理全球 IPv6，不改 IPv6 forwarding/默认路由。目标离线自动清表。日志带网段存活主机数，用于区分「目标真下线」和「目标在线但 IP/MAC 变了」。调弱网档改 unit `Environment="RATE=..."` 后 `daemon-reload + restart`。停止即恢复（ExecStopPost 清表）。注意 `ip neigh show dev <if>` 输出无 `dev` 列，正则别带；本机 AF_PACKET 接收 socket 绑定 `(LAN_IF, 0)`，绑定协议号会收不到包，发送 socket 仍可绑定协议号。
 
 ## 本机已知问题
@@ -219,6 +221,8 @@ apt 只留系统底座（内核、驱动、桌面、库、系统服务）；用�
 - 网关 model `group/smart-split` 走本机 magpie 中转（`http://magpie:3425`，容器 `magpie_magpie.*`，数据在 `/docker-data/magpie/config/magpie/`）。magpie 会话亲和按 conversation id + served model 固定，group 内换模型（glm-5.3-flash↔deepseek 等）必破缓存；`routing/*.jsonl.gz`（served/usage/tries）与 `request-archive/<date>/*.json`（完整请求响应，`requestTruncated` 时响应体缺失）是判读缓存的原始数据。
 - 缓存 0% 根因分级：① upstream 响应不带 `prompt_tokens_details`（trae-cn / trae-global 两天 1972 条 ≥30k 调用无一携带，magpie 无从回传，后台有无命中都按 0 算）；② zcode（GLM-5.3）仅重试路径（tries≥3 或 workbuddy 404 兜底后命中的老路径）不带缓存字段，正常路径 440/440 回传；③ magpie 多渠道轮换会被亲和挡住，不是主因。判别条件是**当时谁在服务**：zcode/9router/antigravity/autoclaw/codearts/openrouter/raccoon 服务时网关就能看到命中（proto chat/anthropic 都一样，如 anonymous-2690 chat 会话被 trae-cn 服务也是 0 命中、bb 会话 14:37 起切到 zcode 立刻命中）；三条告警（streak 8/4/4）分别对应 trae-global deepseek（70-87k 输入）与 trae-cn glm-5.3-flash（51k 输入）连续服务的会话。
 - **DeepSeek Harness（dsh-web 容器）已装 dsh-superagent 插件**（2026-11-04）：容器 `dsh-web`（非 swarm，`--restart unless-stopped`，数据 `/docker-data/deepseek-harness-local/data`），DSH 0.2.1-rc.5（`.npm/_npx/b5e10b118beccd0f`；另一份 0.1.2-rc.1 是 entrypoint-fast.sh 遗留，勿用）。插件以 `link:` 装进 profile web（`profiles/web/package.json` 的 bundles），clone 在容器内 `/app/data/dsh-superagent`，stateDir `/app/data/superagent-state`（profiles/web/cordis.patch.yml 首条）。两处手工 patch：① 插件 `lib/index.js` 的 `sameOrigin()` 信任 `dsh.r9zbjcb.dpdns.org`（面板管理 API 否则 403）；② `start-only.sh` 启动前 `rm -rf /app/data/superagent-state.lock`（容器硬杀后锁残留会致插件激活失败 `Lock file is already being held`）。插件升级：容器内 `cd /app/data/dsh-superagent && git pull && pnpm install && pnpm build`，再重打 sameOrigin patch + 重启。GitHub/飞书 Source 未配置（面板报 repositoryUnset 属预期）。
+- **Swarm ingress 网络 ID 分裂（2026-11-15 实踩）**：Leader（ubuntu-home）的 `ingress` 是 `bqhfkcfxh2ut…`、worker（ubuntu）是 `etecl9m7k4ws…`（都 swarm-scope、Ingress=true，但 ID 不同）。以默认 ingress 模式发布端口的服务，容器创建报 `failed to set up container networking: network <Leader ingress ID> not found`；不发布端口的服务（如 mysql）正常。新服务一律 `ports.mode: host`（openlist/openviking/paseo/juicefs 已有先例），端口只在该节点可达、别指望跨节点 mesh。集群里**没有 traefik 服务**，各栈 `traefik.*` labels 是死配置。这是集群层异常，别手删/重建 ingress 去修（会打断该节点所有已发布端口的服务）。
+- **LoopForge 已上线（`Container/docker_service/loopforge/`，2026-11-15）**：上游 `Tencent/LoopForge` 只有 Docker Compose 单机部署、无 swarm 支持；其 `compose.yaml` 的 `profiles`/`depends_on`/命名卷/`restart` 在 stack deploy 下被忽略，`start.sh` 的初始化也不存在。栈按本仓规范重写：`ghcr.io/tencent/loopforge:0.3.8` + `mysql:8.4` 官方镜像零 build，钉 `tier == primary` 单节点，保留 `/var/run/docker.sock` 沙箱能力（用户确认），工作区按「宿主/容器同绝对路径」bind 到 `/docker-data/loopforge`（本地盘例外），`AGENTFLOW_DOCKER_NETWORK=svcnet`。ghcr.io 直连超时，经 `ghcr.1ms.run` 拉取后 `docker tag` 回官方名。base tables 由应用自建，但 `migrations/001_run_obs_generated_columns.sql`（两条 ALTER，不可重复执行）与 `migrations/seed/*.sql` 必须手动灌入 mysql 容器（已灌，`projects=1`）。管理员在浏览器注册（当前 `AGENTFLOW_ALLOW_SIGNUP=true`，注册后应改 false 重部署）。访问 `http://ubuntu:8324`（`mode: host`）。凭证在 gitignored `stack.override.yml`。
 
 ## Paseo（本机 daemon + 客户端）
 

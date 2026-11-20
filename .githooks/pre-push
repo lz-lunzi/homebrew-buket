@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# pre-push：推送前强制敏感信息检查。
+# pre-push：推送前强制检查（敏感信息 + tap 结构/冲突标记）。
 #
 # 由 scripts/install-hooks.sh 设置 `core.hooksPath` 后，每次 `git push` 自动触发。
 # git 从 stdin 传入待更新的 refs，每行：
@@ -21,14 +21,21 @@ if [ -z "$ROOT" ]; then
 fi
 
 SCANNER="$ROOT/scripts/secret_scan.py"
-if [ ! -f "$SCANNER" ]; then
-  echo "[pre-push] ❌ 扫描器缺失：$SCANNER（拒绝推送，请先恢复该文件）" >&2
-  exit 1
-fi
+LINT="$ROOT/scripts/tap_lint.py"
+for tool in "$SCANNER" "$LINT"; do
+  if [ ! -f "$tool" ]; then
+    echo "[pre-push] ❌ 检查脚本缺失：$tool（拒绝推送，请先恢复该文件）" >&2
+    exit 1
+  fi
+done
 if ! command -v python3 >/dev/null 2>&1; then
   echo '[pre-push] ❌ 未找到 python3，无法执行检查（拒绝推送）' >&2
   exit 1
 fi
 
-# 退出码 0=通过 / 1=发现凭证 / 2=扫描器内部错误；后两者都会被 set -e 带出。
-python3 "$SCANNER" --hook
+# git 从 stdin 传入 ref updates，只能读一次；缓存后分发给两个扫描器。
+REF_UPDATES="$(cat)"
+
+# 退出码 0=通过 / 1=发现违规 / 2=脚本内部错误；后两者都会被 set -e 带出。
+printf '%s\n' "$REF_UPDATES" | python3 "$SCANNER" --hook   # 逐 commit 查凭证
+printf '%s\n' "$REF_UPDATES" | python3 "$LINT" --hook      # 待推送 tip 的结构/冲突标记

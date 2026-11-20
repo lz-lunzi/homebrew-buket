@@ -21,6 +21,9 @@ cask "openagents" do
   # /Applications/OpenAgents.app，brew 不与之竞争（--greedy 才强制升级）。
   auto_updates true
 
+  # macOS-only dmg（无 Linux 构建）；显式声明避免 Linux 侧 readall 报缺失 Linux stanzas。
+  depends_on :macos
+
   app "OpenAgents.app"
 
   # 应用调用 app.setName("OpenAgents")，故 userData 为

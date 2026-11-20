@@ -1,0 +1,120 @@
+# swarm 栈：LoopForge（Tencent/LoopForge，上游官方 GHCR 镜像，钉 ubuntu primary 单节点）
+# 上游只提供 Docker Compose 单机部署（./start.sh），无 swarm 支持；本栈按 Container/docker_service 规范改写。
+# 硬约束（必须单节点）：platform 经宿主 docker.sock 启动兄弟沙箱容器，且 workspaces 要求宿主/容器
+#   同绝对路径 bind；MySQL 与工作区都属高频热写，按「本地盘数据例外」落 /docker-data/loopforge。
+# 镜像 ghcr.io/tencent/loopforge:0.3.8 由上游 release workflow 直发（amd64+arm64），从不 build；
+#   AGENTFLOW_ISOLATED_IMAGE 复用同一镜像，默认沙箱也不触发本地构建。
+# 初始化：应用启动自建 base tables；部署后须显式灌 observability schema 与 migrations/seed/*.sql，
+#   管理员在浏览器注册（AGENTFLOW_ALLOW_SIGNUP=true），注册后建议改 false。
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: loopforge-mysql
+    environment:
+      - MYSQL_DATABASE=loopforge
+      - MYSQL_USER=loopforge
+      - MYSQL_PASSWORD=
+      - MYSQL_ROOT_PASSWORD=
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    volumes:
+      - /docker-data/loopforge/mysql-data:/var/lib/mysql
+    healthcheck:
+      # 不依赖 MYSQL_PWD：$ 会在 compose config 里被插值/转义成 $$，ping 无需认证即可判活
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 60s
+    networks: [svcnet]
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "5m"
+        max-file: "10"
+    restart: unless-stopped
+    deploy:
+      placement:
+        constraints:
+          - node.labels.tier == primary
+      replicas: 1
+      restart_policy:
+        condition: on-failure
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 1G
+
+  platform:
+    image: ghcr.io/tencent/loopforge:0.3.8
+    container_name: loopforge-platform
+    command: ["-workspaces", "/docker-data/loopforge/workspaces"]
+    # mode: host 不走 ingress routing mesh：集群两个节点的 ingress 网络 ID 不一致
+    # （Leader bqhfkcfxh2ut / worker etecl9m7k4ws），ingress 模式创建容器会报
+    # "network ... not found"。单副本钉节点，host 发布正好够用。
+    ports:
+      - mode: host
+        target: 8080
+        published: 8324
+        protocol: tcp
+    environment:
+      - AGENTFLOW_HTTP_PORT=8080
+      - AGENTFLOW_MYSQL_DSN=
+      - AGENTFLOW_SESSION_SECRET=
+      - AGENTFLOW_AUTH_REQUIRED=true
+      - AGENTFLOW_ALLOW_SIGNUP=true
+      - AGENTFLOW_SECURE_COOKIES=false
+      - AGENTFLOW_ASSISTANT_SESSION_DIR=/data/assistant
+      - AGENTFLOW_CLARIFY_SESSION_DIR=/data/clarify
+      - AGENTFLOW_PLATFORM_MCP_URL=http://platform:8080
+      # 沙箱容器由宿主 daemon 起（非 swarm service），须加入共享 overlay 才能与平台互通
+      - AGENTFLOW_DOCKER_NETWORK=svcnet
+      - AGENTFLOW_LOCAL_SANDBOX=docker
+      - AGENTFLOW_ISOLATED_IMAGE=ghcr.io/tencent/loopforge:0.3.8
+      - AGENTFLOW_RUNNER_BINARY=/app/bin/agentflow-runner-{os}-{arch}
+      - AGENTFLOW_GATE_MCP_BINARY=/app/bin/agentflow-gate-mcp-{os}-{arch}
+      - AGENTFLOW_RUNTIME_CLI_DIR=/docker-data/loopforge/cli
+      - HOME=/docker-data/loopforge/home
+    volumes:
+      # 对应上游 compose 的命名卷 platform-data:/data（assistant/clarify session）
+      - /docker-data/loopforge/platform-data:/data
+      # 宿主与容器同绝对路径：沙箱容器由宿主 daemon bind 工作区，路径必须一致
+      - /docker-data/loopforge:/docker-data/loopforge
+      # 保留 Docker 沙箱能力（用户确认）：等于把宿主 daemon 控制权交给平台，仅可信团队可用
+      - /var/run/docker.sock:/var/run/docker.sock
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/api/health', timeout=2).close()"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 60s
+    networks: [svcnet]
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "5m"
+        max-file: "10"
+    restart: unless-stopped
+    deploy:
+      labels:
+        - "traefik.enable=true"
+        - "traefik.http.routers.loopforge.rule=Host(`loopforge.tail176f80.ts.net`)"
+        - "traefik.http.services.loopforge.loadbalancer.server.port=8080"
+        - "traefik.http.routers.loopforge.entrypoints=web"
+      placement:
+        constraints:
+          - node.labels.tier == primary
+      replicas: 1
+      update_config:
+        parallelism: 1
+        delay: 10s
+        order: start-first
+      restart_policy:
+        condition: on-failure
+      resources:
+        limits:
+          cpus: '2.0'
+          memory: 4G
+
+networks:
+  svcnet:
+    external: true

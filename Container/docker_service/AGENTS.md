@@ -64,3 +64,4 @@
 - **资源策略**：紧张时优先停 P3（已停顺延 P2），不动 P0。
 - **默认凭证**：`admin`，密码不入库（本机 `.codem/memory/local.md`）。
 - `container_name` + `restart: unless-stopped` 必填；数据库必填 `healthcheck`。
+- **新服务发布端口一律 `ports.mode: host`**（2026-11-15）：集群 `ingress` 网络 ID 在 Leader/worker 间不一致，默认 ingress 模式建容器会 `failed to set up container networking: network ... not found`；单副本钉节点时 host 模式够用且绕开 routing mesh（端口仅任务所在节点可达）。集群没有 traefik 服务，`traefik.*` labels 目前不生效，别拿它当入口。Mac 侧无 docker CLI 时 `nodes/stack.sh` 跑不了，改从 Leader（`liu@ubuntu-home`）把 `stack.yml`+`stack.override.yml` 落到 mktemp，`docker compose config` 渲染（照 stack.sh 的 sed 修 `cpus`/`published`）后 `docker stack deploy --resolve-image=never`，产物即用即删；仓库 `stack.yml` 仍是唯一事实源。详见根 `AGENTS.md` 的「本机已知问题」。

@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# pre-commit：提交前快扫暂存区（tap 结构 + 冲突标记 + 凭证）。
+#
+# 由 scripts/install-hooks.sh 设置 `core.hooksPath` 后自动触发。只扫暂存区，
+# 436 文件的仓库里耗时远小于 1s。git 允许 `git add` 带冲突标记的文件，
+# 这一层是防止带标记内容入库的第一道闸。
+#
+# 设计是 fail-closed：脚本缺失、python3 缺失、扫描器异常或发现违规 —— 任意
+# 一种都返回非零，git commit 立即中止。
+# `git commit --no-verify` 可绕过；服务端兜底靠 CI 的 lint job。
+
+set -euo pipefail
+
+ROOT="$(git rev-parse --show-toplevel 2>/dev/null || true)"
+if [ -z "$ROOT" ]; then
+  echo '[pre-commit] ❌ 无法确定仓库根目录，拒绝提交' >&2
+  exit 1
+fi
+
+for tool in "$ROOT/scripts/tap_lint.py" "$ROOT/scripts/secret_scan.py"; do
+  if [ ! -f "$tool" ]; then
+    echo "[pre-commit] ❌ 检查脚本缺失：$tool（拒绝提交，请先恢复该文件）" >&2
+    exit 1
+  fi
+done
+if ! command -v python3 >/dev/null 2>&1; then
+  echo '[pre-commit] ❌ 未找到 python3，无法执行检查（拒绝提交）' >&2
+  exit 1
+fi
+
+python3 "$ROOT/scripts/tap_lint.py" --staged
+python3 "$ROOT/scripts/secret_scan.py" --staged
