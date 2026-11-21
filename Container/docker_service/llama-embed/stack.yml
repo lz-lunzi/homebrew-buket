@@ -1,13 +1,18 @@
-# swarm 栈：llama.cpp 嵌入服务（Qwen3-Embedding-0.6B Q8_0，CPU 专用），钉 ubuntu-home
+# swarm 栈：llama.cpp 嵌入服务（Qwen3-Embedding-0.6B Q8_0，GPU 加速），钉 ubuntu-home
 #
 # 用途：OpenViking 检索 embedding 后端（ov.conf embedding.dense.provider=litellm 指向本服务），
 #   替代镜像内 CPU 版 bge-small-zh（24M，512 维）→ 0.6B 1024 维，检索质量代差级提升。
-#   显存整卡留给聊天模型（llama-server 栈），嵌入吃 CPU 空闲算力——4GB 卡上的最优分工。
-#   同一 GGUF 日后挪 GPU（-ngl 99）零重索引（权重相同向量不变），只改本文件。
+#   GPU 加速（用户拍板）：-ngl 99 全层 offload 到 1050 Ti，重嵌吞吐比 CPU 翻倍以上。
+#   显存账（实测满载）：总 1649MiB / 4096MiB（Q8 权重 ~640MB + KV cache + CUDA context），
+#   40% 占用，留余量给聊天模型（Q4 小模型可容纳）。
+#   ctx-size 16384：OV 端切片存在 >2000 token 大块，8192 会被 4 slot 分摊后溢出
+#   （"Context size has been exceeded" 500 循环重试烧 GPU、reindex 收不了尾，2026-11-21 实踩），
+#   16384 后单 slot ~4096 token 容量覆盖全部存量块。
+#   同一 GGUF 的向量与设备无关，CPU/GPU 结果一致，切换零重索引。
 #
-# 镜像：与 llama-server 栈同一份 server-cuda12（镜像含 CPU 内核全变体，可跑纯 CPU）；
-#   但 GPU 必须显式禁用：NVIDIA_VISIBLE_DEVICES=none/void，防 swarm 节点 default-runtime:nvidia
-#   把整卡 CUDA 上下文（~400MB 显存）白白挂上。CPU 线程数按节点核数给。
+# 镜像：与 llama-server 栈同一份 server-cuda12；节点 default-runtime:nvidia 自动注入 GPU，
+#   无需 devices/reservations（swarm 调度层不透传 GPU 字段，靠 runtime env 注入，见 swarm.md）。
+#   嵌入服务是常驻低延迟负载，占 1.3GB 显存换 3-5 倍吞吐，值得；不要禁 GPU。
 #
 # 模型：Qwen3-Embedding-0.6B-Q8_0.gguf（官方 Q8 量化，639,150,592 字节），
 #   sha256 06507c7b42688469c4e7298b...（前 24 hex，完整值见下载后校验）。
@@ -37,13 +42,12 @@ services:
       - |
         exec /app/llama-server -m /models/Qwen3-Embedding-0.6B-Q8_0.gguf \
           --host 0.0.0.0 --port 8081 --embedding --pooling last \
-          --threads 8 --threads-batch 8 \
-          --ctx-size 8192 --batch-size 2048 --ubatch-size 1024 \
-          --load-mode mlock
+          -ngl 99 --threads 8 --threads-batch 8 \
+          --ctx-size 16384 --batch-size 2048 --ubatch-size 1024 \
+          --metrics --load-mode mlock
     environment:
-      # 显式禁 GPU：防节点 default-runtime:nvidia 挂 CUDA 上下文吃掉 ~400MB 显存
-      - NVIDIA_VISIBLE_DEVICES=void
-      - NVIDIA_DRIVER_CAPABILITIES=none
+      # 不设 NVIDIA_VISIBLE_DEVICES=void：需要 GPU（default-runtime:nvidia 注入）
+      - NVIDIA_DRIVER_CAPABILITIES=compute,utility
     volumes:
       # 本地 SSD（jfs-ol 实测 S3 503 慢读，见头部说明）
       - /docker-data/llama/embed-models:/models:ro
