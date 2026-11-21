@@ -1,0 +1,85 @@
+# swarm 栈：llama.cpp 嵌入服务（Qwen3-Embedding-0.6B Q8_0，CPU 专用），钉 ubuntu-home
+#
+# 用途：OpenViking 检索 embedding 后端（ov.conf embedding.dense.provider=litellm 指向本服务），
+#   替代镜像内 CPU 版 bge-small-zh（24M，512 维）→ 0.6B 1024 维，检索质量代差级提升。
+#   显存整卡留给聊天模型（llama-server 栈），嵌入吃 CPU 空闲算力——4GB 卡上的最优分工。
+#   同一 GGUF 日后挪 GPU（-ngl 99）零重索引（权重相同向量不变），只改本文件。
+#
+# 镜像：与 llama-server 栈同一份 server-cuda12（镜像含 CPU 内核全变体，可跑纯 CPU）；
+#   但 GPU 必须显式禁用：NVIDIA_VISIBLE_DEVICES=none/void，防 swarm 节点 default-runtime:nvidia
+#   把整卡 CUDA 上下文（~400MB 显存）白白挂上。CPU 线程数按节点核数给。
+#
+# 模型：Qwen3-Embedding-0.6B-Q8_0.gguf（官方 Q8 量化，639,150,592 字节），
+#   sha256 06507c7b42688469c4e7298b...（前 24 hex，完整值见下载后校验）。
+#   **模型文件必须放本地 SSD**（/docker-data/llama/embed-models）——jfs-ol 实测大文件
+#   连续写触发后端 S3 503 SlowDown，读回即 Input/output error（2026-11-21 实踩）；
+#   推理 mmap 热读负载与 FUSE+对象存储错配。
+# 端口：8081（宿主实测空闲）；host 模式发布。仅内网/tailnet 使用，无鉴权。
+# OpenViking 侧配置（ov.conf embedding.dense，实测生效值）：
+#   "provider": "litellm", "model": "openai/qwen3-embedding-0.6b",
+#   "api_base": "http://llama-embed:8081/v1", "dimension": 512,
+#   "api_key": "sk-embed-local-placeholder"（litellm 硬性要求非空 key，
+#     llama-server 未设 --api-key 时忽略该值，非真实凭证）
+#   （litellm 是 OV 镜像内的 python 库非服务；openai/ 前缀=标准 OpenAI 格式标记。
+#    OV 容器在 svcnet 上，必须走服务 DNS——127.0.0.1 是容器自身回环，不通！）
+#   dimension=512：Qwen3 原生 1024 维，OV litellm embedder 内置 MRL 截断
+#     （vector[:512]，官方档位），与旧 bge-small 512 维 collection 兼容免重建。
+#   **换 embedding 模型/维度后存量向量需重嵌**：
+#     POST /api/v1/content/reindex {"uri":"viking://","mode":"vectors_only","recursive":true}
+#     （异步 task，/api/v1/tasks/<id> 查进度）
+services:
+  llama-embed:
+    image: ghcr.io/ggml-org/llama.cpp:server-cuda12
+    container_name: llama-embed
+    entrypoint:
+      - bash
+      - -c
+      - |
+        exec /app/llama-server -m /models/Qwen3-Embedding-0.6B-Q8_0.gguf \
+          --host 0.0.0.0 --port 8081 --embedding --pooling last \
+          --threads 8 --threads-batch 8 \
+          --ctx-size 8192 --batch-size 2048 --ubatch-size 1024 \
+          --load-mode mlock
+    environment:
+      # 显式禁 GPU：防节点 default-runtime:nvidia 挂 CUDA 上下文吃掉 ~400MB 显存
+      - NVIDIA_VISIBLE_DEVICES=void
+      - NVIDIA_DRIVER_CAPABILITIES=none
+    volumes:
+      # 本地 SSD（jfs-ol 实测 S3 503 慢读，见头部说明）
+      - /docker-data/llama/embed-models:/models:ro
+    ports:
+      - mode: host
+        target: 8081
+        published: 8081
+        protocol: tcp
+    healthcheck:
+      # 用 /health 而非 /v1/embeddings：/health 不占推理 slot，满载时仍秒回；
+      # embeddings 探活在重嵌满载时会排队超时，连续失败被 swarm 误杀（exit 137 实踩）。
+      # /health 模型加载完成前回 503，配合 start_period 兼顾启动验证。
+      test: ["CMD", "curl", "-sf", "http://127.0.0.1:8081/health"]
+      interval: 30s
+      timeout: 30s
+      retries: 5
+      start_period: 120s
+    networks: [svcnet]
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "5"
+    restart: unless-stopped
+    deploy:
+      placement:
+        constraints:
+          - node.labels.tier == secondary
+      replicas: 1
+      restart_policy:
+        condition: any
+      resources:
+        limits:
+          cpus: '6.0'
+          memory: 4G
+
+networks:
+  svcnet:
+    external: true

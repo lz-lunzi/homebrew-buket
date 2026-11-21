@@ -174,3 +174,16 @@ swarm 任务拉镜像**不走 daemon mirror**，直连 docker.io 被墙。`docke
 - **已入 swarm**：deepseek-harness（实机 dsh-web 对齐，0.2.1-rc.5 数据卷 + start-only.sh）、etcd-home（host 网络栈 external host-net）、jfs-sentinel-home（同 host 网络）——三栈均钉 `tier == secondary`、`--resolve-image=never` 部署、容器 healthy。
 - **etcd healthcheck 教训**：etcd 镜像是 distroless（无 sh），`CMD-SHELL` 永远失败 → swarm 反复轮换任务（exit 0 优雅退出）。必须用 CMD exec 数组形式。
 - **xinference 栈已下线清理**（GTX 1050 Ti 4GB Pascal 跑不动大模型 + 镜像 21.3GB 不划算；GPU 穿透经验保留在本节，栈文件不入库）
+- **llama-embed 栈上线（2026-11-21）**：Qwen3-Embedding-0.6B Q8_0（CPU，8081）作 OV embedding 后端，替代镜像内 bge-small（同 512 维，质量代差提升）。详見 `llama-embed/stack.yml` 头部注释。要点：
+  - 降维走 MRL：OV litellm embedder 内置 `vector[:dimension]` 截断，`dimension: 512` 直接兼容旧 collection 免重建；换模型/维度后存量向量用 `POST /api/v1/content/reindex {"uri":"viking://","mode":"vectors_only","recursive":true}` 异步重嵌
+  - litellm 硬性要求非空 api_key（占位值即可，llama-server 未设 --api-key 忽略之）
+  - CPU 嵌入吞吐实测：双 slot 并行约 90-115 tok/s（pp），单条短文本 ~250ms
+
+### Manager 失联连锁故障（2026-11-21 实踩）
+
+fdq-server（当时唯一 Leader）掉线一天，连锁后果比预期深：
+
+1. **Cloudflare tunnel 断**：openviking 公网域名报 CF 1033；内网 1933 host 端口不受影响，管理面改走 Tailscale IP 直连
+2. **存留节点 overlay 数据面坏死**：本节点所有**新建**容器（含 service update --force 重建的、docker run 中立测试容器）在 svcnet 上双向不通（老容器如 magpie 仍正常，极具迷惑性）；dns 解析正常但 TCP 全部超时。根因：dockerd memberlist/agent 会话指向已死 manager（日志 `Failed to join memberlist ... 7946: i/o timeout` + `agent: session failed`），overlay 沙箱编程失效
+3. **修复三步**（缺一不可）：① 可存 manager 上 `docker node promote <存活节点>` 恢复 quorum（raft 自动选新 Leader）；② `systemctl restart sh.brew.docker-engine` 重建沙箱与会话；③ **节点以新 ID 重新注册后标签全丢**，需重新 `docker node update --label-add tier=secondary <新节点ID>`，否则按标签钉节点的服务全部 Pending（`no suitable node`）
+4. **识别特征**：容器内 `curl` 服务 DNS/任务 IP 全部 `HTTP 000` 连接超时 + dockerd 日志 memberlist timeout → 先查 manager 存活（`docker node ls` 在存节点上看 ManagerStatus），不要在容器/网络层兕圈子
