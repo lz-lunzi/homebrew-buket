@@ -1,0 +1,84 @@
+# swarm 栈：llama.cpp server（ggml-org/llama.cpp 官方 CUDA 镜像 + 内建 WebUI），钉 ubuntu-home secondary GPU 节点
+#
+# 镜像：server-cuda12（CUDA 12.8.1）。**不能选 cuda13**——CUDA 13 起移除 Maxwell/Pascal/Volta
+#   （sm<75），1050 Ti 是 Pascal sm_61；cuda12 的 CMake 默认架构集含 sm_61。部署后须容器内
+#   实测出 token 才算通过（若报 no CUDA kernel 则镜像架构集不含 61，需换 tag 重验）。
+# 预拉镜像（ghcr 直连超时，走 1ms.run 镜像后回 tag，LoopForge 先例）：
+#   docker pull ghcr.1ms.run/ggml-org/llama.cpp:server-cuda12
+#   docker tag  ghcr.1ms.run/ggml-org/llama.cpp:server-cuda12 ghcr.io/ggml-org/llama.cpp:server-cuda12
+#   docker rmi  ghcr.1ms.run/ggml-org/llama.cpp:server-cuda12
+#
+# 模型：**栈不指定任何模型**，也无下载逻辑。镜像 ENTRYPOINT 即 llama-server 二进制，
+#   无模型无法监听（WebUI 是 server 进程的一部分），故整条覆盖 entrypoint 空等：把任意
+#   .gguf 放入宿主 /docker-data/jfs-ol/llama/models（= 容器 /models），检测到即启动，
+#   WebUI 随之可用（http://<host>:8080）。无模型期间容器持续等待（healthcheck 视为
+#   healthy，不重启循环）。
+#   推理参数 -ngl 99（全层入显存）/-c 16384 按 4GB 显存 + 小模型预设；换大模型后在
+#   command 里调 -c / -ngl。
+#
+# GPU：节点 daemon.json 已设 default-runtime:nvidia（2026-11-20 生效），服务 env
+#   NVIDIA_VISIBLE_DEVICES=all + NVIDIA_DRIVER_CAPABILITIES=compute,utility 注入。
+#   swarm 任务模板不带 runtime 字段 → 用节点默认 runtime，实测路径见 nodes/swarm.md GPU 节。
+# 端口：8080 宿主实测空闲（2026-11-21 ss 全端口核对）；host 模式发布（ingress 网络分裂禁令）。
+#   无内建鉴权：暴露面 = 局域网 + tailnet，nft lockdown 不覆盖 8080；要收紧可加 --api-key
+#   （值经运行时注入或 stack.override.yml 局部覆盖，不写本文件——密钥红线）。
+services:
+  llama-server:
+    image: ghcr.io/ggml-org/llama.cpp:server-cuda12
+    container_name: llama-server
+    # 覆盖镜像 ENTRYPOINT（["/app/llama-server"]）：swarm 环境等模型文件就绪再启动 server。
+    # 必须整条覆盖（llama-server 二进制无「等待」能力）；数组首元素 bash，后续为脚本参数，
+    # exec 形式绕过 shell 插值。$$ = 字面 $，防 swarm compose 插值。
+    entrypoint:
+      - bash
+      - -c
+      - |
+        while true; do
+          M=$$(ls /models/*.gguf 2>/dev/null | head -1)
+          [ -n "$$M" ] && break
+          echo "[llama-server] /models 无 .gguf，等待模型放入（WebUI 随模型加载后可用）"
+          sleep 15
+        done
+        echo "[llama-server] 使用模型: $$M"
+        exec /app/llama-server -m "$$M" --host 0.0.0.0 --port 8080 -ngl 99 -c 16384 --jinja
+    environment:
+      - NVIDIA_VISIBLE_DEVICES=all
+      - NVIDIA_DRIVER_CAPABILITIES=compute,utility
+    volumes:
+      # 模型目录挂 jfs-ol（大文件低频读）；放入 .gguf 即被自动加载
+      - /docker-data/jfs-ol/llama/models:/models
+    ports:
+      - mode: host
+        target: 8080
+        published: 8080
+        protocol: tcp
+    healthcheck:
+      # 三态：server 进程在 → 健康；无模型等待中 → 健康；有模型但 server 挂了 → 不健康（swarm 重建）
+      # 镜像为精简 ubuntu runtime，无 curl；pgrep/ls 均系统自带
+      test: ["CMD-SHELL", "pgrep -x llama-server >/dev/null && exit 0; ls /models/*.gguf >/dev/null 2>&1 && exit 1; exit 0"]
+      interval: 30s
+      timeout: 8s
+      retries: 5
+      start_period: 60s
+    networks: [svcnet]
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "5"
+    restart: unless-stopped
+    deploy:
+      placement:
+        constraints:
+          - node.labels.tier == secondary
+      replicas: 1
+      restart_policy:
+        condition: any
+      resources:
+        limits:
+          cpus: '4.0'
+          memory: 8G
+
+networks:
+  svcnet:
+    external: true
