@@ -134,3 +134,43 @@ docker --context ubuntu-1 service ps <svc>                # 无 Failed/Rejected
 - 结果：**9/9 P0 漂 Mac Running**（cloudflared 2/2、ai-gateway、omniroute×2、openviking、tencentdb×3、memos-plugin），mesh 端口验证通过；恢复后全栈 34 service 回 ubuntu Running，域名全绿
 - 前置缺口（演练前修复）：Mac VM 预建 `/docker-data/*` 路径、omniroute redis dump.rdb + 真数据同步、tencentdb 凭证布放、openviking retag
 - 遗留风险：openviking 在 Mac 曾死于 exit 135（SIGBUS，疑 FUSE）；Mac mesh 跨节点转发失效（见坑）——**真实故障漂移后 Mac 侧入站需人工介入**
+
+## GPU 服务（Engine 29 实战，2026-11-20）
+
+swarm 对 GPU 的支持现状与唯一可行路径，探针实测两轮。
+
+### swarm 丢弃 GPU 字段（实测）
+
+| 尝试 | 结果 |
+|---|---|
+| `docker service create --generic-resource "gpu=1"` | 任务 Pending：无节点有 generic resources（daemon.json 需 node-generic-resources，未配） |
+| compose `reservations.devices`（CDI `nvidia.com/gpu=all`） | schema 接受、服务创建成功，但 `.Spec.TaskTemplate.ContainerSpec.Devices` → `map has no entry for key "Devices"`——渲染层静默丢弃 |
+| Swarm API 直发 `ContainerSpec.Devices`（CDI） | mini-server 上限 API 1.52，201 Created 但任务容器无 GPU（无 /dev/nvidia*、无 libcuda） |
+| Swarm API 直发 `ContainerSpec.DeviceRequests` | 同上，API 收下但调度层不落地 |
+
+结论：**Engine 29 的 swarm 调度层不透传任何 GPU 字段**（API 兼容接受但执行丢弃）。
+
+### 唯一可行路径：节点 default-runtime + env 注入
+
+1. 节点 `/etc/docker/daemon.json` 加 `"default-runtime": "nvidia"`（需已有 `runtimes.nvidia`；本节点 nvidia-container-runtime 来自 nvidia-container-toolkit，路径 `/usr/bin/nvidia-container-runtime`）。
+2. `sudo systemctl restart sh.brew.docker-engine`（brew dockerd；重启停全部容器：swarm 服务自动恢复，unless-stopped 容器也会拉起，仅手工 stop 的不拉）。
+3. 服务 env `NVIDIA_VISIBLE_DEVICES=all` + `NVIDIA_DRIVER_CAPABILITIES=compute,utility`：任务模板不指定 runtime → 用节点默认 runtime（nvidia-container-runtime 按 env 注入设备）。实测 `docker run` 不带任何 GPU 参数即可 `nvidia-smi -L` 认出 1050 Ti。
+
+> 验证：重启后 `docker run --rm nvidia/cuda:12.4.1-base-ubuntu22.04 nvidia-smi -L`。
+
+### 镜像拉取绕墙（swarm 拉镜像不走 daemon mirror）
+
+swarm 任务拉镜像**不走 daemon mirror**，直连 docker.io 被墙。`docker pull` 走 docker.1ms.run mirror 也有坑：某层返回损坏数据报 `invalid input: magic number mismatch`，重试无用（mirror 缓存坏层）。绕行路径（零 dockerd 重启）：
+
+1. **skopeo → daocloud**：`skopeo copy docker://docker.m.daocloud.io/<img> docker-daemon:<img>`，token 端点是 `https://m.daocloud.io/auth/token`。注意 skopeo 单层卡死风险（无流量挂着），跑 supervisor 循环。
+2. **手写 curl 拉 blobs → OCI layout → skopeo 本地导入**（skopeo 不稳时的兜底，本次最终路径）：
+   - blob GET 是 **307 重定向**到 R2（`image-mirror.r2.daocloud.vip`），**curl 必须加 `-L`**，否则静默存下 307 页面（尺寸对、sha256 错——校验必跑）。
+   - 拉取脚本要点：token 握手、manifest 解析（config+layers）、`curl -sL -C -` 断点续传 + 无限重试 + 4 并行、单 blob 失败跳过不中止、末尾逐 blob sha256 校验。
+   - 组装：`oci-layout` + `index.json`（manifest 本体按 digest 入 blobs/）→ `skopeo copy oci:<dir>:<tag> docker-daemon:<img>`。
+   - 实测 6GiB 压缩 → 21.3GB 镜像（xinference 全量镜像捆绑 vLLM/SGLang/llama.cpp 四套引擎 + conda 全家桶，正常膨胀比）。
+
+### 相关栈现状（2026-11-20）
+
+- **已入 swarm**：deepseek-harness（实机 dsh-web 对齐，0.2.1-rc.5 数据卷 + start-only.sh）、etcd-home（host 网络栈 external host-net）、jfs-sentinel-home（同 host 网络）——三栈均钉 `tier == secondary`、`--resolve-image=never` 部署、容器 healthy。
+- **etcd healthcheck 教训**：etcd 镜像是 distroless（无 sh），`CMD-SHELL` 永远失败 → swarm 反复轮换任务（exit 0 优雅退出）。必须用 CMD exec 数组形式。
+- **xinference 栈已下线清理**（GTX 1050 Ti 4GB Pascal 跑不动大模型 + 镜像 21.3GB 不划算；GPU 穿透经验保留在本节，栈文件不入库）
