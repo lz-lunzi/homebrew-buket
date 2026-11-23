@@ -18,7 +18,9 @@ services:
         protocol: tcp
         mode: host
     volumes:
-      - /docker-data/jfs-ol/openviking/data:/app/.openviking
+      # 2026-11-22 实测：主数据已迁本地盘 /docker-data/openviking（原 jfs-ol 路径已废弃，
+      # 照旧路径部署会丢全部数据可见性——改前先 docker inspect 核对线上挂载）
+      - /docker-data/openviking:/app/.openviking
       # 覆盖队列目录：SQLite 热写/WAL 不走 jfs（阿里云盘后端）
       - /docker-data/openviking/queue:/app/.openviking/data/_system/queue
       # usage_audit 同样是 SQLite（WAL），FUSE 上 disk I/O error（2026-10-12 已坏过一次、留有 .broken 备份），挂本地盘
