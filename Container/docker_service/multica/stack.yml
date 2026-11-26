@@ -1,4 +1,4 @@
-# swarm 栈：multica（backend/frontend/haproxy 钉 ubuntu-home，贴近 pg-b primary；pg-a 仍在 ubuntu）
+# swarm 栈：multica（pg-b 钉 mini-server：ubuntu-home AppArmor 拦 PG 内部信号致 basebackup 失败；pg-a 在 ubuntu）
 # ghcr 镜像经 nju 代理源（ubuntu 直连 ghcr 被墙）
 # postgres 2026-10-14 迁本地盘（规则① 数据库例外）；uploads 文件卷上网盘
 # ── PG 高可用（2026-10-24）：Spilo 官方镜像（Patroni + etcd3），同 buzz 栈模式，见 nodes/swarm.md「PG 高可用」──
@@ -54,7 +54,7 @@ services:
     logging: *log
     deploy:
       placement:
-        constraints: [node.hostname == ubuntu-home]
+        constraints: [node.hostname == mini-server]
       update_config: *upd
       restart_policy: *rst
       resources: *pgres
@@ -64,9 +64,6 @@ services:
     configs:
       - source: pg_haproxy
         target: /usr/local/etc/haproxy/haproxy.cfg
-    environment:
-      - PG_A=multica_pg-a
-      - PG_B=multica_pg-b
     healthcheck:
       test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8404/health"]
       interval: 10s
@@ -197,4 +194,4 @@ networks:
 
 configs:
   pg_haproxy:
-    file: ../nodes/pg-haproxy.cfg
+    file: ./pg-haproxy.cfg
