@@ -1,0 +1,97 @@
+# swarm 栈：openmausbot — milind-soni/OpenMausBot 自托管 harness server（P3，钉 UH/ubuntu-home）
+# 上游：https://github.com/milind-soni/OpenMausBot（Apache-2.0，main@d…，镜像 = latest digest b691e923…）
+# 镜像：官方 ghcr.io/milind-soni/openmausbot，sha-pinned（main 提交 tag，与 latest 同 digest）；
+#       UH 上已 docker pull + retag（nju 加速拉取，swarm 拉镜像不走 mirror）。
+# 形态：server 只听容器内 127.0.0.1:8799 并在 edge 卷出两个 Unix socket（http.sock/hooks.sock），
+#       Caddy 经 socket 反代（deploy/Caddyfile 原样，--adapter caddyfile）；无公网域名，只走 Tailscale/svcnet。
+# 网络：ports.mode: host（2026-11-15 ingress ID 分裂坑；UH:8790 内网-only，WAN 口已 DROP）。
+#       宿主 8790 发在 caddy 上（server 只听容器内 loopback，直发 omb 不通；caddy 经 socket 反代）。
+# 数据：/data（HOME，引擎登录态 ~/.claude ~/.codex + ~/.openmausbot）——SQLite/引擎登录态热写，本地盘例外①。
+#       edge socket 目录 = bind /docker-data/openmausbot/edge（上游用 tmpfs，stack deploy 不支持；
+#       socket 文件 ~1MB、服务启动即重建、非持久数据，可接受；目录属主须为容器内 maus uid=1001）
+# health：容器内 curl 127.0.0.1:8799/api/health（镜像自带 HEALTHCHECK 同款）。
+services:
+  omb:
+    image: ghcr.io/milind-soni/openmausbot:sha-ddf0295696b1fde3530c92642351f5c4693eb088
+    container_name: openmausbot-omb
+    environment:
+      - OMB_PORT=8799
+      - OMB_WEBHOOK_PORT=8800
+      - OMB_TUNNEL_SOCKET=/run/openmausbot/http.sock
+      - OMB_WEBHOOK_SOCKET=/run/openmausbot/hooks.sock
+      - OMB_SERVER_NAME=mausbot-uh
+      # 无 HTTPS：内网 http 入口；pair 页即登录（OMB_SIGNIN_EMAILS 空时由 Settings→Remote access 管理）
+      - OMB_PUBLIC_URL=http://ubuntu-home:8790
+      - OMB_WEBHOOK_PUBLIC_URL=http://ubuntu-home:8790
+      - OMB_SIGNIN_EMAILS=
+      - OMB_SIGNIN_MEMBER_EMAILS=
+      - OMB_SIGNIN_SMTP_URL=
+      - OMB_SIGNIN_SMTP_FROM=
+      - OMB_PHONE_RELAY=
+    volumes:
+      - /docker-data/openmausbot/data:/data
+      - /docker-data/openmausbot/edge:/run/openmausbot
+    networks: [svcnet]
+    logging:
+      driver: "json-file"
+      options: {max-size: "5m", max-file: "5"}
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://127.0.0.1:8799/api/health | grep -q openmausbot"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
+    deploy:
+      placement:
+        constraints:
+          - node.labels.tier == secondary
+      replicas: 1
+      restart_policy: {condition: on-failure, delay: 5s, max_attempts: 3, window: 120s}
+      resources:
+        limits: {cpus: "2.0", memory: 3G}
+        reservations: {memory: 512M}
+
+  caddy:
+    image: caddy:2
+    container_name: openmausbot-caddy
+    command:
+      - caddy
+      - run
+      - --config
+      - /etc/caddy/Caddyfile
+      - --adapter
+      - caddyfile
+    ports:
+      # host 模式：宿主 8790 → caddy 容器 80（server 只听容器内 loopback，必须经 caddy/socket 反代）
+      - target: 80
+        published: 8790
+        mode: host
+        protocol: tcp
+    volumes:
+      # bind 源必须在任务节点（UH）存在；真相源在仓库本目录，部署时同步到此路径
+      - /docker-data/openmausbot/Caddyfile:/etc/caddy/Caddyfile:ro
+      - /docker-data/openmausbot/edge:/run/openmausbot
+      - /docker-data/openmausbot/caddy-data:/data
+      - /docker-data/openmausbot/caddy-config:/config
+    networks: [svcnet]
+    logging:
+      driver: "json-file"
+      options: {max-size: "2m", max-file: "3"}
+    healthcheck:
+      test: ["CMD-SHELL", "caddy version >/dev/null 2>&1 || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    deploy:
+      placement:
+        constraints:
+          - node.labels.tier == secondary
+      replicas: 1
+      restart_policy: {condition: on-failure, delay: 5s, max_attempts: 3, window: 120s}
+      resources:
+        limits: {cpus: "0.5", memory: 256M}
+        reservations: {memory: 64M}
+
+networks:
+  svcnet:
+    external: true

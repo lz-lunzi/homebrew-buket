@@ -1,0 +1,18 @@
+# OpenMausBot edge（上游 deploy/Caddyfile 原样，仅 DOMAIN 占位符改为内网通配：8790 host 口）
+# server 只听容器内 loopback，Caddy 经 edge 卷的 Unix socket 反代；
+# 登录 = pairing（无 session 的远端浏览器只看到 pair 页），Caddy 不加额外密码。
+# 无 HTTPS 证书（内网 http）：上游 https 块域名相关的自动证书逻辑不启用。
+:80 {
+	encode zstd gzip
+
+	handle /hooks/* {
+		reverse_proxy unix//run/openmausbot/hooks.sock
+	}
+
+	handle {
+		reverse_proxy unix//run/openmausbot/http.sock {
+			flush_interval -1
+			header_up -Accept-Encoding
+		}
+	}
+}
