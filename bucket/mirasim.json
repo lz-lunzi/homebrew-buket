@@ -1,0 +1,28 @@
+{
+  "version": "0.0.846",
+  "description": "Mirasim - multiplayer AI agent workspace (AgentSpace) for team collaboration",
+  "homepage": "https://mirasim.ai/",
+  "license": "Unknown",
+  "architecture": {
+    "64bit": {
+      "url": "https://cdn-assets.mirasim.ai/mirasim/releases/v0.0.846/Mirasim-0.0.846-win-x64.exe"
+    }
+  },
+  "notes": [
+    "Mirasim 官方下载页不提供校验值（校验规则禁止本地下载算哈希），",
+    "本 manifest 暂不校验哈希；如需强校验请以官方渠道为准。",
+    "安装走 NSIS 静默模式。",
+    "",
+    "更新：scoop update mirasim",
+    "卸载：scoop uninstall mirasim",
+    "",
+    "官网：https://mirasim.ai/"
+  ],
+  "checkver": {
+    "url": "https://mirasim.ai/download",
+    "regex": "Mirasim-([\\d.]+)-win-x64\\.exe"
+  },
+  "autoupdate": {
+    "url": "https://cdn-assets.mirasim.ai/mirasim/releases/v$version/Mirasim-$version-win-x64.exe"
+  }
+}
