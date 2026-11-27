@@ -1,8 +1,8 @@
 class Paseocli < Formula
   desc "Orchestrate multiple coding agents from desktop and mobile"
   homepage "https://paseo.sh"
-  url "https://registry.npmjs.org/@getpaseo/cli/-/cli-0.13.0.tgz"
-  sha256 "7413cf1e209bcf66f5d8e33ef7b44622e93e5ed62cedbff5799d338d3d515de7"
+  url "https://registry.npmjs.org/@getpaseo/cli/-/cli-0.17.6.tgz"
+  sha256 "f4efa007d6c025f149d5974349eb2b2b8edb2b0575d50f513942b9c277e666e2"
   license "AGPL-3.0-or-later"
 
   livecheck do
@@ -15,7 +15,7 @@ class Paseocli < Formula
   # 上游发布顺序混乱（client/protocol 比 cli 早 ~2 分钟），npm 的 date-hint 会把
   # 同版本的依赖排除掉（ETARGET）。用固定 --before 绕过；升级时同步改到发布日当天
   def install
-    system "npm", "install", *std_npm_args, "--before", "2026-10-24T07:00:00Z"
+    system "npm", "install", *std_npm_args, "--before", "2026-11-27T03:00:00Z"
     bin.install_symlink libexec.glob("bin/*")
   end
 

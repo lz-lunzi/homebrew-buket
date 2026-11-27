@@ -1,10 +1,10 @@
 {
-    "version": "0.11.2",
+    "version": "0.17.6",
     "description": "Orchestrate multiple coding agents from desktop and mobile",
     "homepage": "https://paseo.sh",
     "license": "AGPL-3.0-or-later",
-    "url": "https://registry.npmjs.org/@getpaseo/cli/-/cli-0.11.2.tgz",
-    "hash": "520aeb37cf7e44a638716120d20a5d0b09a57f3bc48f6cd5d6e25b5878266ee8",
+    "url": "https://registry.npmjs.org/@getpaseo/cli/-/cli-0.17.6.tgz",
+    "hash": "f4efa007d6c025f149d5974349eb2b2b8edb2b0575d50f513942b9c277e666e2",
     "bin": [
         "paseo-cli",
         "bin/paseo-cli.js"
