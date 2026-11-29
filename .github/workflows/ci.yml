@@ -467,9 +467,6 @@ jobs:
         with:
           repository: ScoopInstaller/Scoop
           path: scoop_core
-      # hub/git 在容器里对属主不一致的 workspace 会直接 dubious ownership 128
-      - name: Mark workspace git-safe
-        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
       - name: Clean pwsh startup profile cache
         run: rm -f "$HOME/.cache/powershell/StartupProfileData-NonInteractive"
       - name: Excavate
@@ -482,4 +479,7 @@ jobs:
           # 但 auto-pr.ps1 原生支持 Linux（$IsLinux 分支走 hub 而非 scoop shim）。
           # 镜像是 root 且没有 sudo（sudo: command not found → exit 1）。
           apt-get update -qq && apt-get install -y -qq hub
+          # pwsh 镜像不带 git；先标记 workspace，否则 hub 对属主不一致的目录
+          # 直接 dubious ownership 128（表现为 fatal: not a git repository）
+          git config --global --add safe.directory "$env:GITHUB_WORKSPACE"
           ./scoop/scripts/auto-pr.ps1 -Upstream "${{ github.repository }}:master" -p
