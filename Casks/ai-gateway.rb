@@ -1,5 +1,5 @@
 cask "ai-gateway" do
-  version "1.4.8"
+  version "1.5.1"
   sha256 :no_check
 
   on_arm do

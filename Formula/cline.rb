@@ -1,7 +1,7 @@
 class Cline < Formula
   desc "Autonomous coding agent CLI by Cline"
   homepage "https://cline.bot"
-  version "3.0.74"
+  version "3.0.76"
   license "Apache-2.0"
 
   # homebrew/core/cline is frozen at 3.0.3 (deprecated: non-FOSS
@@ -22,12 +22,12 @@ class Cline < Formula
     on_arm do
       url "https://registry.npmjs.org/@cline/cli-darwin-arm64/-/cli-darwin-arm64-#{version}.tgz",
           using: :nounzip
-      sha256 "75aa9293bf88517634c1bf832abae4c9e311f44929735e3858c0b5ba6667e38a"
+      sha256 "6b62fd6925572a50027d2087432ec3924dc900f19978a3c5081041267d2227c7"
     end
     on_intel do
       url "https://registry.npmjs.org/@cline/cli-darwin-x64/-/cli-darwin-x64-#{version}.tgz",
           using: :nounzip
-      sha256 "5a7b7aaf725dd467bbb6cacc8687d01e05600438badbd5d6b2ca11bc9f9b164b"
+      sha256 "87e04660748d6f7be2bf875e85d41b243811dec61268899e4648c979ffe008f9"
     end
   end
 
@@ -35,12 +35,12 @@ class Cline < Formula
     on_arm do
       url "https://registry.npmjs.org/@cline/cli-linux-arm64/-/cli-linux-arm64-#{version}.tgz",
           using: :nounzip
-      sha256 "10c1f63c143b6f7eba3320543df2f6081232d79fb1830c293cf006115dce9049"
+      sha256 "fbbfc81d9a9d68f6e758b3402cd87bb7947b97a6868f0432350ab22ebb7490e1"
     end
     on_intel do
       url "https://registry.npmjs.org/@cline/cli-linux-x64/-/cli-linux-x64-#{version}.tgz",
           using: :nounzip
-      sha256 "52502438a8d78a451156c38df2eb31116d658c94d1d5461b4e29761d06211bfc"
+      sha256 "b73a234182d54400a01b65a59b03f0b5ae58245914826ecf4656b4d775295438"
     end
   end
 

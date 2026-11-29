@@ -1,13 +1,13 @@
 cask "flclash" do
-  version "0.9.4"
+  version "0.9.5"
 
   on_arm do
-    sha256 "db0784e7e5a69fc93da85accf4d8d80812e7e014f2082609da395ba6124195c5"
+    sha256 "0a350209c2a1ef8d181a3d0dd563ae8f86aece161f5a4e8554683caf5020bd82"
 
     url "https://github.com/chen08209/FlClash/releases/download/v#{version}/FlClash-#{version}-macos-arm64.dmg"
   end
   on_intel do
-    sha256 "481f742112572a6488a5ec40ddd071283dc59eb4d91da1e399be25acaf79e8eb"
+    sha256 "69d68de2c4da721e554d03f9529521afb4b75334d87306be8906416e6af6fab8"
 
     url "https://github.com/chen08209/FlClash/releases/download/v#{version}/FlClash-#{version}-macos-amd64.dmg"
   end

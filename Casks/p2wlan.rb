@@ -1,7 +1,7 @@
 cask "p2wlan" do
   arch arm: "arm64", intel: "x64"
 
-  version "1.0.1"
+  version "1.0.2"
   sha256 arm:   "0ff0995b7906c21cbb741b1d99cfb88da8ed9e9c717f98fc190064eb1ef1516e",
          intel: "f6d37854a8e2f7cfe0aeb9a1e9568e0fbfd66d10a437443ae634a91b137d39bc"
 

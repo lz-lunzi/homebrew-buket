@@ -29,8 +29,8 @@ class Jcode < Formula
       sha256 "483232d1242a5da8f168cb4f0128c66b03751ed0d14b581b3b430c0583932f51"
     end
     on_intel do
-      url "https://github.com/1jehuang/jcode/releases/download/v1.0.1/jcode-linux-x86_64.tar.gz"
-      sha256 "f44a54978b503e5dd27fa8781c43ec4916ebe9c4a94d42aab50fc868bf4fbe86"
+      url "https://github.com/1jehuang/jcode/releases/download/v1.1.7/jcode-linux-x86_64.tar.gz"
+      sha256 "a323ef6064a1197c2e677a62f6313214984a036e687af11d1ac0478b23e5b89a"
     end
   end
 

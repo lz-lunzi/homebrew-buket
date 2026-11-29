@@ -1,6 +1,6 @@
 cask "muxin" do
-  version "0.17.0"
-  sha256 "04834491596c9b22e000a9aa22c4109190bdc09ec1658dd35b90d337800e108b"
+  version "0.18.0"
+  sha256 "ba2edf4ea246a70e24967a9347e1b63d5df11199743e5df4ac26673e8a7c2617"
 
   url "https://github.com/LumaryLabsLLC/muxin/releases/download/v#{version}/Muxin-#{version}-macos.dmg"
   name "Muxin"

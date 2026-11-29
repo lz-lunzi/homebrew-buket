@@ -1,9 +1,9 @@
 class Openagents < Formula
   desc "Desktop launcher for connecting local AI agents to a shared workspace"
   homepage "https://openagents.org/"
-  url "https://github.com/openagents-org/openagents/releases/download/launcher-v1.1.16/OpenAgents-1.1.16-linux-x86_64.AppImage"
-  version "1.1.16"
-  sha256 "384c39556c46e4d6b90cd5f56d75105b210c3c981842dd2113ea8059d918ae70"
+  url "https://github.com/openagents-org/openagents/releases/download/launcher-v1.1.18/OpenAgents-1.1.18-linux-x86_64.AppImage"
+  version "1.1.18"
+  sha256 "ad2931c42e032e9ec4af9b2edb15613980e388cc5f9882186bd52ee29cb2b260"
   license "Apache-2.0"
 
   livecheck do
