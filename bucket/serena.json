@@ -1,11 +1,11 @@
 {
-    "version": "2.0.0",
+    "version": "2.1.0",
     "description": "一个强大的编程智能体工具包，提供语义检索和编辑功能（MCP 服务器和其他集成）",
     "homepage": "https://oraios.github.io/serena",
     "license": "MIT",
     "depends": "python",
-    "url": "https://files.pythonhosted.org/packages/08/bf/2bbb3a6adcb7580fea5beaddfa6cd18990a24e661f9f3e5412d51765fdd2/serena_agent-2.0.0-py3-none-any.whl",
-    "hash": "910e1df8cf634e58997afb5f4ada0062a8f7be8339526afed4f5fb2f609162be",
+    "url": "https://files.pythonhosted.org/packages/6f/95/0905a379bcde1d307b05627a2ff4ccabf18b98af3ed25da4a800c01fbd52/serena_agent-2.1.0-py3-none-any.whl",
+    "hash": "cc6ae542c39b4de5d98cdf35a4ceb0b551f316c5f22e9d0f0b0c5f35d6b95d87",
     "installer": {
         "script": "pip install \"$dir\\serena_agent-$version-py3-none-any.whl\""
     },
@@ -36,6 +36,13 @@
         "Uninstall: scoop uninstall serena"
     ],
     "checkver": {
-        "pypi": "serena-agent"
+        "script": [
+            "$req = Invoke-RestMethod https://pypi.org/pypi/serena-agent/json",
+            "$v = $req.info.version",
+            "$whl = $req.urls | Where-Object { $_.filename -eq \"serena_agent-$v-py3-none-any.whl\" } | Select-Object -First 1",
+            "Write-Output $v",
+            "Write-Output $whl.url",
+            "Write-Output $whl.digests.sha256"
+        ]
     }
 }
