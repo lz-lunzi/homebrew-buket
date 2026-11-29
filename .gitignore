@@ -2,3 +2,6 @@
 .parity-cache.json
 __pycache__/
 *.py[cod]
+
+# Scoop 源码用于 Excavator job 本地 checkver，不入库
+scoop_core/
