@@ -32,7 +32,7 @@
     ],
     "checkver": {
         "url": "https://devolutions.net/remote-desktop-manager/download/",
-        "regex": "data-rosey=\"tab-latest-version\"[^>]*>([\\d.]+)<"
+        "regex": "data-g-platform=\"windows\" data-g-version=\"([0-9.]+)\""
     },
     "autoupdate": {
         "architecture": {
