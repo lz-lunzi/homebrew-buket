@@ -1,5 +1,5 @@
 {
-    "version": "2026.10.14-0f9edde",
+    "version": "2026.11.22-e9042b2",
     "description": "Cursor CLI (Cursor Agent) — 终端 AI 编程智能体 (my-bucket build: 数据目录 junction 到 <scoop>\\config\\cursor-agent)",
     "homepage": "https://cursor.com/docs/cli",
     "license": {
@@ -8,12 +8,12 @@
     },
     "architecture": {
         "64bit": {
-            "url": "https://downloads.cursor.com/lab/2026.10.14-0f9edde/windows/x64/agent-cli-package.zip",
-            "hash": "9f317fa3857018ae41f787a64178a8a62dc46c1c6f79c35073da2e3a370d0c11"
+            "url": "https://downloads.cursor.com/lab/2026.11.22-e9042b2/windows/x64/agent-cli-package.zip",
+            "hash": "4bf0afdadaa41c2cb58508cb50984656a35b9d494fc92944ed1132a8a067086f"
         },
         "arm64": {
-            "url": "https://downloads.cursor.com/lab/2026.10.14-0f9edde/windows/arm64/agent-cli-package.zip",
-            "hash": "e55c3905d2c7db203d3f74cb42cc8f5a8ac14dce83447c01695fc70b7bedb7f2"
+            "url": "https://downloads.cursor.com/lab/2026.11.22-e9042b2/windows/arm64/agent-cli-package.zip",
+            "hash": "e920523e611c8568a9b137e0e156861d5f6a5781a58a782f0025c311b3093d7f"
         }
     },
     "extract_dir": "dist-package",

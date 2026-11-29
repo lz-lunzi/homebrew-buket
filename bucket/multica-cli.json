@@ -1,16 +1,16 @@
 {
-    "version": "0.6.2",
+    "version": "0.13.0",
     "description": "Multica CLI - local agent runtime and management tool for the Multica platform",
     "homepage": "https://github.com/multica-ai/multica",
     "license": "Apache-2.0",
     "architecture": {
         "64bit": {
-            "url": "https://github.com/multica-ai/multica/releases/download/v0.6.2/multica-cli-0.6.2-windows-amd64.zip",
-            "hash": "306ebccb7c37faee80bf6a7ce837b69f92514b126befe8b7543aae8f4c5592bf"
+            "url": "https://github.com/multica-ai/multica/releases/download/v0.13.0/multica-cli-0.13.0-windows-amd64.zip",
+            "hash": "124dfac7af0a96871287414a43727f8feaeedb4269f40a4c93fcb04f46fc61af"
         },
         "arm64": {
-            "url": "https://github.com/multica-ai/multica/releases/download/v0.6.2/multica-cli-0.6.2-windows-arm64.zip",
-            "hash": "aae66b0e331c6303c0ef45ee6d07d2994188b74d0ec0658244cafe3b6a71eb66"
+            "url": "https://github.com/multica-ai/multica/releases/download/v0.13.0/multica-cli-0.13.0-windows-arm64.zip",
+            "hash": "7a2075c69db22b991e33ee502919330ef14a8048c70e1fd3d53d7da2922625ac"
         }
     },
     "bin": "multica.exe",

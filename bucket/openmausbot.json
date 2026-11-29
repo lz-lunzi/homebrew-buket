@@ -1,28 +1,28 @@
 {
-  "version": "0.1.181",
-  "description": "Open-source Grok Bot alternative with a virtual machine that bots can use",
-  "homepage": "https://www.mausbot.com/",
-  "license": "Apache-2.0",
-  "architecture": {
-    "64bit": {
-      "url": "https://github.com/milind-soni/OpenMausBot/releases/download/v0.1.181/OpenMausBot-0.1.181-setup.exe",
-      "hash": "sha512:NdkC7+QOBz5m90wLWE4sJZi1p2rcSDNqfz+ww6kdEDBptVyQWPRV4avnAIgNDW0mnxpiMNTRpjjV9QXy69vPCA=="
+    "version": "0.1.187",
+    "description": "Open-source Grok Bot alternative with a virtual machine that bots can use",
+    "homepage": "https://www.mausbot.com/",
+    "license": "Apache-2.0",
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/milind-soni/OpenMausBot/releases/download/v0.1.187/OpenMausBot-0.1.187-setup.exe",
+            "hash": "sha512:4606d024d76caee41e36fde3b6b1b04aac984b472f63c78a1d07c0fc71d2eac5993fb6045fa0e82ab2f742f6dfd507a3765d8b32bd547328dd9b55fa5cfa7ed5"
+        }
+    },
+    "shortcuts": [
+        [
+            "OpenMausBot.exe",
+            "OpenMausBot"
+        ]
+    ],
+    "checkver": {
+        "github": "https://github.com/milind-soni/OpenMausBot"
+    },
+    "autoupdate": {
+        "url": "https://github.com/milind-soni/OpenMausBot/releases/download/v$version/OpenMausBot-$version-setup.exe",
+        "hash": {
+            "url": "https://github.com/milind-soni/OpenMausBot/releases/download/v$version/latest.yml",
+            "regex": "sha512:\\s*([A-Za-z0-9+/=]+)"
+        }
     }
-  },
-  "shortcuts": [
-    [
-      "OpenMausBot.exe",
-      "OpenMausBot"
-    ]
-  ],
-  "checkver": {
-    "github": "https://github.com/milind-soni/OpenMausBot"
-  },
-  "autoupdate": {
-    "url": "https://github.com/milind-soni/OpenMausBot/releases/download/v$version/OpenMausBot-$version-setup.exe",
-    "hash": {
-      "url": "https://github.com/milind-soni/OpenMausBot/releases/download/v$version/latest.yml",
-      "regex": "sha512:\\s*([A-Za-z0-9+/=]+)"
-    }
-  }
 }

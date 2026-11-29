@@ -1,16 +1,16 @@
 {
-    "version": "0.162.1",
+    "version": "0.172.0",
     "description": "OpenAI Codex CLI (my-bucket build: config junctioned into <scoop>/config/codex)",
     "homepage": "https://github.com/openai/codex",
     "license": "Apache-2.0",
     "architecture": {
         "64bit": {
-            "url": "https://github.com/openai/codex/releases/download/rust-v0.162.1/codex-package-x86_64-pc-windows-msvc.tar.gz",
-            "hash": "3e993a82ff393f4530558dcaadb36bb4f0fd1ea7243e621348e40b469f900f6a"
+            "url": "https://github.com/openai/codex/releases/download/rust-v0.172.0/codex-package-x86_64-pc-windows-msvc.tar.gz",
+            "hash": "b723674d7caf26a3f55121a02d6cad8f3ac8ddf5860747a6edde1c904cf593af"
         },
         "arm64": {
-            "url": "https://github.com/openai/codex/releases/download/rust-v0.162.1/codex-package-aarch64-pc-windows-msvc.tar.gz",
-            "hash": "513db87ad85a52acb76e552e97caed87813e8ca3b861a1d69c9d5b1638bdb74b"
+            "url": "https://github.com/openai/codex/releases/download/rust-v0.172.0/codex-package-aarch64-pc-windows-msvc.tar.gz",
+            "hash": "6aa686d9ac16cc171b8207273ac20eb9321bf3963f2801722045e906c00ea804"
         }
     },
     "bin": [

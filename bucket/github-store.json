@@ -1,12 +1,12 @@
 {
-    "version": "1.9.2",
+    "version": "1.9.4",
     "description": "免费开源的 GitHub Releases 应用商店，一键浏览、发现和安装应用",
     "homepage": "https://github.com/komi-store/komi-store",
     "license": "Apache-2.0",
     "architecture": {
         "64bit": {
-            "url": "https://github.com/komi-store/komi-store/releases/download/v1.9.2/Komi-Store-1.9.2-windows-portable.zip",
-            "hash": "afc18b9a68c1ec74438f28990a87b6b35595ec8d8b6a47856de3a68b1aef9a2b"
+            "url": "https://github.com/komi-store/komi-store/releases/download/v1.9.4/Komi-Store-1.9.4-windows-portable.zip",
+            "hash": "ba3249600cd2f4d9fe42225d849386a317b4fe841086fb370983a957d5eee774"
         }
     },
     "bin": "Komi-Store.exe",

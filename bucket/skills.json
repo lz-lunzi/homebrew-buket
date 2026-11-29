@@ -1,11 +1,11 @@
 {
-    "version": "1.7.2",
+    "version": "1.9.1",
     "description": "Vercel Skills CLI - 开放代理技能工具，支持 OpenCode、Claude Code、Codex、Cursor 等 35+ 平台",
     "homepage": "https://github.com/vercel-labs/skills",
     "license": "MIT",
     "depends": "nodejs-lts",
-    "url": "https://registry.npmjs.org/skills/-/skills-1.7.2.tgz",
-    "hash": "e269699f1a9d06d3768cbf97d979c53e2d6e3ca1f98fc2ae1bfaf9cceeb1b617",
+    "url": "https://registry.npmjs.org/skills/-/skills-1.9.1.tgz",
+    "hash": "39b21ab22d1c4712ff3e165e6946b08d3c0b2d5b33e3677d8fdc1f5cd5a50b83",
     "installer": {
         "script": "npm install --global --prefix $dir $dir/skills-$version.tgz"
     },

@@ -1,5 +1,5 @@
 {
-    "version": "0.21.7",
+    "version": "0.23.5",
     "description": "Nous Research 开源 AI 智能体 — 自我进化、技能学习、多平台网关",
     "homepage": "https://github.com/NousResearch/hermes-agent",
     "license": "MIT",
@@ -8,7 +8,7 @@
         "git"
     ],
     "url": "https://hermes-agent.nousresearch.com/install.ps1",
-    "hash": "3d8db673607d0ad7c7da7595903750a30134acaf517df0c0b13a9c1ce03fc58b",
+    "hash": "9bd2c1402427414a2ac9a3c3f33c66d78073ba81bb2d15634c13a52e9615d2d7",
     "installer": {
         "script": [
             "# Run upstream install.ps1 with Scoop-compatible paths",

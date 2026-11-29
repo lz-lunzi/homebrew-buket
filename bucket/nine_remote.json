@@ -1,10 +1,10 @@
 {
-    "version": "3.0.40",
+    "version": "3.0.60",
     "description": "Terminal in Your Pocket - remote access tool for Mac, Linux, and Windows",
     "homepage": "https://github.com/decolua/9remote",
     "license": "MIT",
-    "url": "https://registry.npmjs.org/9remote/-/9remote-3.0.40.tgz",
-    "hash": "58424bc190fb230a0501aeebc0de70e11b21fecf7e14baef2729b415c3049474",
+    "url": "https://registry.npmjs.org/9remote/-/9remote-3.0.60.tgz",
+    "hash": "b23475151e2e5154f6f61eefc6f1bbac472b213f18d36d295378180e5b1eb253",
     "bin": [
         "9remote",
         "bin/9remote.js"

@@ -1,15 +1,15 @@
 {
-    "version": "3000.11.92",
+    "version": "3000.15.14",
     "description": "Devin's native CLI for collaborating with the Devin AI software engineer",
     "homepage": "https://devin.ai",
     "architecture": {
         "64bit": {
-            "url": "https://static.devin.ai/cli/3000.11.92/devin-3000.11.92-x86_64-pc-windows.zip",
-            "hash": "de885fbbc9536a095576f6203680100b387b0eeba3af9e56dc4c4bc47d0c52e1"
+            "url": "https://static.devin.ai/cli/3000.15.14/devin-3000.15.14-x86_64-pc-windows.zip",
+            "hash": "7cee2a258d9043a66c84d7f1613418b40d6b0a7a7ea5dc4a20f83fd0a30f5ddf"
         },
         "arm64": {
-            "url": "https://static.devin.ai/cli/3000.11.92/devin-3000.11.92-aarch64-pc-windows.zip",
-            "hash": "5b24ace7015ad3c2e1a75f1ca513c2cd1f6db0cbd8b526aeff85f5f2c78aa344"
+            "url": "https://static.devin.ai/cli/3000.15.14/devin-3000.15.14-aarch64-pc-windows.zip",
+            "hash": "9caa748fbc943ba8788be245f3ca6f481466501a3c63ea9587f1bd8d52d52209"
         }
     },
     "bin": [

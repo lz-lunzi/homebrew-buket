@@ -1,12 +1,12 @@
 {
-    "version": "18.11.1",
+    "version": "19.3.0",
     "description": "Oh My Pi (OMP) — 终端 AI 编程代理，支持 hash-anchored edits、LSP、Python、浏览器工具、子代理",
     "homepage": "https://omp.sh",
     "license": "MIT",
     "architecture": {
         "64bit": {
-            "url": "https://github.com/can1357/oh-my-pi/releases/download/v18.11.1/omp-windows-x64.exe",
-            "hash": "fbb6818b571cfec212936ead855a6044a4af7a8f8eca053a15cfd6487647a53c"
+            "url": "https://github.com/can1357/oh-my-pi/releases/download/v19.3.0/omp-windows-x64.exe",
+            "hash": "b8361858a0232c01dd852e51ed2be313990b6b68cdf8253760cb9a78cd0c4931"
         }
     },
     "bin": [

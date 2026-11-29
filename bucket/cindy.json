@@ -1,12 +1,12 @@
 {
-    "version": "0.1.133",
+    "version": "0.1.148",
     "description": "Cindy — 开源、开箱即用的 AI Agent（中国大陆版），跨设备任务、文件、模型与内置远程桌面",
     "homepage": "https://cindy.cn/",
     "license": "Apache-2.0",
     "architecture": {
         "64bit": {
-            "url": "https://github.com/makecindy/cindy/releases/download/v0.1.133/cindy-0.1.133-win32-x64-cn.exe#/dl.7z",
-            "hash": "7d8dd3bf984f063ff22d2f471de39fa6bca7e21e18a5794013abc555b27ed6bc",
+            "url": "https://github.com/makecindy/cindy/releases/download/v0.1.148/cindy-0.1.148-win32-x64-cn.exe#/dl.7z",
+            "hash": "e961527b830ccaafb266b239d4d849fd5e346284efb4dcc59ab0b83239736d53",
             "pre_install": [
                 "Expand-7zipArchive \"$dir\\`$PLUGINSDIR\\app-64.7z\" \"$dir\"",
                 "Remove-Item \"$dir\\`$*\", \"$dir\\Uninstall*\" -Force -Recurse"

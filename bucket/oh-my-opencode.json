@@ -1,11 +1,11 @@
 {
-    "version": "5.1.33",
+    "version": "5.1.86",
     "description": "OpenCode 插件 - 自定义智能体（oracle、librarian）和增强功能。与 Sisyphus 结合的最好的智能体工具用于自主编程",
     "homepage": "https://github.com/code-yeongyu/oh-my-opencode",
     "license": "MIT",
     "depends": "nodejs-lts",
-    "url": "https://registry.npmjs.org/oh-my-opencode/-/oh-my-opencode-5.1.33.tgz",
-    "hash": "e43ff03a351e4a3d9ad349d66135d21f5c93b572975ac307e12e4c22403ae741",
+    "url": "https://registry.npmjs.org/oh-my-opencode/-/oh-my-opencode-5.1.86.tgz",
+    "hash": "9b7f05b69de61c12189275834cb4eecae70bc31b5b6e591dc24682e33cc392aa",
     "installer": {
         "script": "npm install -g oh-my-opencode"
     },

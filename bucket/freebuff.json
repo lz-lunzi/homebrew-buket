@@ -1,11 +1,11 @@
 {
-    "version": "0.2.27",
+    "version": "0.2.38",
     "description": "The world's strongest free coding agent",
     "homepage": "https://freebuff.com",
     "license": "MIT",
     "depends": "nodejs-lts",
-    "url": "https://registry.npmjs.org/freebuff/-/freebuff-0.2.27.tgz",
-    "hash": "b48dfb41f1cc49ad9cfced97b30523e8b854cb79429c9da6bd969c68b1195b3d",
+    "url": "https://registry.npmjs.org/freebuff/-/freebuff-0.2.38.tgz",
+    "hash": "16fd085b09e4c3df782e219143c0d45f5951de5c251abd35a53003493850e896",
     "installer": {
         "script": [
             "Write-Host 'Installing freebuff globally via npm...' -ForegroundColor Green",
