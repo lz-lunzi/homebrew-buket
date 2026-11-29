@@ -18,7 +18,7 @@ class Flclash < Formula
 
   on_linux do
     on_arm do
-      url "https://github.com/Vialibrex/FlClash/releases/download/v0.9.5/FlClash-0.9.5-linux-arm64.AppImage"
+      url "https://github.com/concord-net/FlClash/releases/download/v0.9.5/FlClash-0.9.5-linux-arm64.AppImage"
       sha256 "31758bc37bbd4d86b59d7ce7a52b3bf4678a397d77649d25d4ac819f65b6e0be"
     end
   end
