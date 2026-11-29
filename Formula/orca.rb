@@ -52,8 +52,14 @@ class Orca < Formula
       # 报 `orca-ide: 没有那个文件或目录`。头部强制 unset，让 AppRun 只认自己所在目录。
       inreplace libexec/"orca/AppRun",
         'if [ -z "$APPDIR" ] ; then',
-        'unset APPDIR APPIMAGE ARGV0 APPIMAGE_EXTRACT_AND_RUN\nif [ -z "$APPDIR" ] ; then'
+        %Q{unset APPDIR APPIMAGE ARGV0 APPIMAGE_EXTRACT_AND_RUN\nif [ -z "$APPDIR" ] ; then}
+      # 上游在报错检查前还有第二次 unset，会把上面推导出的 APPDIR 清掉，
+      # 导致 "could not locate the AppDir"。删掉报错块前的那次 unset。
+      inreplace libexec/"orca/AppRun",
+        %Q{unset APPDIR APPIMAGE ARGV0 APPIMAGE_EXTRACT_AND_RUN\nif [ -z "$APPDIR" ] ; then\n  echo "ERROR},
+        %Q{if [ -z "$APPDIR" ] ; then\n  echo "ERROR}
       chmod 0755, libexec/"orca/AppRun"
+      bin.install_symlink libexec/"orca/AppRun" => "orca"
 
       # .desktop + icon for application launchers.
       desktop = libexec/"orca/orca-ide.desktop"
