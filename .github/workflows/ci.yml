@@ -488,4 +488,6 @@ jobs:
           # pwsh 镜像不带 git；先标记 workspace，否则 hub 对属主不一致的目录
           # 直接 dubious ownership 128（表现为 fatal: not a git repository）
           git config --global --add safe.directory "$env:GITHUB_WORKSPACE"
-          ./scoop/scripts/auto-pr.ps1 -Upstream "${{ github.repository }}:master" -p
+          # 本仓库默认分支是 main，auto-pr.ps1 默认 OriginBranch=master
+          # 会 hub pull origin master → couldn't find remote ref master
+          ./scoop/scripts/auto-pr.ps1 -Upstream "${{ github.repository }}:main" -OriginBranch main -p
