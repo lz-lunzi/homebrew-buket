@@ -461,6 +461,12 @@ jobs:
       image: mcr.microsoft.com/powershell:ubuntu-22.04
     timeout-minutes: 40
     steps:
+      # pwsh 镜像不带 git：不先装 git，actions/checkout 会降级为 REST 下载
+      # tarball，工作区没有 .git，后面 hub 一律 fatal: not a git repository
+      - name: Install git before checkout
+        run: |
+          apt-get update -qq
+          DEBIAN_FRONTEND=noninteractive apt-get install -y -qq git
       - uses: actions/checkout@main
       - name: Checkout Scoop
         uses: actions/checkout@main
