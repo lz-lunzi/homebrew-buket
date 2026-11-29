@@ -352,6 +352,11 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      # 托管/自托管容器里 workspace 属主与运行用户不一致时，git 直接
+      # dubious ownership 128，tap_lint.py 会误判"不在 git 仓库中"
+      - name: Mark workspace git-safe
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+
       - name: Setup Homebrew
         uses: Homebrew/actions/setup-homebrew@main
         with:
@@ -462,6 +467,9 @@ jobs:
         with:
           repository: ScoopInstaller/Scoop
           path: scoop_core
+      # hub/git 在容器里对属主不一致的 workspace 会直接 dubious ownership 128
+      - name: Mark workspace git-safe
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
       - name: Clean pwsh startup profile cache
         run: rm -f "$HOME/.cache/powershell/StartupProfileData-NonInteractive"
       - name: Excavate
