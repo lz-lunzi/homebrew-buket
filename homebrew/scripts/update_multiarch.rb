@@ -41,10 +41,21 @@ def fetch_release(repo)
   token = ENV["GITHUB_TOKEN"].to_s.strip
   headers = token.empty? ? {} : { "Authorization" => "Bearer #{token}" }
   uri = URI("https://api.github.com/repos/#{repo}/releases/latest")
-  response = Net::HTTP.start(uri.hostname, uri.port, use_ssl: true) { |http| http.get(uri.request_uri, headers) }
+  # FlClash 等仓库被 GitHub 重定向（301），必须跟随 Location，否则直接 abort
+  fetch = lambda do |u, hdrs|
+    resp = Net::HTTP.start(u.hostname, u.port, use_ssl: true) { |http| http.get(u.request_uri, hdrs) }
+    tries = 0
+    while resp.is_a?(Net::HTTPRedirection) && tries < 3
+      u = URI(resp["location"])
+      resp = Net::HTTP.start(u.hostname, u.port, use_ssl: true) { |http| http.get(u.request_uri, hdrs) }
+      tries += 1
+    end
+    resp
+  end
+  response = fetch.call(uri, headers)
   if !response.is_a?(Net::HTTPSuccess) && !headers.empty?
     # Bad/expired token: retry anonymously before giving up.
-    response = Net::HTTP.start(uri.hostname, uri.port, use_ssl: true) { |http| http.get(uri.request_uri) }
+    response = fetch.call(uri, {})
   end
   abort "GitHub API error: #{response.code} (#{repo})" unless response.is_a?(Net::HTTPSuccess)
   JSON.parse(response.body)
