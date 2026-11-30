@@ -7,6 +7,11 @@
 # dedicated updater. The digest comes straight from PyPI (files[].digests.sha256),
 # no artifact download.
 
+# Container ruby without UTF-8 locale: formula contains Chinese comments,
+# File.read defaults to US-ASCII and match/sub raises ArgumentError.
+Encoding.default_external = Encoding::UTF_8
+Encoding.default_internal = Encoding::UTF_8
+
 require "json"
 require "net/http"
 require "uri"

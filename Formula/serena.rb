@@ -3,8 +3,8 @@ class Serena < Formula
 
   desc "Coding agent toolkit providing semantic code retrieval and editing"
   homepage "https://oraios.github.io/serena"
-  url "https://github.com/oraios/serena/releases/download/v1.3.0/serena_agent-1.3.0-py3-none-any.whl"
-  sha256 "1e2977e349eb9468f7be72ffa65eb3c83923a12cf2a2185a3ec2f581e411a6d9"
+  url "https://files.pythonhosted.org/packages/6f/95/0905a379bcde1d307b05627a2ff4ccabf18b98af3ed25da4a800c01fbd52/serena_agent-2.1.0-py3-none-any.whl"
+  sha256 "cc6ae542c39b4de5d98cdf35a4ceb0b551f316c5f22e9d0f0b0c5f35d6b95d87"
   license "MIT"
 
   # 指向 PyPI JSON：默认策略把 GitHub 仓库的日期发布当版本号，结果是错的
