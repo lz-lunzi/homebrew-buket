@@ -110,7 +110,7 @@ jobs:
           ruby homebrew/scripts/update_ima.rb Casks/ima.rb
           ruby homebrew/scripts/update_hifox.rb Casks/hifox.rb Formula/hifox.rb
           ruby homebrew/scripts/update_agnes.rb Casks/agnes-code.rb Formula/agnes-code.rb bucket/agnes-code.json
-ruby homebrew/scripts/update_serena.rb Formula/serena.rb
+          ruby homebrew/scripts/update_serena.rb Formula/serena.rb
 
       - name: Bump formulae and casks
         env:
