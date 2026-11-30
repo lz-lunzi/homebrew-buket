@@ -534,6 +534,9 @@ jobs:
           git add -A
           if (git diff --staged --quiet) { Write-Host 'No changes'; exit 0 }
           git commit -m 'auto: scoop excavator updates [skip ci]'
+          # update job pushes its own bump commit to main while this job runs;
+          # rebase onto the remote head so the push never conflicts.
+          git pull --rebase origin main
           git push "https://x-access-token:$env:GITHUB_TOKEN@github.com/$($env:GITHUB_REPOSITORY).git" "HEAD:main"
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
