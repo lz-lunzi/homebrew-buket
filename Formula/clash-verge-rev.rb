@@ -2,7 +2,7 @@ class ClashVergeRev < Formula
   desc "Clash Meta GUI based on Tauri"
   homepage "https://github.com/clash-verge-rev/clash-verge-rev"
   url "https://github.com/clash-verge-rev/clash-verge-rev/releases/download/v2.5.8/Clash.Verge_2.5.8_amd64.deb"
-  version "2.5.8"
+  version "2.5.10"
   sha256 "ceeb7578c6f030b33ddf6346486db24013cf4557cc340de5f312f98a924a8546"
   license "GPL-3.0-only"
 
@@ -16,8 +16,8 @@ class ClashVergeRev < Formula
   # 官方 Linux 仅提供 deb/rpm；顶层给 amd64，ARM 在 on_linux/on_arm 中覆盖。
   on_linux do
     on_arm do
-      url "https://github.com/clash-verge-rev/clash-verge-rev/releases/download/v2.5.8/Clash.Verge_2.5.8_arm64.deb"
-      sha256 "acf83a1c9cd4e812b3efc33c7e5d3bfc86b4af37495010c91935c876c7d3ba2e"
+      url "https://github.com/clash-verge-rev/clash-verge-rev/releases/download/v2.5.10/Clash.Verge_2.5.10_arm64.deb"
+      sha256 "729c3bdc84207984fd894cc0ff14e6451fc9335060b5c7efbe378a9f4dbdf8fd"
     end
   end
 
