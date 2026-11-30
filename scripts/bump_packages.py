@@ -70,8 +70,13 @@ def sh(cmd, **kw):
 
 
 def current_version_json(name):
-    """Stable version from `brew info --json=v2` (formulae only)."""
-    r = sh(["brew", "info", "--json=v2", "--quiet", name])
+    """Stable version from `brew info --json=v2` (formulae only).
+
+    Always query the full tap name: a bare token that also exists as an
+    official cask (karing, paseo, …) resolves to the cask and returns an
+    empty formulae list, which made the bumper silently skip the formula.
+    """
+    r = sh(["brew", "info", "--json=v2", "--quiet", "lz-lunzi/buket/" + name])
     if r.returncode != 0:
         return None
     try:
@@ -404,7 +409,8 @@ def bump(kind, paths, latest_map):
             changed.append(name)
             continue
         cmd = ["brew", f"bump-{'formula' if kind == 'formula' else 'cask'}-pr",
-               name, "--version", latest, "--write-only", "--no-fork", "--no-audit"]
+               (name if kind == "cask" else "lz-lunzi/buket/" + name),
+               "--version", latest, "--write-only", "--no-fork", "--no-audit"]
         r = sh(cmd)
         if r.returncode != 0:
             print(f"    FAILED: {r.stderr.strip() or r.stdout.strip()}", file=sys.stderr)

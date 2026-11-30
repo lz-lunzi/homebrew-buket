@@ -105,6 +105,9 @@ jobs:
           run_updater ruby homebrew/scripts/update_multiarch.rb
           run_updater ruby homebrew/scripts/update_trae.rb Formula/trae-cli.rb
           run_updater ruby homebrew/scripts/update_cursor.rb Formula/cursor-cli.rb
+          run_updater ruby homebrew/scripts/update_claude_code.rb Formula/claude-code.rb
+          run_updater ruby homebrew/scripts/update_devin.rb Formula/devin.rb
+          run_updater ruby homebrew/scripts/update_vscode.rb Formula/vscode.rb
           run_updater ruby homebrew/scripts/update_docker.rb Formula/docker-engine.rb
           run_updater ruby homebrew/scripts/update_octop.rb Formula/octop.rb TencentCloud/Octop
           run_updater ruby homebrew/scripts/update_cline.rb Formula/cline.rb

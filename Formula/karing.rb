@@ -1,8 +1,8 @@
 class Karing < Formula
   desc "Proxy client supporting clash/sing-box routing rules (Linux AppImage)"
   homepage "https://github.com/KaringX/karing"
-  url "https://github.com/KaringX/karing/releases/download/v1.2.25.2802/karing_1.2.25.2802_linux_amd64.AppImage"
-  version "1.2.25.2802"
+  url "https://github.com/KaringX/karing/releases/download/v1.2.26.2934/karing_1.2.26.2934_linux_amd64.AppImage"
+  version "1.2.26.2934"
   sha256 "4cc0d6426f11d9cdf885aa970ac4a9a8d4924240344a13de951b4a9cc5462b90"
 
   livecheck do
