@@ -1,5 +1,5 @@
 class Jcode < Formula
-  desc "High performance coding agent harness written in Rust, built for heavy multi-agent dev workflows"
+  desc "High performance coding agent harness for heavy multi-agent dev workflows"
   homepage "https://github.com/1jehuang/jcode"
   license "Apache-2.0"
 
@@ -8,9 +8,6 @@ class Jcode < Formula
     regex(/^v?(\d+(?:\.\d+)+)$/i)
     strategy :github_latest
   end
-
-  deprecate! date: "2026-11-06", because: "moved to homebrew/core", replacement_formula: "jcode"
-  disable! date: "2027-11-06", because: "moved to homebrew/core", replacement_formula: "jcode"
 
   on_macos do
     on_arm do
