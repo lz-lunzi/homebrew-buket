@@ -28,13 +28,36 @@ MAC_ZIP  = "#{BASE}/HiFox-macOS-arm64-latest.zip"
 MAC_DMG  = "https://file-assets.hifox.com/download/HiFox-%s-arm64.dmg"
 LINUX_TGZ = "#{BASE}/HiFox-linux-x64-latest.tar.gz"
 
+# Net::HTTP does not honor http_proxy/https_proxy env vars automatically in
+# all environments (notably CI containers). Honor them here, with fallback to
+# direct connection when no proxy is set.
 def fetch(uri, headers = {}, &block)
   uri = URI(uri) unless uri.is_a?(URI)
-  Net::HTTP.start(uri.host, uri.port, use_ssl: uri.scheme == "https", read_timeout: 600) do |http|
+  use_ssl = uri.scheme == "https"
+  proxy_addr = ENV["https_proxy"] || ENV["HTTPS_PROXY"] if use_ssl
+  proxy_addr ||= ENV["http_proxy"] || ENV["HTTP_PROXY"] unless use_ssl
+  proxy_addr ||= ENV["all_proxy"] || ENV["ALL_PROXY"]
+  proxy_addr = nil if proxy_addr.to_s.empty?
+  proxy_port = nil
+  proxy_host = nil
+  if proxy_addr
+    pu = URI(proxy_addr)
+    proxy_host = pu.host
+    proxy_port = pu.port
+  end
+  http = if proxy_host
+    Net::HTTP.new(uri.host, uri.port, proxy_host, proxy_port, nil, nil)
+  else
+    Net::HTTP.new(uri.host, uri.port)
+  end
+  http.use_ssl = use_ssl
+  http.open_timeout = 30
+  http.read_timeout = 600
+  http.start do |h|
     req = Net::HTTP::Get.new(uri)
-    req["User-Agent"] = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)"
+    req["User-Agent"] = "Mozilla/5.0 (Macintosh; CI/Bot)"
     headers.each { |k, v| req[k] = v }
-    http.request(req, &block)
+    h.request(req, &block)
   end
 end
 

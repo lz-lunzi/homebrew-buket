@@ -100,17 +100,25 @@ jobs:
         # 零参数自动扫描：多架构 formula + 从 formula URL 识别 repo，
         # 新增多架构 formula 不用再登记；专属脚本照旧单独调用
         run: |
-          ruby homebrew/scripts/update_multiarch.rb
-          ruby homebrew/scripts/update_trae.rb Formula/trae-cli.rb
-          ruby homebrew/scripts/update_cursor.rb Formula/cursor-cli.rb
-          ruby homebrew/scripts/update_docker.rb Formula/docker-engine.rb
-          ruby homebrew/scripts/update_octop.rb Formula/octop.rb TencentCloud/Octop
-          ruby homebrew/scripts/update_cline.rb Formula/cline.rb
-          ruby homebrew/scripts/update_workbuddy.rb
-          ruby homebrew/scripts/update_ima.rb Casks/ima.rb
-          ruby homebrew/scripts/update_hifox.rb Casks/hifox.rb Formula/hifox.rb
-          ruby homebrew/scripts/update_agnes.rb Casks/agnes-code.rb Formula/agnes-code.rb bucket/agnes-code.json
-          ruby homebrew/scripts/update_serena.rb Formula/serena.rb
+          # 单个 updater 失败只记 warning，不拖死其他包（sh -e 下用 || 兜底）
+          run_updater() { "$@" || echo "WARN: updater failed: $*"; }
+          run_updater ruby homebrew/scripts/update_multiarch.rb
+          run_updater ruby homebrew/scripts/update_trae.rb Formula/trae-cli.rb
+          run_updater ruby homebrew/scripts/update_cursor.rb Formula/cursor-cli.rb
+          run_updater ruby homebrew/scripts/update_docker.rb Formula/docker-engine.rb
+          run_updater ruby homebrew/scripts/update_octop.rb Formula/octop.rb TencentCloud/Octop
+          run_updater ruby homebrew/scripts/update_cline.rb Formula/cline.rb
+          run_updater ruby homebrew/scripts/update_workbuddy.rb
+          run_updater ruby homebrew/scripts/update_ima.rb Casks/ima.rb
+          # Hifox OSS 对 GitHub 托管 runner 直连会超时（Tailscale 代理不可达），
+          # 预检 8 秒不通就跳过，避免 60 秒超时拖慢整个 step
+          if curl -m 8 -fsSI --noproxy '*' https://file-assets.hifox.com/download/HiFox-macOS-arm64-latest.zip >/dev/null 2>&1; then
+            run_updater ruby homebrew/scripts/update_hifox.rb Casks/hifox.rb Formula/hifox.rb
+          else
+            echo "WARN: hifox OSS unreachable from this runner, skipped"
+          fi
+          run_updater ruby homebrew/scripts/update_agnes.rb Casks/agnes-code.rb Formula/agnes-code.rb bucket/agnes-code.json
+          run_updater ruby homebrew/scripts/update_serena.rb Formula/serena.rb
 
       - name: Bump formulae and casks
         env:
