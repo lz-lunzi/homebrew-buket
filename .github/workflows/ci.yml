@@ -67,7 +67,7 @@ jobs:
           env -u http_proxy -u https_proxy -u HTTP_PROXY -u HTTPS_PROXY -u ALL_PROXY -u all_proxy \
             apt-get update -qq
           env -u http_proxy -u https_proxy -u HTTP_PROXY -u HTTPS_PROXY -u ALL_PROXY -u all_proxy \
-            DEBIAN_FRONTEND=noninteractive apt-get install -y -qq git curl ca-certificates sudo python3 ruby jq gh
+            DEBIAN_FRONTEND=noninteractive apt-get install -y -qq git curl ca-certificates sudo python3 ruby jq gh build-essential
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
@@ -110,6 +110,7 @@ jobs:
           ruby homebrew/scripts/update_ima.rb Casks/ima.rb
           ruby homebrew/scripts/update_hifox.rb Casks/hifox.rb Formula/hifox.rb
           ruby homebrew/scripts/update_agnes.rb Casks/agnes-code.rb Formula/agnes-code.rb bucket/agnes-code.json
+ruby homebrew/scripts/update_serena.rb Formula/serena.rb
 
       - name: Bump formulae and casks
         env:
