@@ -54,7 +54,7 @@ GITHUB_REPO_RE = re.compile(r'github\.com[/:]([^\s"\'/]+)/([^\s"\'/#?]+)')
 DOWNLOAD_TAG_RE = re.compile(r'/releases/download/([^/"\']+)/')
 VERSION_LINE_RE = re.compile(r'^([ \t]*)version[ \t]+"([^"]+)"[ \t]*$')
 URL_LINE_RE = re.compile(r'^([ \t]*)url[ \t]+"([^"]+)"[ \t]*$')
-SHA256_LINE_RE = re.compile(r'^([ \t]*)sha256[ \t]+"([0-9a-fA-F]{64})"[ \t]*$')
+SHA256_LINE_RE = re.compile(r'^([ \t]*sha256[ \t]*(?:arm|intel)?:[ \t]*)"([0-9a-fA-F]{64})"([ \t]*,?)[ \t]*$')
 
 # A sha256 line and its url are adjacent in Homebrew DSL; cap the distance so
 # a stray line is never paired with an unrelated url.
@@ -226,6 +226,90 @@ def pair_sha_to_url(lines):
     return pairs
 
 
+def rewrite_arch_cask(text, cur, version, digests):
+    """Rewrite casks that use `sha256 arm: "...", intel: "..."` (intel may be
+    on a continuation line) with a single `#{arch}`-interpolated url.
+    Raises DigestUnavailable rather than guessing."""
+    lines = text.split("\n")
+    out = list(lines)
+
+    for i, line in enumerate(lines):
+        m = VERSION_LINE_RE.match(line)
+        if m:
+            out[i] = m.group(1) + 'version "' + version + '"'
+            break
+    else:
+        raise DigestUnavailable("arch cask: no version line")
+
+    arch_vals = {}
+    am = re.search(
+        r'^[ \t]*arch[ \t]+arm[ \t]*:[ \t]*"([^"]+)"[ \t]*,[ \t]*intel[ \t]*:[ \t]*"([^"]+)"',
+        text, re.M)
+    if am:
+        arch_vals["arm"] = am.group(1)
+        arch_vals["intel"] = am.group(2)
+    arch_vals.setdefault("arm", "arm64")
+    arch_vals.setdefault("intel", "x64")
+
+    url_tpl = None
+    for i, line in enumerate(lines):
+        m = URL_LINE_RE.match(line)
+        if m and "#{arch}" in m.group(2):
+            url_tpl = m.group(2)
+            break
+    if url_tpl is None:
+        raise DigestUnavailable("arch cask: no #{arch} url line")
+
+    sha_entries = []
+    i = 0
+    while i < len(lines):
+        line = lines[i]
+        m = re.match(
+            r'^([ \t]*)sha256[ \t]+arm[ \t]*:[ \t]*"([0-9a-fA-F]{64})"([ \t]*,?)[ \t]*$', line)
+        if m:
+            indent, arm_hash, tail = m.group(1), m.group(2), m.group(3)
+            sha_entries.append((i, "arm", indent, arm_hash, tail))
+            if i + 1 < len(lines):
+                m2 = re.match(
+                    r'^([ \t]*)intel[ \t]*:[ \t]*"([0-9a-fA-F]{64})"([ \t]*,?)[ \t]*$', lines[i + 1])
+                if m2:
+                    sha_entries.append((i + 1, "intel", m2.group(1), m2.group(2), m2.group(3)))
+                    i += 2
+                    continue
+            i += 1
+            continue
+        m3 = re.match(
+            r'^([ \t]*)sha256[ \t]+intel[ \t]*:[ \t]*"([0-9a-fA-F]{64})"([ \t]*,?)[ \t]*$', line)
+        if m3:
+            sha_entries.append((i, "intel", m3.group(1), m3.group(2), m3.group(3)))
+        i += 1
+
+    if not sha_entries:
+        raise DigestUnavailable("arch cask: no arch sha256 lines")
+
+    for j, line in enumerate(lines):
+        if re.match(r'^[ \t]*sha256\b', line) and ":no_check" not in line:
+            covered = any(k == j for k, *_ in sha_entries)
+            if not covered:
+                raise DigestUnavailable("arch cask: unrecognized sha256 form: " + line.strip())
+
+    for li, arch, indent, _old, tail in sha_entries:
+        rendered = url_tpl.replace("#{version}", version).replace("#{arch}", arch_vals[arch])
+        base = rendered.rsplit("/", 1)[-1].split("?")[0].split("#")[0]
+        d = digests.get(base)
+        if not d:
+            raise DigestUnavailable("arch cask: release missing asset " + base)
+        if arch == "arm":
+            if tail.strip() == ",":
+                out[li] = indent + 'sha256 arm:   "' + d + '",'
+            else:
+                out[li] = indent + 'sha256 arm:   "' + d + '"'
+        else:
+            out[li] = indent + 'intel: "' + d + '"' + tail
+
+    return "\n".join(out)
+
+
 def rewrite_github(text, cur, version, digests):
     """Pure text rewrite. Raises DigestUnavailable rather than writing a wrong hash."""
     lines = text.split("\n")
@@ -249,6 +333,10 @@ def rewrite_github(text, cur, version, digests):
             if nu != u:
                 out[i] = line.replace(u, nu, 1)
 
+    for i, line in enumerate(lines):
+        if re.match(r'^[ 	]*sha256', line) and not SHA256_LINE_RE.match(line) and ":no_check" not in line:
+            raise DigestUnavailable("unrecognized sha256 form: " + line.strip())
+
     for si, ui in pair_sha_to_url(lines):
         if ui is None or ui not in rendered:
             raise DigestUnavailable("sha256 行找不到就近 url")
@@ -257,7 +345,7 @@ def rewrite_github(text, cur, version, digests):
         if not d:
             raise DigestUnavailable("release 缺资产 %s 的 sha256" % base)
         m = SHA256_LINE_RE.match(lines[si])
-        out[si] = m.group(1) + 'sha256 "' + d + '"'
+        out[si] = m.group(1) + '"' + d + '"' + m.group(3)
 
     return "\n".join(out)
 
@@ -268,6 +356,20 @@ def github_release_bump(path, cur, version):
     repo = github_repo(text)
     if not repo or "/releases/download/" not in text:
         return False
+    if re.search(r'^[ \t]*sha256[ \t]+(arm|intel)[ \t]*:', text, re.M):
+        release = find_release(repo, cur, version, text)
+        if not release:
+            return False
+        digests = digest_map(release)
+        try:
+            new_text = rewrite_arch_cask(text, cur, version, digests)
+        except DigestUnavailable as e:
+            print("    (arch cask rewrite failed, fallback: %s)" % e, file=sys.stderr)
+            return False
+        if new_text == text:
+            return False
+        path.write_text(new_text)
+        return True
     pairs = pair_sha_to_url(text.split("\n"))
     digests = {}
     if pairs:
