@@ -124,6 +124,13 @@ jobs:
         env:
           HOMEBREW_GITHUB_API_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          # brew livecheck/bump-*-pr --write-only 读写的是 brew 安装的 tap 目录，
+          # 而不是 actions checkout 的 workspace；不合并的话 bump-pr 会把版本
+          # 写进 tap 目录然后被丢弃（CI 日志报 bumped 但 commit 无变化）。
+          # 把 brew 的 tap 目录替换为指向 workspace 的软链，两者合一。
+          tap_dir="$(brew --repository)/Library/Taps/lz-lunzi/homebrew-buket"
+          rm -rf "$tap_dir"
+          ln -s "$GITHUB_WORKSPACE" "$tap_dir"
           python3 scripts/bump_packages.py
 
       - name: Commit and push changes
