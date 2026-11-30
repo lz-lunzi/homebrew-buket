@@ -1,8 +1,8 @@
 class Paperclip < Formula
   desc "面向零人类公司的开源 AI 智能体编排平台"
   homepage "https://paperclip.ing"
-  url "https://registry.npmjs.org/paperclipai/-/paperclipai-2026.1005.0.tgz"
-  sha256 "60cf5e88a9ad0e68bf3a10e4ba6ba0df2f21560f81a73e6a25517fee82187d12"
+  url "https://registry.npmjs.org/paperclipai/-/paperclipai-2026.1117.0.tgz"
+  sha256 "1e4600b2c6b0ae360a152cac0be734122e2b6a00bed633db93b9eae990adc6fc"
   license "MIT"
 
   depends_on "node"

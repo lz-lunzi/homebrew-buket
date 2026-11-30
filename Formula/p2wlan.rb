@@ -1,8 +1,8 @@
 class P2wlan < Formula
   desc "P2P virtual LAN GUI for remote devices, rooms, and NAT traversal"
   homepage "https://github.com/yhan-sun/p2wlan"
-  url "https://github.com/yhan-sun/p2wlan/releases/download/v0.1.170/p2wlan-linux-x64.tar.gz"
-  sha256 "45357f25444e559ab94b8bec300ac27ffee9cda50f9afa1a9241e38517543b65"
+  url "https://github.com/yhan-sun/p2wlan/releases/download/v1.0.2/p2wlan-linux-x64.tar.gz"
+  sha256 "47db9cd4970ca849946b4f1f480b2dfbc0e7f017170352e2013ce19af147a520"
   license "MIT"
 
   livecheck do

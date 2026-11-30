@@ -1,8 +1,8 @@
 class OhMyOpenagent < Formula
   desc "AI Agent Harness with Multi-Model Orchestration and LSP/AST Tools"
   homepage "https://github.com/code-yeongyu/oh-my-openagent"
-  url "https://registry.npmjs.org/oh-my-openagent/-/oh-my-openagent-5.1.30.tgz"
-  sha256 "70357d34e851fe1a9905121ec6007ada7e6fc7231d880f3a7f71ca0821f54f3a"
+  url "https://registry.npmjs.org/oh-my-openagent/-/oh-my-openagent-5.1.86.tgz"
+  sha256 "3de77a72c3b63a4e9770876fb8eea4bd260407ecc9505bca1ec414322de81500"
   license "SUL-1.0"
 
   livecheck do

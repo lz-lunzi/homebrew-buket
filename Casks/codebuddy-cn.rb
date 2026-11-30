@@ -1,9 +1,9 @@
 cask "codebuddy-cn" do
   arch arm: "arm64", intel: "x64"
 
-  version "4.11.0.35330129,a64e0542"
-  sha256 arm:   "b917146b4e8ca20456c06ef5d0b9d7e0c410464019608c5f851a809c33e9b718",
-         intel: "099e0d7c63c29682a5e100ff6b006a0f4617d9f888953acde502d463073c191a"
+  version "4.12.4.43368774,62ef1801"
+  sha256 arm:   "50a2dfa0d8d6974e9fb88606805f0e023a77e1be1fc9d694714d65483981945e",
+         intel: "c75f18f5589a0df067e7e4986752fb9f328d6fba655e7dcfb2ca9b5ef8e4c6bd"
 
   url "https://acc-1258344699.cos.accelerate.myqcloud.com/aiide/darwin-#{arch}/CodeBuddy-darwin-#{arch}-#{version.csv.first}-#{version.csv.second}-cn.zip"
   name "CodeBuddy CN"
@@ -22,7 +22,7 @@ cask "codebuddy-cn" do
   end
 
   auto_updates true
-  depends_on macos: :big_sur
+  depends_on :macos
 
   app "CodeBuddy CN.app"
 
