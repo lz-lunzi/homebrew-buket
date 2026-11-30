@@ -26,7 +26,7 @@ require "json"
 require "net/http"
 require "uri"
 
-ASSET_RE = /^(?<pkg>.+?)[-_.]v?\d+(?:\.\d+)+(?:[-_.]\d+)*[-_.](?<arch>arm64|aarch64|x86_64|amd64|armhf|armv7l|arm|386|i686|x64|mac|linux|win32|win|universal)(?<build>\.(?:tar\.(?:gz|xz|bz2)|tgz|zip|exe|AppImage|dmg|deb|rpm))?$/i
+ASSET_RE = /^(?<pkg>.+?)[-_.]v?\d+(?:\.\d+)+(?:[-_.]\d+)*[-_.](?<arch>.+?)\.(?:tar\.(?:gz|xz|bz2)|tgz|zip|exe|AppImage|dmg|deb|rpm)$/i
 PLAIN_RE = /^(?<pkg>.+?)-(?<arch>.+?)$/
 REPO_RE = %r{github\.com/([\w.-]+/[\w.-]+?)(?:["'/]|\z)}
 PAIR_RE = /^(\s*)url "([^"]+)"\n((?:\s*mirror "[^"]+"\n)*)(\s*)sha256 (?:"[^"]+"|:no_check)/
