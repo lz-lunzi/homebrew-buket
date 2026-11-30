@@ -49,8 +49,7 @@ class Cline < Formula
   def install
     # nounzip gives us the raw .tgz; unpack it ourselves.
     system "tar", "-xzf", Dir.glob("*.tgz").first
-    libexec.install Dir["package/bin/*"], "package/cline-hub" if Dir.exist?("package/cline-hub")
-    bin.install libexec/"cline"
+    bin.install "package/bin/cline"
   end
 
   test do
