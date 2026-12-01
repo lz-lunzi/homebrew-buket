@@ -1,13 +1,13 @@
 class CursorCli < Formula
   desc "Command-line agent for Cursor"
   homepage "https://cursor.com/"
-  version "2026.11.22-e9042b2"
+  version "2026.12.01-2cce722"
   license :cannot_represent
 
   # 顶层 url/sha256 仅为 tap 解析及 brew readall 模拟 macOS x86_64 提供占位；
   # 实际下载由下方 on_macos / on_linux 各块按平台覆盖。值取自官方 on_linux/on_intel。
-  url "https://downloads.cursor.com/lab/2026.11.22-e9042b2/linux/x64/agent-cli-package.tar.gz"
-  sha256 "7663b1c5d1b56e095ef8e23bef38d66df6cfd665c4873470214e0e411f0f97b3"
+  url "https://downloads.cursor.com/lab/2026.12.01-2cce722/linux/x64/agent-cli-package.tar.gz"
+  sha256 "c4eb58806b21affc0e84f52501f3429c5acc3c7d9307282e7924f16975396cb6"
 
   # The official install script pins the lab version inside its download URL.
   # The unix payload is a self-contained Node bundle (dist-package/: a
@@ -23,20 +23,20 @@ class CursorCli < Formula
   # Intel Mac 与官方 cask 重复，交由 homebrew/cask/cursor-cli）。
   on_macos do
     on_arm do
-      url "https://downloads.cursor.com/lab/2026.11.22-e9042b2/darwin/arm64/agent-cli-package.tar.gz"
-      sha256 "92f39e448218897538bd801cdb01d69106ab37a86aaf3dc0e6b55159c79b75e2"
+      url "https://downloads.cursor.com/lab/2026.12.01-2cce722/darwin/arm64/agent-cli-package.tar.gz"
+      sha256 "10c3ec878292238b41ed8830b571b2a53e299e9ef14be8297c58954996b4ff6a"
     end
   end
 
   on_linux do
     on_intel do
-      url "https://downloads.cursor.com/lab/2026.11.22-e9042b2/linux/x64/agent-cli-package.tar.gz"
-      sha256 "7663b1c5d1b56e095ef8e23bef38d66df6cfd665c4873470214e0e411f0f97b3"
+      url "https://downloads.cursor.com/lab/2026.12.01-2cce722/linux/x64/agent-cli-package.tar.gz"
+      sha256 "c4eb58806b21affc0e84f52501f3429c5acc3c7d9307282e7924f16975396cb6"
     end
 
     on_arm do
-      url "https://downloads.cursor.com/lab/2026.11.22-e9042b2/linux/arm64/agent-cli-package.tar.gz"
-      sha256 "7b7dd0020fb9a2a9e1e7e3f39e2f9f512d1dd9577174ecda8aa82ac31dbc9565"
+      url "https://downloads.cursor.com/lab/2026.12.01-2cce722/linux/arm64/agent-cli-package.tar.gz"
+      sha256 "b0e67e5c4d0c3f21b2d3971be5eec0bb48b8ef8bb1dfd40b88160988c30c4be1"
     end
   end
 

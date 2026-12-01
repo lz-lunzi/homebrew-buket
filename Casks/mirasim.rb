@@ -1,5 +1,5 @@
 cask "mirasim" do
-  version "0.0.854"
+  version "0.0.856"
   # 官方下载页与 CDN 均不提供校验值（latest*.yml 403）；
   # 按 AGENTS「校验值获取（禁止下载算哈希）」不本地下载计算，用 :no_check。
   sha256 :no_check
