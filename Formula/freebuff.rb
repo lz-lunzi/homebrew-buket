@@ -7,19 +7,19 @@ class Freebuff < Formula
   # version-less "latest/download" URL, which always serves the current
   # release asset and needs no updates when bumping.
   # Explicit version: URL-based inference reads the "64" in "arm64" instead.
-  version "0.2.38"
+  version "1.0.689"
 
   # 顶层 url/sha256 仅为 tap 解析及 brew readall 模拟 macOS x86_64 提供占位；
   # 实际下载由下方 on_macos / on_linux 各块按平台覆盖。值取自官方 on_linux/on_intel。
-  url "https://ghfast.top/https://github.com/CodebuffAI/codebuff-community/releases/download/freebuff-v0.2.38/freebuff-linux-x64.tar.gz"
-  sha256 "0712b3653a0c06bb0bd1aa9b78dee51982a29b2edd5cff2f1c1007ce7a355e13"
+  url "https://ghfast.top/https://github.com/CodebuffAI/codebuff-community/releases/download/v1.0.689/codebuff-linux-x64.tar.gz"
+  sha256 "2a152ddaf5901906422fef0ef365c636e6a44079fe9fae26d3d6561efba8f287"
 
   on_macos do
     on_arm do
-      url "https://ghfast.top/https://github.com/CodebuffAI/codebuff-community/releases/download/freebuff-v0.2.38/freebuff-darwin-arm64.tar.gz"
+      url "https://ghfast.top/https://github.com/CodebuffAI/codebuff-community/releases/download/v1.0.689/codebuff-darwin-arm64.tar.gz"
       mirror "https://gh-proxy.com/https://github.com/CodebuffAI/codebuff-community/releases/latest/download/freebuff-darwin-arm64.tar.gz"
       mirror "https://github.com/CodebuffAI/codebuff-community/releases/latest/download/freebuff-darwin-arm64.tar.gz"
-      sha256 "e546fab25f8459f2d7dd3f96616dfcb5eab8a878314fd477a3fc01a2c7d6d23e"
+      sha256 "9153c0a46b3d22d9a0ae434c86d3fc2fdae47197bff673ffddf02bdf0363ec2e"
     end
   end
   on_linux do
