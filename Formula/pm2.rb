@@ -1,8 +1,8 @@
 class Pm2 < Formula
   desc "Process manager for Node.js applications"
   homepage "https://pm2.keymetrics.io"
-  url "https://registry.npmjs.org/pm2/-/pm2-7.1.2.tgz"
-  sha256 "813460116d2de809175bf40c57bcc8bc38f1c5bcf98f5ff671ad17ddb545a1e5"
+  url "https://registry.npmjs.org/pm2/-/pm2-7.1.3.tgz"
+  sha256 "0c0f5729b33fb19a88de29a2ab0126c29b7114b7b51cf845577d83127a165201"
   license "AGPL-3.0-or-later"
 
   livecheck do

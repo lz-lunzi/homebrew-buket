@@ -1,7 +1,7 @@
 class Crush < Formula
   desc "Glamourous config manager for your app"
   homepage "https://github.com/charmbracelet/crush"
-  version "0.104.0"
+  version "0.105.0"
   license "MIT"
 
   livecheck do
@@ -12,23 +12,23 @@ class Crush < Formula
 
   on_macos do
     on_arm do
-      url "https://github.com/charmbracelet/crush/releases/download/v0.104.0/crush_0.104.0_Darwin_arm64.tar.gz"
-      sha256 "3cd1ce44e26755159c5873bcc684b5011c55c55fc1e14dece6a752d0265a9b24"
+      url "https://github.com/charmbracelet/crush/releases/download/v0.105.0/crush_0.105.0_Darwin_arm64.tar.gz"
+      sha256 "0e904b27773deb3a5f338c6f44361d56660a086bcc72e96862abab5bce30861a"
     end
     on_intel do
-      url "https://github.com/charmbracelet/crush/releases/download/v0.104.0/crush_0.104.0_Darwin_x86_64.tar.gz"
-      sha256 "a4f7f3897ceb505c464d9526a38b52b4c30abd0973843479d261d72c525e17d9"
+      url "https://github.com/charmbracelet/crush/releases/download/v0.105.0/crush_0.105.0_Darwin_x86_64.tar.gz"
+      sha256 "1ad76de400c7ee4946c320419af34a8fe6f21474d5005d6a763dbb1e7649fdb9"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/charmbracelet/crush/releases/download/v0.104.0/crush_0.104.0_Linux_arm64.tar.gz"
-      sha256 "f89ae37cb2dd525692c324f8c6010ff19e1fd11eddf9a0228677e0270b5cdbc0"
+      url "https://github.com/charmbracelet/crush/releases/download/v0.105.0/crush_0.105.0_Linux_arm64.tar.gz"
+      sha256 "3c722c66f374e6fe73c5ecea315eccb261e5ac1e61248fe5c8b583fb8e5292a9"
     end
     on_intel do
-      url "https://github.com/charmbracelet/crush/releases/download/v0.104.0/crush_0.104.0_Linux_x86_64.tar.gz"
-      sha256 "e18659eaa503183c8e9bb30931c493d0384dd28a0b18c644e38313507bc2a405"
+      url "https://github.com/charmbracelet/crush/releases/download/v0.105.0/crush_0.105.0_Linux_x86_64.tar.gz"
+      sha256 "6ead7a88f2e947213ce80e4cbd3fe39bfabf30de28c1244d81ac05bd38f2e1ad"
     end
   end
 

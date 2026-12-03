@@ -4,9 +4,9 @@ class Workbuddy < Formula
 
   # Linux-only。顶层 url/sha256 必须存在（tap 解析要求），指向 linux-x64 包；
   # arm64 在 on_linux on_arm 中 override。
-  url "https://download.codebuddy.cn/workbuddy/saas/linux-x64-deb/WorkBuddy-linux-x64-deb-5.11.6.44396970-0f347fd9.deb"
-  version "5.11.6.44396970"
-  sha256 "2eefe5e1e777bc8412b8bfe60b9acb4ccba20595a8a4eedaf120119e3a156de8"
+  url "https://download.codebuddy.cn/workbuddy/saas/linux-x64-deb/WorkBuddy-linux-x64-deb-5.11.8.45417984-2cb2a2cb.deb"
+  version "5.11.8.45417984"
+  sha256 "916d1a8e08f33b0b6376d6fe99d30fe3e15ba680a03f7ebe50237ee8d7576a22"
 
   license :cannot_represent
 
@@ -23,8 +23,8 @@ class Workbuddy < Formula
 
   on_linux do
     on_arm do
-      url "https://download.codebuddy.cn/workbuddy/saas/linux-arm64-deb/WorkBuddy-linux-arm64-deb-5.11.6.44396970-0f347fd9.deb"
-      sha256 "d0785c00574c11914b9102936239d4cd29d5faaed8ec480f78cf33c1d0f2e9fd"
+      url "https://download.codebuddy.cn/workbuddy/saas/linux-arm64-deb/WorkBuddy-linux-arm64-deb-5.11.8.45417984-2cb2a2cb.deb"
+      sha256 "1981b6665fcc1d1a356c438c54236c1d0e4559b40f5430da48da166e74113e3a"
     end
   end
 
