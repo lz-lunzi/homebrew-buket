@@ -1,11 +1,11 @@
 {
-    "version": "2026.1117.0",
+    "version": "2026.1202.0",
     "description": "面向零人类公司的开源 AI 智能体编排平台",
     "homepage": "https://paperclip.ing",
     "license": "MIT",
     "depends": "nodejs-lts",
-    "url": "https://registry.npmjs.org/paperclipai/-/paperclipai-2026.1117.0.tgz",
-    "hash": "1e4600b2c6b0ae360a152cac0be734122e2b6a00bed633db93b9eae990adc6fc",
+    "url": "https://registry.npmjs.org/paperclipai/-/paperclipai-2026.1202.0.tgz",
+    "hash": "ef91541ac2b3b904b8a01ae584e302955d3b7b5025c036c5b63959b18eb8577d",
     "installer": {
         "script": "npm install -g paperclipai"
     },

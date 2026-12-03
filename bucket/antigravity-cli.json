@@ -1,5 +1,5 @@
 {
-    "version": "1.5.22-5241614164164608",
+    "version": "1.5.23-4790387785728000",
     "description": "Google Antigravity CLI — 面向 Antigravity 智能体的终端界面（官方 cask 仅覆盖 macOS/Linux，Windows 侧由本 bucket 补齐）",
     "homepage": "https://antigravity.google/product/antigravity-cli",
     "license": {
@@ -8,8 +8,8 @@
     },
     "architecture": {
         "64bit": {
-            "url": "https://storage.googleapis.com/antigravity-public/antigravity-cli/1.5.22-5241614164164608/windows-x64/cli_windows_x64.exe",
-            "hash": "8e631bf61272f62311feae6e02bb4981e086b1186a460d05c9e11959090a5fe3"
+            "url": "https://storage.googleapis.com/antigravity-public/antigravity-cli/1.5.23-4790387785728000/windows-x64/cli_windows_x64.exe",
+            "hash": "02707ffb00b92c98e1dcfc86b3e0617fa8bc524b6860a4a79d5e93470ea78e9b"
         }
     },
     "bin": [

@@ -1,13 +1,13 @@
 {
-    "version": "4.49.0.6162",
+    "version": "4.50.0.6652",
     "description": "网易UU远程，提供低延迟远程连接与云游戏体验。",
     "homepage": "https://uuyc.163.com/",
     "license": {
         "identifier": "Proprietary",
         "url": "https://uuyc.163.com/"
     },
-    "url": "https://a56.gdl.netease.com/UURemote_Setup_4.49.0.6162_1126083648_gwqd.exe?key1=013b16fb93eda2858915116542daffb6&key2=6b0cda75&n=uuyc_4.49.0.exe",
-    "hash": "6466c6b00a7bff54bed8ff25486e5e120f80f741c9f8070d566a14c713325d3f",
+    "url": "https://a56.gdl.netease.com/UURemote_Setup_4.50.0.6652_1203094843_gwqd.exe?key1=b162d4062a023780e9b9b91310ff4c60&key2=6b126108&n=uuyc_4.50.0.exe",
+    "hash": "6a4cefc0d9b9e33acdb1017e31c705703616a42bc01f3684f8757a819fc23d5d",
     "installer": {
         "script": [
             "$isAdmin = ([Security.Principal.WindowsPrincipal] [Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)",

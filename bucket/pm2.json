@@ -1,10 +1,10 @@
 {
-    "version": "7.1.2",
+    "version": "7.1.3",
     "description": "Production process manager for Node.js",
     "homepage": "https://pm2.keymetrics.io",
     "license": "Apache-2.0",
-    "url": "https://registry.npmjs.org/pm2/-/pm2-7.1.2.tgz",
-    "hash": "813460116d2de809175bf40c57bcc8bc38f1c5bcf98f5ff671ad17ddb545a1e5",
+    "url": "https://registry.npmjs.org/pm2/-/pm2-7.1.3.tgz",
+    "hash": "0c0f5729b33fb19a88de29a2ab0126c29b7114b7b51cf845577d83127a165201",
     "bin": [
         "pm2",
         "bin/pm2",

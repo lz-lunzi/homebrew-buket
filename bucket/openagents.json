@@ -1,12 +1,12 @@
 {
-    "version": "1.1.18",
+    "version": "1.1.19",
     "description": "OpenAgents Launcher — 把本机 AI Agent 接入共享工作区的桌面应用",
     "homepage": "https://openagents.org/",
     "license": "Apache-2.0",
     "architecture": {
         "64bit": {
-            "url": "https://github.com/openagents-org/openagents/releases/download/launcher-v1.1.18/OpenAgents-1.1.18-win-x64.exe#/dl.7z",
-            "hash": "423cc3b5a4a9a2517245c80ff5dffaf2ec253104105972b894cc750e9ac66982",
+            "url": "https://github.com/openagents-org/openagents/releases/download/launcher-v1.1.19/OpenAgents-1.1.19-win-x64.exe#/dl.7z",
+            "hash": "e618538cde4dd083adcd6a2b1004f73b42ace7bf7137f8df0b981e997e09d831",
             "pre_install": [
                 "Expand-7zipArchive \"$dir\\`$PLUGINSDIR\\app-64.7z\" \"$dir\"",
                 "Remove-Item \"$dir\\`$*\", \"$dir\\Uninstall*\" -Force -Recurse"

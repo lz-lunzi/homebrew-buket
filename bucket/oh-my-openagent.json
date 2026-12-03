@@ -1,10 +1,10 @@
 {
-    "version": "5.1.91",
+    "version": "5.1.92",
     "description": "AI Agent Harness with Multi-Model Orchestration and LSP/AST Tools",
     "homepage": "https://github.com/code-yeongyu/oh-my-openagent",
     "license": "SUL-1.0",
-    "url": "https://registry.npmjs.org/oh-my-openagent/-/oh-my-openagent-5.1.91.tgz",
-    "hash": "460cb214941e47bb07522440253ae8cb492c1eaa3ebb88c42c8ff7b2c0db7d58",
+    "url": "https://registry.npmjs.org/oh-my-openagent/-/oh-my-openagent-5.1.92.tgz",
+    "hash": "9c89ccfb83833e7761568c0a4b8a43a0879ac54e928ce54b893ec4396dee66ea",
     "bin": [
         "oh-my-openagent",
         "bin/oh-my-openagent.js"
