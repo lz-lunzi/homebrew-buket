@@ -1,8 +1,8 @@
 class P2wlanCli < Formula
   desc "CLI and daemon for the P2WLAN P2P virtual LAN"
   homepage "https://github.com/yhan-sun/p2wlan"
-  url "https://github.com/yhan-sun/p2wlan/releases/download/v1.0.2/p2wlan-linux-x64-cli.tar.gz"
-  sha256 "f15ad1f4caf93c1fc9c498dbac07f972bd82ed1687f9222e918c718b2581f0e7"
+  url "https://github.com/yhan-sun/p2wlan/releases/download/v1.0.3/p2wlan-linux-x64-cli.tar.gz"
+  sha256 "fdf6737abaf25eb3026a846d607f825f41ac6100a016886e30ef0895f3106f5a"
   license "MIT"
 
   livecheck do
@@ -14,8 +14,8 @@ class P2wlanCli < Formula
 
   on_linux do
     on_arm do
-      url "https://github.com/yhan-sun/p2wlan/releases/download/v1.0.2/p2wlan-linux-arm64-cli.tar.gz"
-      sha256 "e502cb6258678198b348fb5b53b6ff938a15835f6ce3c858489b9e5baebc77ad"
+      url "https://github.com/yhan-sun/p2wlan/releases/download/v1.0.3/p2wlan-linux-arm64-cli.tar.gz"
+      sha256 "39fde2f0cead855356bbd19d22abed4745cfd4a76aef4dc83709a757ec9b4087"
     end
   end
 

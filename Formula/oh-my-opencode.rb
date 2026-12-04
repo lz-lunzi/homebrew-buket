@@ -1,8 +1,8 @@
 class OhMyOpencode < Formula
   desc "OpenCode 插件 - 自定义智能体（oracle、librarian）和增强功能。与 Sisyphus 结合的最好的智能体工具用于自主编程"
   homepage "https://github.com/code-yeongyu/oh-my-opencode"
-  url "https://registry.npmjs.org/oh-my-opencode/-/oh-my-opencode-5.1.92.tgz"
-  sha256 "2591faf199482971229c6aab22d3065d439e1577eaa7c84e6d5b01b764617578"
+  url "https://registry.npmjs.org/oh-my-opencode/-/oh-my-opencode-5.1.96.tgz"
+  sha256 "c9cb406cbdcd8317c79561ef16fd51c2db24d43cf734b8a63cb3490581dddad8"
   license "MIT"
 
   depends_on "node"

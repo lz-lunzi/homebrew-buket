@@ -1,9 +1,9 @@
 cask "p2wlan" do
   arch arm: "arm64", intel: "x64"
 
-  version "1.0.2"
-  sha256 arm:   "b8f017cb044638645b5e61593dfa821f7d8be5dc5b97014cc87b2ca41afbb583",
-         intel: "8204b41731bdeba4ec4bc131a3e43a3aff06ab184854f9d664fbbe698b3bec0b"
+  version "1.0.3"
+  sha256 arm:   "996d831471120eec50279be5bbce2b07d19a6c00310a95764a6ea4f34d8597f0",
+         intel: "b434d89d5314767fe363e3e6e8009d3b02fe0723302c1b4ba4becb6b36bc9de5"
 
   url "https://github.com/yhan-sun/p2wlan/releases/download/v#{version}/p2wlan-macos-#{arch}.dmg"
   name "P2WLAN"
