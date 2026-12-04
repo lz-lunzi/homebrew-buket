@@ -1,9 +1,9 @@
 class Virtualbox < Formula
   desc "Powerful x86 virtualization for enterprise as well as home use"
   homepage "https://www.virtualbox.org/"
-  url "https://download.virtualbox.org/virtualbox/7.2.20/VirtualBox-7.2.20-175154-Linux_amd64.run"
-  version "7.2.20"
-  sha256 "14676e58ae57c543b9f3883fed8d266d9ec595083202c2a3acfc3cf350a21086"
+  url "https://download.virtualbox.org/virtualbox/7.2.22/VirtualBox-7.2.22-175245-Linux_amd64.run"
+  version "7.2.22"
+  sha256 "cdaa722cbb751b812119b6b35f5601b3bb64afdc4726936ffe5824128a3ee7db"
   license "GPL-2.0-only"
 
   livecheck do
