@@ -1,11 +1,11 @@
 {
-    "version": "0.29.3",
+    "version": "0.29.4",
     "description": "一个在您的终端中运行的开源 AI 智能体",
     "homepage": "https://github.com/QwenLM/qwen-code",
     "license": "Apache-2.0",
     "depends": "nodejs-lts",
-    "url": "https://registry.npmjs.org/@qwen-code/qwen-code/-/qwen-code-0.29.3.tgz",
-    "hash": "7bb681c43d560d0ecd4199c4135db595448a90ba20540ed4fb4413966006daa5",
+    "url": "https://registry.npmjs.org/@qwen-code/qwen-code/-/qwen-code-0.29.4.tgz",
+    "hash": "bfbfa54afc497804da8934760125f54d36d07b9cd815cdcce53ed256089dc874",
     "installer": {
         "script": [
             "Write-Host 'Installing qwen-code globally via npm...' -ForegroundColor Green",

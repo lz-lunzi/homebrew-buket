@@ -1,12 +1,12 @@
 {
-    "version": "1.0.2",
+    "version": "1.0.3",
     "description": "P2P 虚拟局域网客户端，支持房间组网、NAT 穿透与 Relay 回退",
     "homepage": "https://github.com/yhan-sun/p2wlan",
     "license": "MIT",
     "architecture": {
         "64bit": {
-            "url": "https://github.com/yhan-sun/p2wlan/releases/download/v1.0.2/p2wlan-windows-x64-setup.exe",
-            "hash": "fd0a5a57f2ee544fee1c53bec8c5a4f456c53f9eef3c72d9de16f17226de0e03"
+            "url": "https://github.com/yhan-sun/p2wlan/releases/download/v1.0.3/p2wlan-windows-x64-setup.exe",
+            "hash": "9f94730730e7caf3c19c854350b5b023ea4abdd65038c170c8fa37cdc4a5f703"
         }
     },
     "innosetup": true,
