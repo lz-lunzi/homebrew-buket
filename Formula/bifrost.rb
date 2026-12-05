@@ -1,7 +1,7 @@
 class Bifrost < Formula
   desc "High-performance HTTP/HTTPS/SOCKS5 proxy server written in Rust"
   homepage "https://github.com/bifrost-proxy/bifrost"
-  version "0.0.205"
+  version "0.0.206"
   license "MIT"
 
   livecheck do
@@ -11,23 +11,23 @@ class Bifrost < Formula
 
   on_macos do
     on_arm do
-      url "https://github.com/bifrost-proxy/bifrost/releases/download/v0.0.205/bifrost-v0.0.205-aarch64-apple-darwin.tar.xz"
-      sha256 "ac8e204013d19bb216fae5f825798f3fd8b75e62fda480712837a340528c5017"
+      url "https://github.com/bifrost-proxy/bifrost/releases/download/v0.0.206/bifrost-v0.0.206-aarch64-apple-darwin.tar.xz"
+      sha256 "ddd518bd27b5a6cda59d5044080d72ecdd94235382a5c4fa2e2593838dd087b9"
     end
     on_intel do
-      url "https://github.com/bifrost-proxy/bifrost/releases/download/v0.0.205/bifrost-v0.0.205-x86_64-apple-darwin.tar.xz"
-      sha256 "779a4c31de2de0b3c7b65b28d6f135dcc9c4ced9b9655fe4b76edc0644a511ef"
+      url "https://github.com/bifrost-proxy/bifrost/releases/download/v0.0.206/bifrost-v0.0.206-x86_64-apple-darwin.tar.xz"
+      sha256 "57edc45ea2588e889c476100d143a552ea3f6b6fd5f943b6f2ba893cee19d15a"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/bifrost-proxy/bifrost/releases/download/v0.0.205/bifrost-v0.0.205-aarch64-unknown-linux-gnu.tar.xz"
-      sha256 "652d51ce0d3d3420e246df46864375b55ed5500c70a84907d39d8678ffa3b530"
+      url "https://github.com/bifrost-proxy/bifrost/releases/download/v0.0.206/bifrost-v0.0.206-aarch64-unknown-linux-gnu.tar.xz"
+      sha256 "c541910dfce55118fe28689cd9f68bc173d26791a99c82d4086518235033415d"
     end
     on_intel do
-      url "https://github.com/bifrost-proxy/bifrost/releases/download/v0.0.205/bifrost-v0.0.205-x86_64-unknown-linux-gnu.tar.xz"
-      sha256 "c185095283236f829b83fdaa3a67c443a7a7f96e925c8fb0614422cfc45a0227"
+      url "https://github.com/bifrost-proxy/bifrost/releases/download/v0.0.206/bifrost-v0.0.206-x86_64-unknown-linux-gnu.tar.xz"
+      sha256 "12ecca7fe8f7d9d0f08d9ff6e1e5e42b2b5a7dbf093f98a7fa9cec778891e3dc"
     end
   end
 

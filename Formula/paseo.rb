@@ -1,8 +1,8 @@
 class Paseo < Formula
   desc "Orchestrate multiple coding agents from desktop and mobile"
   homepage "https://paseo.sh/"
-  url "https://github.com/getpaseo/paseo/releases/download/v0.19.1/Paseo-x86_64.AppImage"
-  version "0.19.1"
+  url "https://github.com/getpaseo/paseo/releases/download/v0.19.2/Paseo-x86_64.AppImage"
+  version "0.19.2"
   sha256 "90142017f50078ebfdbf54a723242cd617dc9aae27379bb78e6c2e39c1cf79c7"
 
   livecheck do
