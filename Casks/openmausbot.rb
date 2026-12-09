@@ -1,5 +1,5 @@
 cask "openmausbot" do
-  version "0.1.198"
+  version "0.1.199"
   # 官方 latest-mac.yml 只发布 sha512，cask 仅支持 sha256；
   # 按 AGENTS「校验值获取（禁止下载算哈希）」不本地下载计算，用 :no_check，
   # 完整性由版本化 URL + 官方 sha512 保证（bucket/openmausbot.json 侧已做校验）。

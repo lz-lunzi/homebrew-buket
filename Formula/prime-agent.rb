@@ -12,23 +12,23 @@ class PrimeAgent < Formula
   # linux-x64 有 baseline 变体；formula 取标准版。
   on_macos do
     on_arm do
-      url "https://github.com/PrimeIntellect-ai/prime-agent/releases/download/v0.10.7/prime-agent-0.10.7-darwin-arm64.tar.gz"
-      sha256 "704e23ec7d18336b1e7bf581f7b6445d34f7c80ad91a5690e58f5353f3f07f64"
+      url "https://github.com/PrimeIntellect-ai/prime-agent/releases/download/v0.10.8/prime-agent-0.10.8-darwin-arm64.tar.gz"
+      sha256 "3091c720f4bb32bcc61f501496fb08dc4470b1aaf0e2bffa3dc3016db23d4e58"
     end
     on_intel do
-      url "https://github.com/PrimeIntellect-ai/prime-agent/releases/download/v0.10.7/prime-agent-0.10.7-darwin-x64.tar.gz"
-      sha256 "81067d60469593395e73ad17ef64292cab736db676f932ddfb1bcd3e8f672c76"
+      url "https://github.com/PrimeIntellect-ai/prime-agent/releases/download/v0.10.8/prime-agent-0.10.8-darwin-x64.tar.gz"
+      sha256 "0c3296105f5deb00a081968543798128072f9ece0a71133f06a99688981d658e"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/PrimeIntellect-ai/prime-agent/releases/download/v0.10.7/prime-agent-0.10.7-linux-arm64.tar.gz"
-      sha256 "2fdaff57954552d3d638b6ca5fc832af7b336aed1b34a680758844cf93203167"
+      url "https://github.com/PrimeIntellect-ai/prime-agent/releases/download/v0.10.8/prime-agent-0.10.8-linux-arm64.tar.gz"
+      sha256 "e056bb9087de7bfcea778fce9aed29c527e9a3d9cfa917356aafa867fc6560c9"
     end
     on_intel do
-      url "https://github.com/PrimeIntellect-ai/prime-agent/releases/download/v0.10.7/prime-agent-0.10.7-linux-x64.tar.gz"
-      sha256 "a14141f82aebc88c98f0bc9c78a3def758c5c9d8851acdddcacae1ea337bd600"
+      url "https://github.com/PrimeIntellect-ai/prime-agent/releases/download/v0.10.8/prime-agent-0.10.8-linux-x64.tar.gz"
+      sha256 "4d0ef734295b92b0929178862f549224ef8ad951f87f03fdae69a65ac893da56"
     end
   end
 
