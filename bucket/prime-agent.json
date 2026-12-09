@@ -1,11 +1,11 @@
 {
-    "version": "0.10.7",
+    "version": "0.10.8",
     "description": "Prime Agent - Self-improving RLM agent for coding workflows and long-running autonomous tasks",
     "homepage": "https://github.com/PrimeIntellect-ai/prime-agent",
     "license": "MIT",
     "depends": "nodejs",
-    "url": "https://github.com/PrimeIntellect-ai/prime-agent/releases/download/v0.10.7/prime-agent-0.10.7.tgz",
-    "hash": "07773dd87dfa628d8fa1b95e44bc56991aef97b51cad9d8c4ed7e86657a0227c",
+    "url": "https://github.com/PrimeIntellect-ai/prime-agent/releases/download/v0.10.8/prime-agent-0.10.8.tgz",
+    "hash": "a2fbeb6eeb08d7fab59a55fcc561d59a7e4a8dd3960567aafa2b223192b31f87",
     "installer": {
         "script": "npm install --global --prefix $dir $dir\\prime-agent-$version.tgz"
     },
