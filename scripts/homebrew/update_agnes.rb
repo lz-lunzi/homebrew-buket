@@ -17,7 +17,7 @@ Encoding.default_internal = Encoding::UTF_8
 #   latest-linux.yml -> Formula/agnes-code.rb (version only, sha256 :no_check)
 # 注意 Win/mac 与 Linux 发版节奏独立（Linux 历史性滞后），三端版本允许不一致。
 #
-# Usage: ruby homebrew/scripts/update_agnes.rb Casks/agnes-code.rb Formula/agnes-code.rb bucket/agnes-code.json
+# Usage: ruby scripts/homebrew/update_agnes.rb Casks/agnes-code.rb Formula/agnes-code.rb bucket/agnes-code.json
 
 require "net/http"
 require "uri"

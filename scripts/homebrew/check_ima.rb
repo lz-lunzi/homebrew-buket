@@ -2,7 +2,7 @@
 # frozen_string_literal: true
 
 # Check IMA (ima.qq.com) latest version by parsing download page JS
-# Usage: ruby scripts/check_ima.rb
+# Usage: ruby scripts/homebrew/check_ima.rb
 
 require "net/http"
 require "uri"

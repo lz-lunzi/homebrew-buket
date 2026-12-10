@@ -8,7 +8,7 @@ Encoding.default_external = Encoding::UTF_8
 Encoding.default_internal = Encoding::UTF_8
 
 # Auto-update IMA cask by scraping the download page JS bundle.
-# Usage: ruby scripts/update_ima.rb Casks/ima.rb
+# Usage: ruby scripts/homebrew/update_ima.rb Casks/ima.rb
 
 require "net/http"
 require "uri"

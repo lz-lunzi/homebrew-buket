@@ -24,10 +24,10 @@
 
 .EXAMPLE
     # bootstrap on a new user account / new OS (after scoop + this bucket are set up):
-    powershell -File scoop/scripts/portable-ai-config.ps1
+    powershell -File scripts/scoop/portable-ai-config.ps1
 
     # include codem (close all codem sessions first):
-    powershell -File scoop/scripts/portable-ai-config.ps1 -Codem
+    powershell -File scripts/scoop/portable-ai-config.ps1 -Codem
 #>
 [CmdletBinding()]
 param(

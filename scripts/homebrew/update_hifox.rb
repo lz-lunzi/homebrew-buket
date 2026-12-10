@@ -16,7 +16,7 @@ Encoding.default_internal = Encoding::UTF_8
 # Range 请求解析版本号（zip 只增量追加，尾部必含最新文件名），需要更新时再
 # 全量下载各 artifact 算 sha256 并重写 url+sha256 对。
 #
-# Usage: ruby homebrew/scripts/update_hifox.rb Casks/hifox.rb Formula/hifox.rb
+# Usage: ruby scripts/homebrew/update_hifox.rb Casks/hifox.rb Formula/hifox.rb
 
 require "digest"
 require "net/http"

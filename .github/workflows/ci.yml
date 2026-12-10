@@ -19,8 +19,6 @@ on:
       - 'Casks/**'
       - 'bucket/**'
       - 'scripts/**'
-      - 'homebrew/scripts/**'
-      - 'scoop/scripts/**'
       - '.github/workflows/ci.yml'
       - '.githooks/**'
   pull_request:
@@ -29,8 +27,6 @@ on:
       - 'Casks/**'
       - 'bucket/**'
       - 'scripts/**'
-      - 'homebrew/scripts/**'
-      - 'scoop/scripts/**'
       - '.github/workflows/ci.yml'
       - '.githooks/**'
   workflow_dispatch:
@@ -102,26 +98,26 @@ jobs:
         run: |
           # 单个 updater 失败只记 warning，不拖死其他包（sh -e 下用 || 兜底）
           run_updater() { "$@" || echo "WARN: updater failed: $*"; }
-          run_updater ruby homebrew/scripts/update_multiarch.rb
-          run_updater ruby homebrew/scripts/update_trae.rb Formula/trae-cli.rb
-          run_updater ruby homebrew/scripts/update_cursor.rb Formula/cursor-cli.rb
-          run_updater ruby homebrew/scripts/update_claude_code.rb Formula/claude-code.rb
-          run_updater ruby homebrew/scripts/update_devin.rb Formula/devin.rb
-          run_updater ruby homebrew/scripts/update_vscode.rb Formula/vscode.rb
-          run_updater ruby homebrew/scripts/update_docker.rb Formula/docker-engine.rb
-          run_updater ruby homebrew/scripts/update_octop.rb Formula/octop.rb TencentCloud/Octop
-          run_updater ruby homebrew/scripts/update_cline.rb Formula/cline.rb
-          run_updater ruby homebrew/scripts/update_workbuddy.rb
-          run_updater ruby homebrew/scripts/update_ima.rb Casks/ima.rb
+          run_updater ruby scripts/homebrew/update_multiarch.rb
+          run_updater ruby scripts/homebrew/update_trae.rb Formula/trae-cli.rb
+          run_updater ruby scripts/homebrew/update_cursor.rb Formula/cursor-cli.rb
+          run_updater ruby scripts/homebrew/update_claude_code.rb Formula/claude-code.rb
+          run_updater ruby scripts/homebrew/update_devin.rb Formula/devin.rb
+          run_updater ruby scripts/homebrew/update_vscode.rb Formula/vscode.rb
+          run_updater ruby scripts/homebrew/update_docker.rb Formula/docker-engine.rb
+          run_updater ruby scripts/homebrew/update_octop.rb Formula/octop.rb TencentCloud/Octop
+          run_updater ruby scripts/homebrew/update_cline.rb Formula/cline.rb
+          run_updater ruby scripts/homebrew/update_workbuddy.rb
+          run_updater ruby scripts/homebrew/update_ima.rb Casks/ima.rb
           # Hifox OSS 对 GitHub 托管 runner 直连会超时（Tailscale 代理不可达），
           # 预检 8 秒不通就跳过，避免 60 秒超时拖慢整个 step
           if curl -m 8 -fsSI --noproxy '*' https://file-assets.hifox.com/download/HiFox-macOS-arm64-latest.zip >/dev/null 2>&1; then
-            run_updater ruby homebrew/scripts/update_hifox.rb Casks/hifox.rb Formula/hifox.rb
+            run_updater ruby scripts/homebrew/update_hifox.rb Casks/hifox.rb Formula/hifox.rb
           else
             echo "WARN: hifox OSS unreachable from this runner, skipped"
           fi
-          run_updater ruby homebrew/scripts/update_agnes.rb Casks/agnes-code.rb Formula/agnes-code.rb bucket/agnes-code.json
-          run_updater ruby homebrew/scripts/update_serena.rb Formula/serena.rb
+          run_updater ruby scripts/homebrew/update_agnes.rb Casks/agnes-code.rb Formula/agnes-code.rb bucket/agnes-code.json
+          run_updater ruby scripts/homebrew/update_serena.rb Formula/serena.rb
 
       - name: Bump formulae and casks
         env:
@@ -267,7 +263,7 @@ jobs:
             code=$(curl -s -o /dev/null -w "%{http_code}" "$url")
             if [ "$code" = "200" ]; then
               echo "  $name: DUPLICATE in official, adding deprecate/disable"
-              ruby homebrew/scripts/add_retire.rb "$file" "$kind" "$name" "$DEPRECATE_DATE" "$DISABLE_DATE"
+              ruby scripts/homebrew/add_retire.rb "$file" "$kind" "$name" "$DEPRECATE_DATE" "$DISABLE_DATE"
             else
               echo "  $name: not in official (HTTP $code), keep"
             fi
@@ -468,7 +464,7 @@ jobs:
           rc=139
           for attempt in 1 2 3 4; do
             rm -f "$HOME/.cache/powershell/StartupProfileData-NonInteractive"
-            pwsh -NoLogo -NoProfile -File ./my_bucket/scoop/scripts/test.ps1
+            pwsh -NoLogo -NoProfile -File ./my_bucket/scripts/scoop/test.ps1
             rc=$?
             [ "$rc" -ne 139 ] && break
             echo "::warning::pwsh segfaulted (attempt $attempt), retrying"
