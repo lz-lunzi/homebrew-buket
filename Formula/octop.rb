@@ -4,6 +4,14 @@ class Octop < Formula
   version "1.0.3b11"
   license "MIT"
 
+  # 便携二进制包：自带 Python/Tcl-Tk runtime 与打包签名，禁止 Homebrew 重定位 Mach-O。
+  # bottle block 让 skip_relocation 生效，绕过 fix_dynamic_linkage；
+  # bottle 就是官方原版 zip 的 repackage，未做任何重定位，hash 对应 tap Release 中的资产。
+  bottle do
+    root_url "https://github.com/lz-lunzi/homebrew-buket/releases/download/octop-1.0.3b11"
+    sha256 cellar: :any_skip_relocation, arm64_sonoma: "649f10411b1e2ceba6e269136c924358538f4d35471b63adc6cacb4fdac3bb35"
+  end
+
   # 顶层 url/sha256 仅为 tap 解析及 brew readall 模拟 macOS x86_64 提供占位；
   # 实际下载由下方 on_macos / on_linux 各块按平台覆盖。值取自官方 on_linux/on_intel。
   url "https://github.com/TencentCloud/Octop/releases/download/v1.0.3b11/Octop-portable-linux-amd64-1.0.3b11.zip"
