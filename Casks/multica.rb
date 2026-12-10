@@ -1,5 +1,5 @@
 cask "multica" do
-  version "0.14.2"
+  version "0.14.3"
 
   on_arm do
     sha256 "5a2f4f5b5937c3edf37285707ee12b591c8e940de1d2a9ed12a6e018b6d74646"

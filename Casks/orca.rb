@@ -1,9 +1,9 @@
 cask "orca" do
   arch arm: "arm64", intel: "x64"
 
-  version "1.4.299"
-  sha256 arm:   "cb7d274e953344a2ffa96e130ef496b4b3099d8f36fb4b921bacf41fbdcfeead",
-         intel: "b4844ab53d56ecc7478d13bf06a66371aa497e1899f60a640d32786e6d1854f4"
+  version "1.4.302"
+  sha256 arm:   "f0f8b7e08238bcbbce9de708e9ac7b5138f9b034afc5429ff91d79ea9076d690",
+         intel: "ec8b033aa609cbe2d6a1ae400d1067e94c605c7350fef5ca12ee9e13047f2341"
 
   url "https://github.com/stablyai/orca/releases/download/v#{version}/orca-macos-#{arch}.dmg"
   name "Orca"

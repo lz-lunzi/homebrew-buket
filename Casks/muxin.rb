@@ -1,5 +1,5 @@
 cask "muxin" do
-  version "0.19.0"
+  version "0.20.2"
   sha256 "ba2edf4ea246a70e24967a9347e1b63d5df11199743e5df4ac26673e8a7c2617"
 
   url "https://github.com/LumaryLabsLLC/muxin/releases/download/v#{version}/Muxin-#{version}-macos.dmg"
