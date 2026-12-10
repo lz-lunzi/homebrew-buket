@@ -1,5 +1,5 @@
 {
-    "version": "0.219.0",
+    "version": "0.221.0",
     "description": "Trae CLI - 字节跳动推出的 AI 编程命令行工具",
     "homepage": "https://trae.cn",
     "license": {
@@ -9,22 +9,22 @@
     "architecture": {
         "64bit": {
             "url": [
-                "https://lf-cdn.trae.com.cn/obj/trae-com-cn/trae-cli/v2/releases/0.219.0/traex-windows-x86_64.exe.gz",
-                "https://lf-cdn.trae.com.cn/obj/trae-com-cn/trae-cli/v2/releases/0.219.0/traex-code-mode-host-windows-x86_64.exe.gz"
+                "https://lf-cdn.trae.com.cn/obj/trae-com-cn/trae-cli/v2/releases/0.221.0/traex-windows-x86_64.exe.gz",
+                "https://lf-cdn.trae.com.cn/obj/trae-com-cn/trae-cli/v2/releases/0.221.0/traex-code-mode-host-windows-x86_64.exe.gz"
             ],
             "hash": [
-                "f512dd8c4ae5658a48cf32e09beb63e7e18377e2311a0d2e61673c96d809de5d",
-                "d99a4f13d5b404bcee1d909dd2ce7b88aa1d460b9d39ab7e092cf03999188512"
+                "5c6cc308e6f7a1f545229867bb92151d317952d4bf4922e0310446a1c1ac33cb",
+                "41ec2a4f1a5a8b387faba7e257618b4037efee618174aeb24186fba92be62532"
             ]
         },
         "arm64": {
             "url": [
-                "https://lf-cdn.trae.com.cn/obj/trae-com-cn/trae-cli/v2/releases/0.219.0/traex-windows-aarch64.exe.gz",
-                "https://lf-cdn.trae.com.cn/obj/trae-com-cn/trae-cli/v2/releases/0.219.0/traex-code-mode-host-windows-aarch64.exe.gz"
+                "https://lf-cdn.trae.com.cn/obj/trae-com-cn/trae-cli/v2/releases/0.221.0/traex-windows-aarch64.exe.gz",
+                "https://lf-cdn.trae.com.cn/obj/trae-com-cn/trae-cli/v2/releases/0.221.0/traex-code-mode-host-windows-aarch64.exe.gz"
             ],
             "hash": [
-                "cfaa43bb391505eacd1656d410258968f998876e5e3fbc5b4f1ccfdea79bb426",
-                "ba3973506f203286e87304a3a3178214831d6b03320df14de824cf9c2a6eea81"
+                "252c74ce2761abd0db307d08dad9b66a425edde2c8b418aab9920c8ec4d19b1a",
+                "7af7fa2bf4c32193023cc70b679f8be320aa257d04ce0900bbae85d9aa73f1b4"
             ]
         }
     },
