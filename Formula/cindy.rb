@@ -87,8 +87,9 @@ class Cindy < Formula
       本包为大陆版（cn 构建，来自 https://cindy.cn/）；国际版需改用 global 构建。
 
       Ubuntu 23.10+ 限制非特权 user namespace，Chromium 沙盒可能起不来：
-        sudo install -m644 #{HOMEBREW_LIBRARY}/Taps/lz-lunzi/homebrew-buket/homebrew/apparmor/brew-chromium /etc/apparmor.d/
-        sudo apparmor_parser -r /etc/apparmor.d/brew-chromium
+        在 /etc/apparmor.d/brew-chromium 为 brew Cellar 下该应用的
+        libexec 二进制写 flags=(unconfined) profile 并含 userns, 规则，
+        再执行 sudo apparmor_parser -r /etc/apparmor.d/brew-chromium
       不要用 `cindy --no-sandbox` 绕过，等于关闭安全沙盒。
     EOS
   end

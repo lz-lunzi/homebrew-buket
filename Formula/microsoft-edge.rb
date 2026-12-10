@@ -57,8 +57,9 @@ class MicrosoftEdge < Formula
       Xorg 会话下如需回退 X11，编辑 #{share}/applications/*.desktop 去掉该参数。
       Ubuntu 23.10+ 限制非特权 user namespace，需一次性装 AppArmor profile 才能启用沙盒
       （否则启动即崩溃，点击链接无法唤起 Edge）。profile 覆盖所有版本，升级无需重做：
-        sudo install -m644 #{HOMEBREW_LIBRARY}/Taps/lz-lunzi/homebrew-buket/homebrew/apparmor/brew-chromium /etc/apparmor.d/
-        sudo apparmor_parser -r /etc/apparmor.d/brew-chromium
+        在 /etc/apparmor.d/brew-chromium 为 brew Cellar 下该应用的
+        libexec 二进制写 flags=(unconfined) profile 并含 userns, 规则，
+        再执行 sudo apparmor_parser -r /etc/apparmor.d/brew-chromium
       不要用 `microsoft-edge --no-sandbox` 绕过，等于关闭安全沙盒。
     EOS
   end

@@ -68,8 +68,9 @@ class AgnesCode < Formula
 
       Ubuntu 23.10+ 限制非特权 user namespace，需一次性装 AppArmor profile 才能
       启用沙盒（profile 覆盖所有版本，升级无需重做）：
-        sudo install -m644 #{HOMEBREW_LIBRARY}/Taps/lz-lunzi/homebrew-buket/homebrew/apparmor/brew-chromium /etc/apparmor.d/
-        sudo apparmor_parser -r /etc/apparmor.d/brew-chromium
+        在 /etc/apparmor.d/brew-chromium 为 brew Cellar 下该应用的
+        libexec 二进制写 flags=(unconfined) profile 并含 userns, 规则，
+        再执行 sudo apparmor_parser -r /etc/apparmor.d/brew-chromium
       不要用 `agnescode --no-sandbox` 绕过，等于关闭安全沙盒。
 
       桌面入口默认强制原生 Wayland（--ozone-platform=wayland，禁止 X11/XWayland）。
