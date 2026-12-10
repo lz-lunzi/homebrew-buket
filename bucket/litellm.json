@@ -1,11 +1,11 @@
 {
-    "version": "1.113.0",
+    "version": "1.113.1",
     "description": "统一接口支持 100+ LLM 提供商 - AI 网关/代理服务器，带管理界面",
     "homepage": "https://docs.litellm.ai",
     "license": "MIT",
     "depends": "python",
-    "url": "https://pypi.org/packages/source/l/litellm/litellm-1.113.0.tar.gz",
-    "hash": "9aba124e683b4f8a9466cfad2b65ccd4dd24b7459d95d7e2ee27a7ecd4d804dc",
+    "url": "https://pypi.org/packages/source/l/litellm/litellm-1.113.1.tar.gz",
+    "hash": "e9fa9d616a9aef214752648cf70fc199d19e6f58acc08b636f765d6f843c8865",
     "installer": {
         "script": "pip install \"litellm[proxy]\""
     },

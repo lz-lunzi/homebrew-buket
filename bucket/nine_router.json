@@ -1,10 +1,10 @@
 {
-    "version": "0.5.128",
+    "version": "0.5.131",
     "description": "Start and manage 9Router server",
     "homepage": "https://github.com/decolua/9router",
     "license": "MIT",
-    "url": "https://registry.npmjs.org/9router/-/9router-0.5.128.tgz",
-    "hash": "46f9b8ca77db0563c134a504df762d6980236402ea3be10444926eec91d46abf",
+    "url": "https://registry.npmjs.org/9router/-/9router-0.5.131.tgz",
+    "hash": "42772cc648a60ce3d05f234bf73a737214feca89fec6918c9ec8fe4619d83cc1",
     "bin": [
         "9router",
         "bin/9router.js"
