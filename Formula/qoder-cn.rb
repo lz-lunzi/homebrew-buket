@@ -73,7 +73,9 @@ class QoderCn < Formula
     if desktop
       name = File.basename(desktop)
       (share/"applications").install desktop
-      inreplace share/"applications"/name, "/opt/Qoder-CN/qoder-cn", "#{opt_bin}/qoder-cn"
+      # 本机为纯 Wayland 且无 Xwayland：应用检测到 Wayland 会主动回退 x11 导致窗口起不来，
+      # 强制原生 Wayland 后端。保留官方 --open-file %U 文件关联参数。
+      inreplace share/"applications"/name, "/opt/Qoder-CN/qoder-cn", "#{opt_bin}/qoder-cn --ozone-platform=wayland"
     end
   end
 
@@ -82,7 +84,8 @@ class QoderCn < Formula
       Qoder CN 桌面版（非 CLI）。官方 cask qoder-cn 仅覆盖 macOS，Linux 请用本 formula。
 
       GUI 需系统提供 libgtk-3、libnss3、libsecret 等（deb Depends 列出的库）。
-      桌面入口沿用官方 desktop（Exec 指向 brew 软链，保留文件关联）；如需强制原生 Wayland 可自行加 --ozone-platform=wayland。
+      桌面入口已强制原生 Wayland（Exec 加 --ozone-platform=wayland）：本机纯 Wayland 且无 Xwayland，
+      应用默认回退 x11 会导致窗口起不来；已保留官方 --open-file %U 文件关联参数。
       Ubuntu 23.10+ 若启动报 SUID sandbox helper 错误，需为 brew Cellar 下该二进制装 AppArmor profile
       放行 user namespace；不要用 --no-sandbox 绕过（等于关闭沙盒）。
     EOS
