@@ -1,8 +1,8 @@
 class Paseocli < Formula
   desc "Orchestrate multiple coding agents from desktop and mobile"
   homepage "https://paseo.sh"
-  url "https://registry.npmjs.org/@getpaseo/cli/-/cli-0.20.3.tgz"
-  sha256 "fd68d5872a72a9443a12d9fba29f2aa3b08034ff33d35f233739b33f4ff817e0"
+  url "https://registry.npmjs.org/@getpaseo/cli/-/cli-0.21.0.tgz"
+  sha256 "8e7d5ed840be7cdbfeb7f973eca9c80c4728023d8da6bdabe11d531805b2caf3"
   license "AGPL-3.0-or-later"
 
   livecheck do
