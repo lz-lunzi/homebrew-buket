@@ -1,7 +1,7 @@
 class Kirocrew < Formula
   desc "Open-source agent harness for autonomous coding crews (by Kiro)"
   homepage "https://kiro.dev/crew/"
-  version "0.14.3"
+  version "0.15.0"
   license "Apache-2.0"
 
   livecheck do
@@ -11,23 +11,23 @@ class Kirocrew < Formula
 
   on_macos do
     on_arm do
-      url "https://github.com/kirodotdev/KiroCrew/releases/download/v0.14.3/KiroCrew-0.14.3-arm64-mac.zip"
-      sha256 "7b7747eb34b48d8691a6b07640d4a632d6a5192dbd0d407ef2fb8ab450fe9abf"
+      url "https://github.com/kirodotdev/KiroCrew/releases/download/v0.15.0/KiroCrew-0.15.0-arm64-mac.zip"
+      sha256 "3a5f443a651fd29f5ef67711a757c36c4d83c57cdec6127456f452b868e35fa0"
     end
     on_intel do
-      url "https://github.com/kirodotdev/KiroCrew/releases/download/v0.14.3/KiroCrew-0.14.3-x64-mac.zip"
-      sha256 "84e08c043ce77273fab9accbe1d29594c7955249459cc7a86668ecc196cd6a15"
+      url "https://github.com/kirodotdev/KiroCrew/releases/download/v0.15.0/KiroCrew-0.15.0-x64-mac.zip"
+      sha256 "dc31718193ce3f3d4cce6870f87922320ac475fa662abd444a8ff36c19ae386f"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/kirodotdev/KiroCrew/releases/download/v0.14.3/KiroCrew-0.14.3-arm64.AppImage"
-      sha256 "338610feb5a22b57d499252916b9da3c181874ac381867dafb4979337edf0637"
+      url "https://github.com/kirodotdev/KiroCrew/releases/download/v0.15.0/KiroCrew-0.15.0-arm64.AppImage"
+      sha256 "7e21d73ca4af637d88a156e8fbc239e86ec5ecc36d8ca5d71c6b14ea5b01ca91"
     end
     on_intel do
-      url "https://github.com/kirodotdev/KiroCrew/releases/download/v0.14.3/KiroCrew-0.14.3-x86_64.AppImage"
-      sha256 "9d32c79aaf9eeda9d0e79d535e6bc2dad71546bcf887aa3ac5488e8914340468"
+      url "https://github.com/kirodotdev/KiroCrew/releases/download/v0.15.0/KiroCrew-0.15.0-x86_64.AppImage"
+      sha256 "bde17a1fe2393957dce577d801ee3111b56f4320b72a3dc249db7550d960734e"
     end
   end
 

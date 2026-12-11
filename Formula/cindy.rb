@@ -1,13 +1,13 @@
 class Cindy < Formula
   desc "Open-source AI agent linking devices, tasks, files and models (China build)"
   homepage "https://cindy.cn/"
-  version "0.1.172"
+  version "0.1.174"
   license "Apache-2.0"
 
   # 官方 Linux 只发 deb。cn / global 两套构建分开发布，此处收 cindy.cn 的 cn 版；
   # 版本与 sha256 由 update_multiarch.rb 从 GitHub release assets[].digest 更新。
-  url "https://github.com/makecindy/cindy/releases/download/v0.1.172/cindy-0.1.172-linux-x64-cn.deb"
-  sha256 "8cc248b66c3317681bfa3f3f8f6e3e0847ae0c79896c0f86fd844fdbe126adad"
+  url "https://github.com/makecindy/cindy/releases/download/v0.1.174/cindy-0.1.174-linux-x64-cn.deb"
+  sha256 "13d0a15379d23b371db872eb36908febe9b99baf66de2527abc155741b7d00ca"
 
   livecheck do
     url :stable
@@ -18,8 +18,8 @@ class Cindy < Formula
 
   on_linux do
     on_arm do
-      url "https://github.com/makecindy/cindy/releases/download/v0.1.172/cindy-0.1.172-linux-arm64-cn.deb"
-      sha256 "baf6bc77e4b482ac63a3fb511566655fc0ce734e25be28f39e992bf44f06f3c4"
+      url "https://github.com/makecindy/cindy/releases/download/v0.1.174/cindy-0.1.174-linux-arm64-cn.deb"
+      sha256 "4afd59e97359ad338e3d2c0243f697d6cea8fbe60abd3776e9e7998128ffbd1c"
     end
   end
 
