@@ -95,6 +95,49 @@ refresh_caches() {
   fi
 }
 
+# 官方 cask 只装 CLI、不带 .desktop 的 AI IDE：补一个原生 Wayland 入口。
+# 写到 prefix/share，走下面常规软链流程；不覆盖已有入口，兼容将来官方自带。
+ensure_cask_desktop_entries() {
+  local bin="$PREFIX/bin/trae-cn"
+  local desktop="$SRC/trae-cn.desktop"
+  local icon_dst="$PREFIX/share/icons/hicolor/512x512/apps/trae-cn.png"
+  local icon_src
+
+  [[ -x $bin ]] || return 0
+  desktop_source trae-cn.desktop >/dev/null 2>&1 && return 0
+
+  if [[ $DRY_RUN -eq 1 ]]; then
+    printf '[dry-run] 生成 %s\n' "$desktop"
+  else
+    mkdir -p "$SRC"
+    cat > "$desktop" <<EOF
+[Desktop Entry]
+Type=Application
+Name=Trae CN
+GenericName=AI IDE
+Comment=AI IDE and work platform by ByteDance (Chinese version)
+Exec=$bin --ozone-platform=wayland %F
+Icon=trae-cn
+Terminal=false
+StartupNotify=true
+Categories=Development;IDE;
+EOF
+  fi
+
+  # 图标取自 cask 解压目录；brew 升级换版本目录后，这里保持一份稳定副本。
+  if [[ ! -e $icon_dst ]]; then
+    icon_src="$(find "$PREFIX/Caskroom/trae-cn" -path '*/resources/app/resources/linux/code.png' -print -quit 2>/dev/null || true)"
+    if [[ -n $icon_src ]]; then
+      if [[ $DRY_RUN -eq 1 ]]; then
+        printf '[dry-run] 复制图标 %s\n' "$icon_dst"
+      else
+        mkdir -p "${icon_dst%/*}"
+        cp -f -- "$icon_src" "$icon_dst"
+      fi
+    fi
+  fi
+}
+
 # 目标必须是 prefix 下的稳定路径，不能是 Cellar 版本目录。
 desktop_target_ok() {
   case "$1" in
@@ -236,6 +279,7 @@ link_icons() {
 }
 
 cmd_link() {
+  ensure_cask_desktop_entries
   local linked=0 external=0 conflict=0
   declare -A managed=()
   read_manifest
