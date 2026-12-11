@@ -1,12 +1,12 @@
 {
-    "version": "0.14.3",
+    "version": "0.15.0",
     "description": "Multica Desktop - local agent runtime and management tool for the Multica platform",
     "homepage": "https://github.com/multica-ai/multica",
     "license": "Apache-2.0",
     "architecture": {
         "64bit": {
-            "url": "https://github.com/multica-ai/multica/releases/download/v0.14.3/multica-desktop-0.14.3-windows-x64.exe",
-            "hash": "b4f044029caf461e9b75024b836ebf88620ec1ddcceded8d20b3681622bdc5ac",
+            "url": "https://github.com/multica-ai/multica/releases/download/v0.15.0/multica-desktop-0.15.0-windows-x64.exe",
+            "hash": "77dcd97f4668b858accb750f1f5bc7e73c262b4a12988e5dae4b19327dc38fb6",
             "installer": {
                 "script": [
                     "7z x -o\"$dir\\_tmp\" \"$dir\\$fname\" | Out-Null",
