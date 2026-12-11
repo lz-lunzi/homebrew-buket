@@ -53,18 +53,18 @@ class QoderCn < Formula
       end
     end
 
-    # Electron 主体通常在 /opt/<AppName>。动态取，避免把具体 app 目录名写死。
-    opt_dir = Dir[pkg/"opt/*"].find { |d| File.directory?(d) && Dir[d/"*"].any? }
+    # Electron 主体在 /opt/Qoder-CN。注意 Dir[] 返回 String，拼接必须用 File.join；
+    # 对 String 用 Pathname 的 /（opt_dir/"*"）会 NoMethodError。
+    opt_dir = Dir[pkg/"opt/*"].find { |d| File.directory?(d) && Dir[File.join(d, "*")].any? }
     odie "deb 中未找到 /opt 应用目录" unless opt_dir
-    libexec.install Dir[opt_dir/"*"]
+    libexec.install Dir[File.join(opt_dir, "*")]
 
-    # 主可执行文件：优先常见命名，再在 libexec 顶层找名字含 qoder 的可执行文件。
-    exe = %w[qoder-cn Qoder-CN qoder Qoder].map { |n| libexec/n }.find { |f| f.file? && f.executable? }
-    exe ||= Dir[libexec/"*"].find { |f| f.file? && f.executable? && f.basename.to_s.match?(/qoder/i) }
-    odie "未找到 Qoder 主可执行文件" unless exe
+    # 主可执行文件在 opt 目录顶层，名字固定为 qoder-cn。
+    exe = libexec/"qoder-cn"
+    odie "未找到 Qoder 主可执行文件" unless exe.file? && exe.executable?
     bin.install_symlink exe => "qoder-cn"
 
-    # 图标 + 官方 desktop 入口；Exec 改为 brew 软链，路径用 opt_* 避免升级后失效。
+    # 图标 + 官方 desktop 入口；只替换可执行文件路径，保留官方 --open-file %U（文件关联）。
     Dir[pkg/"usr/share/icons/hicolor/*/apps/*"].each do |icon|
       size = File.basename(File.dirname(File.dirname(icon)))
       (share/"icons/hicolor"/size/"apps").install icon
@@ -73,7 +73,7 @@ class QoderCn < Formula
     if desktop
       name = File.basename(desktop)
       (share/"applications").install desktop
-      inreplace share/"applications"/name, /^Exec=.*$/, "Exec=#{opt_bin}/qoder-cn --ozone-platform=wayland %F"
+      inreplace share/"applications"/name, "/opt/Qoder-CN/qoder-cn", "#{opt_bin}/qoder-cn"
     end
   end
 
@@ -82,7 +82,7 @@ class QoderCn < Formula
       Qoder CN 桌面版（非 CLI）。官方 cask qoder-cn 仅覆盖 macOS，Linux 请用本 formula。
 
       GUI 需系统提供 libgtk-3、libnss3、libsecret 等（deb Depends 列出的库）。
-      桌面入口默认强制原生 Wayland；Xorg 会话如需回退，编辑 #{share}/applications/*.desktop 去掉 --ozone-platform。
+      桌面入口沿用官方 desktop（Exec 指向 brew 软链，保留文件关联）；如需强制原生 Wayland 可自行加 --ozone-platform=wayland。
       Ubuntu 23.10+ 若启动报 SUID sandbox helper 错误，需为 brew Cellar 下该二进制装 AppArmor profile
       放行 user namespace；不要用 --no-sandbox 绕过（等于关闭沙盒）。
     EOS
