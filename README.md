@@ -162,6 +162,41 @@ brew install --cask v2rayn
 brew install litellm
 ```
 
+## Linux GNOME 桌面菜单集成（可选）
+
+Ubuntu 的 `XDG_DATA_DIRS` 不包含 Homebrew 的 `share` 目录，因此 brew 装到
+`$(brew --prefix)/share/applications` 的 `.desktop` 和图标不会出现在 GNOME 应用菜单。
+本仓提供一个用户级脚本把它们软链进 `~/.local/share`，并附带 systemd 用户 unit，
+以后 brew 装/升级桌面应用会自动重链。
+
+一次性启用（无需 sudo）：
+
+```bash
+bash scripts/homebrew/link-desktop-apps.sh install-unit
+```
+
+| 子命令 | 作用 |
+|---|---|
+| `link` | 扫描所有 brew 桌面入口并软链（默认，`install-unit` 会先跑一次） |
+| `unlink` | 只删除由本脚本创建并记入清单的软链 |
+| `status` | 列出各入口状态与 systemd unit 状态 |
+| `install-unit` | 先 `link`，再装 shim 与 systemd path+timer，实现自动重链 |
+| `remove-unit` | 停用并删除 systemd unit，不影响已有桌面软链 |
+
+全局选项：`--dry-run`（只打印操作）、`--quiet`（systemd service 内部使用）、`-h`。
+
+行为说明：
+
+- 不写死应用名，动态扫描所有安装 `.desktop` 的 formula（WorkBuddy、Orca、Edge、
+  VS Code、CodeBuddy CN、Clash Verge 等）；软链目标指向 brew prefix 的稳定路径，
+  不指向 Cellar 版本目录，升级后自动跟随。
+- 创建 `~/.local/share/applications/brew-desktop-link.manifest` 记录本脚本创建的条目；
+  只删除清单内的软链，用户已有的真实文件/软链一律不覆盖、不接管。
+- 图标按 desktop 里的 `Icon=` 主题名精确匹配并软链到 `~/.local/share/icons/hicolor/`，
+  不会全量覆盖系统图标；写绝对 `Icon=` 路径的应用（Orca / Edge / VS Code）无需处理。
+- 若应用菜单暂时没刷新出来，先注销重登；Wayland 下不要 `killall gnome-shell`。
+- 仓库移动后需重跑 `install-unit` 重建 `~/.local/bin/brew-desktop-link` shim。
+
 ## Tap 白名单（只允许本 tap）
 
 本机把 Homebrew 第三方 tap 写死为**只允许 `lz-lunzi/homebrew-buket`**，其他一律禁止添加。两道闸：
