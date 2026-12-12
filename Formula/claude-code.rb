@@ -2,7 +2,7 @@ class ClaudeCode < Formula
   desc "Anthropic's agentic coding tool for the terminal"
   homepage "https://claude.com/product/claude-code"
   url "https://storage.googleapis.com/claude-code-dist-86c565f3-f756-42ad-8dfa-d59b1c096819/claude-code-releases/2.1.296/linux-x64/claude"
-  version "2.1.345"
+  version "2.1.346"
   sha256 "24972e3bc859fab2b46ed4c1e51f7d6130f06d3bd550811a114640de3370d0de"
   license :cannot_represent
 
@@ -16,8 +16,8 @@ class ClaudeCode < Formula
   # 官方仅分发预编译二进制；顶层给 x86_64，ARM 在 on_linux/on_arm 中覆盖。
   on_linux do
     on_arm do
-      url "https://storage.googleapis.com/claude-code-dist-86c565f3-f756-42ad-8dfa-d59b1c096819/claude-code-releases/2.1.345/linux-arm64/claude"
-      sha256 "15c947b38f057fae24a172a02f236e5d08dab8377f2c7b152c41905f59975ac1"
+      url "https://storage.googleapis.com/claude-code-dist-86c565f3-f756-42ad-8dfa-d59b1c096819/claude-code-releases/2.1.346/linux-arm64/claude"
+      sha256 "da5e5a2b886c5d1322ceaeb7f187007f7fb43bed5420e570d8de7f136d2f9efb"
     end
   end
 

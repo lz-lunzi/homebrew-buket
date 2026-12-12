@@ -11,23 +11,23 @@ class Jcode < Formula
 
   on_macos do
     on_arm do
-      url "https://github.com/1jehuang/jcode/releases/download/v1.6.0/jcode-macos-aarch64.tar.gz"
-      sha256 "073312349a65531bdcd4cab70a26173d8230270b670afffed90900f204462919"
+      url "https://github.com/1jehuang/jcode/releases/download/v1.6.1/jcode-macos-aarch64.tar.gz"
+      sha256 "61db7eda4166081fc9c27d9999aeb504d0f53b74bc1374cfaa5b744b90893909"
     end
     on_intel do
-      url "https://github.com/1jehuang/jcode/releases/download/v1.6.0/jcode-macos-x86_64.tar.gz"
-      sha256 "0a6bdbe91503720dbf74b08633c9d71642c151a6acd5024c6cf1c5038e47286f"
+      url "https://github.com/1jehuang/jcode/releases/download/v1.6.1/jcode-macos-x86_64.tar.gz"
+      sha256 "38758215c74fd5d6cc157a484ccc6cc984246a2c2317d18e3860daa0e29a8bef"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/1jehuang/jcode/releases/download/v1.6.0/jcode-linux-aarch64.tar.gz"
-      sha256 "d46c0257cf7fcdc14e8ecfe5c7df22b7feddc1e04ceed4dfa8bc3820d5341ecd"
+      url "https://github.com/1jehuang/jcode/releases/download/v1.6.1/jcode-linux-aarch64.tar.gz"
+      sha256 "f27eddfb9a97cdb38319a750fc5dd640b67017841fa4c552b229f1b5ba406ead"
     end
     on_intel do
-      url "https://github.com/1jehuang/jcode/releases/download/v1.6.0/jcode-linux-x86_64.tar.gz"
-      sha256 "88a47e6067ff0e6721d6e101720050eb9183b48da3475d832bbc811495e88ce4"
+      url "https://github.com/1jehuang/jcode/releases/download/v1.6.1/jcode-linux-x86_64.tar.gz"
+      sha256 "e4a0c9e576d3b6add19147396a0d39c4f6657fa0e2929a45ec0c6643ed41c5f8"
     end
   end
 

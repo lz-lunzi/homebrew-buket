@@ -7,7 +7,7 @@ class Freebuff < Formula
   # version-less "latest/download" URL, which always serves the current
   # release asset and needs no updates when bumping.
   # Explicit version: URL-based inference reads the "64" in "arm64" instead.
-  version "1.0.689"
+  version "0.2.39"
 
   # 顶层 url/sha256 仅为 tap 解析及 brew readall 模拟 macOS x86_64 提供占位；
   # 实际下载由下方 on_macos / on_linux 各块按平台覆盖。值取自官方 on_linux/on_intel。
@@ -24,10 +24,10 @@ class Freebuff < Formula
   end
   on_linux do
     on_intel do
-      url "https://ghfast.top/https://github.com/CodebuffAI/codebuff-community/releases/download/freebuff-v0.2.36/freebuff-linux-x64.tar.gz"
+      url "https://ghfast.top/https://github.com/CodebuffAI/codebuff-community/releases/download/freebuff-v0.2.39/freebuff-linux-x64.tar.gz"
       mirror "https://gh-proxy.com/https://github.com/CodebuffAI/codebuff-community/releases/latest/download/freebuff-linux-x64.tar.gz"
       mirror "https://github.com/CodebuffAI/codebuff-community/releases/latest/download/freebuff-linux-x64.tar.gz"
-      sha256 "672d66c3444f7469cc21b9c8a1c2c06c09676ca8f6a1771568282575a445a695"
+      sha256 "838488035fc9af0fc3f032088db4334b5a1493e3476339e6c0a445d4880fa16d"
     end
   end
 
