@@ -1,5 +1,5 @@
 {
-    "version": "1.9.1",
+    "version": "1.10.0",
     "description": "AI 编码智能体 CLI，提供 read、bash、edit、write 工具和会话管理",
     "homepage": "https://github.com/earendil-works/pi",
     "license": "MIT",
@@ -8,8 +8,8 @@
         "fd",
         "ripgrep"
     ],
-    "url": "https://registry.npmjs.org/@earendil-works/pi-coding-agent/-/pi-coding-agent-1.9.1.tgz",
-    "hash": "35f8dcc9b9b33cdde3411fa2ce8068a9914217a3445a5fbb33d825e68e4f3aa4",
+    "url": "https://registry.npmjs.org/@earendil-works/pi-coding-agent/-/pi-coding-agent-1.10.0.tgz",
+    "hash": "a8b6f0e05aa30d86a01151faea1a5571b894783fb4c2aefc181005a119f2a7f4",
     "installer": {
         "script": "npm install -g @earendil-works/pi-coding-agent"
     },
