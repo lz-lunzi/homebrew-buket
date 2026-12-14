@@ -1,9 +1,9 @@
 cask "workbuddy" do
   arch arm: "arm64", intel: "x64"
 
-  version "5.12.3.45538627,ecf7b820"
-  sha256 arm:   "e6a003b3f6634e7ad391b9dd5c0738d0a38296c7b9abd490d52d99c6936e6712",
-         intel: "bbee02fb98fe1b248ab2e4a5ae955b82113ee33eca3995eb745b04699a5d2dd9"
+  version "5.13.1.46203104,61cd03a9"
+  sha256 arm:   "224ab92793c6a6becf42a673fa67c83de028ef496291f258fecdd8c6f230fcea",
+         intel: "ec58919ea30bf0ecb9517dc06ce2bcb83f34fa9f1a9ff3a5390f2771220580ec"
 
   url "https://download.codebuddy.cn/workbuddy/saas/darwin-#{arch}/WorkBuddy-darwin-#{arch}-#{version.csv.first}-#{version.csv.second}.zip"
   name "WorkBuddy"

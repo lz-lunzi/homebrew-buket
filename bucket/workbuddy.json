@@ -1,12 +1,12 @@
 {
-    "version": "5.12.3.45538627",
+    "version": "5.13.1.46203104",
     "description": "腾讯 CodeBuddy WorkBuddy Desktop - AI Agent 桌面应用，提供智能编程、多模态生成、技能插件与沙箱执行环境",
     "homepage": "https://www.codebuddy.cn/",
     "license": "Freeware",
     "architecture": {
         "64bit": {
-            "url": "https://download.codebuddy.cn/workbuddy/saas/win32-x64-user/WorkBuddy-win32-x64-user-5.12.3.45538627-ecf7b820.exe#/dl.7z",
-            "hash": "490454c9449a89bc65c183e782145d745a498bea862f5fd9c704a5d6795de160",
+            "url": "https://download.codebuddy.cn/workbuddy/saas/win32-x64-user/WorkBuddy-win32-x64-user-5.13.1.46203104-61cd03a9.exe#/dl.7z",
+            "hash": "81de6aa9598cd65f5f3456553d17e80184ed20d0fbd8fb247dace64d967c3131",
             "pre_install": [
                 "Expand-7zipArchive \"$dir\\`$PLUGINSDIR\\app-64.7z\" \"$dir\"",
                 "Remove-Item \"$dir\\`$*\", \"$dir\\Uninstall*\" -Force -Recurse"
