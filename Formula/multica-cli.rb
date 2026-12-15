@@ -1,7 +1,7 @@
 class MulticaCli < Formula
   desc "CLI for the Multica local agent runtime and management platform"
   homepage "https://github.com/multica-ai/multica"
-  version "0.15.0"
+  version "0.16.0"
   license "Apache-2.0"
 
   livecheck do
@@ -11,23 +11,23 @@ class MulticaCli < Formula
 
   on_macos do
     on_arm do
-      url "https://github.com/multica-ai/multica/releases/download/v0.15.0/multica-cli-0.15.0-darwin-arm64.tar.gz"
-      sha256 "1a2e17c7ca9688d9bc737e0a99d3f93a89ded324458e4f5f39f8fed6581c17e8"
+      url "https://github.com/multica-ai/multica/releases/download/v0.16.0/multica-cli-0.16.0-darwin-arm64.tar.gz"
+      sha256 "364d46e6e3fb39cdd78a2f25eed74b91156b46c76400f6bf718344b866430dbd"
     end
     on_intel do
-      url "https://github.com/multica-ai/multica/releases/download/v0.15.0/multica-cli-0.15.0-darwin-amd64.tar.gz"
-      sha256 "b532efe41eeb9f8f28efff603e9c6d018b0264a5a790a2c219b9b94f973cdcaf"
+      url "https://github.com/multica-ai/multica/releases/download/v0.16.0/multica-cli-0.16.0-darwin-amd64.tar.gz"
+      sha256 "ab20f800f988855a90264635869546675d368e6106907e3788ad7112b58bf129"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/multica-ai/multica/releases/download/v0.15.0/multica-cli-0.15.0-linux-arm64.tar.gz"
-      sha256 "867bb7a3e12ee74da81333794b7939acaac56cf7c6ef017357126e17cc503fdd"
+      url "https://github.com/multica-ai/multica/releases/download/v0.16.0/multica-cli-0.16.0-linux-arm64.tar.gz"
+      sha256 "536afd2a9bde258447f68bbdf330ea46f6816ed34df3dbd1b881bcfac16e1dbe"
     end
     on_intel do
-      url "https://github.com/multica-ai/multica/releases/download/v0.15.0/multica-cli-0.15.0-linux-amd64.tar.gz"
-      sha256 "76bc8c7d12d272103516e3a9baae6cda901d1b6807f2066f86c2c5c0b7c73519"
+      url "https://github.com/multica-ai/multica/releases/download/v0.16.0/multica-cli-0.16.0-linux-amd64.tar.gz"
+      sha256 "5a9495b6559417721bfab7cb977c9f1c56324c9849a3c12cba46f0e004aab493"
     end
   end
 

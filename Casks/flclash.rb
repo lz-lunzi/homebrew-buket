@@ -1,5 +1,5 @@
 cask "flclash" do
-  version "0.9.5"
+  version "0.9.6"
 
   on_arm do
     sha256 "0a350209c2a1ef8d181a3d0dd563ae8f86aece161f5a4e8554683caf5020bd82"
