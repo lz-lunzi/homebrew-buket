@@ -10,3 +10,5 @@
 - Rancher、Fleet、cert-manager 是 Helm 安装的平台组件。Fleet 不管理 Rancher 和它自己。
 
 密钥不写进这些文件。已有 Secret 继续留在集群里，例如 postgres、redis、magpie、workbench 的密钥。redis 的 `redis-config` 含密码，不放进本目录。
+
+Fleet 拉取这个仓库走 GitHub 加速地址 `https://ghfast.top/https://github.com/lz-lunzi/homebrew-buket.git`，因为直连 `https://github.com` 会间歇超时。仓库内容仍以 GitHub 的 `main` 为准。
