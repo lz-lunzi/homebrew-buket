@@ -1,0 +1,144 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  labels:
+    kubernetes.io/metadata.name: 9router
+  name: 9router
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: 9router
+  name: 9router
+  namespace: 9router
+spec:
+  progressDeadlineSeconds: 600
+  replicas: 1
+  revisionHistoryLimit: 10
+  selector:
+    matchLabels:
+      app: 9router
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      labels:
+        app: 9router
+    spec:
+      containers:
+      - env:
+        - name: JWT_SECRET
+          valueFrom:
+            secretKeyRef:
+              key: JWT_SECRET
+              name: 9router-secrets
+        - name: API_KEY_SECRET
+          valueFrom:
+            secretKeyRef:
+              key: API_KEY_SECRET
+              name: 9router-secrets
+        - name: INITIAL_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              key: INITIAL_PASSWORD
+              name: 9router-secrets
+        - name: DATA_DIR
+          value: /app/data
+        - name: PORT
+          value: "20133"
+        - name: HOSTNAME
+          value: 0.0.0.0
+        - name: NODE_ENV
+          value: production
+        - name: MACHINE_ID_SALT
+          value: endpoint-proxy-salt
+        - name: ENABLE_REQUEST_LOGS
+          value: "true"
+        - name: OBSERVABILITY_ENABLED
+          value: "true"
+        - name: AUTH_COOKIE_SECURE
+          value: "false"
+        - name: BASE_URL
+          value: http://100.100.36.90:20133
+        - name: CLOUD_URL
+          value: https://9router.com
+        - name: NEXT_PUBLIC_BASE_URL
+          value: http://100.100.36.90:20133
+        - name: NEXT_PUBLIC_CLOUD_URL
+          value: https://9router.com
+        - name: HEADROOM_URL
+          value: http://headroom:8787
+        - name: HTTP_PROXY
+          value: ""
+        - name: http_proxy
+          value: ""
+        - name: HTTPS_PROXY
+          value: ""
+        - name: https_proxy
+          value: ""
+        - name: NO_PROXY
+          value: localhost,127.0.0.1,host.docker.internal,headroom,headroom_headroom
+        - name: no_proxy
+          value: localhost,127.0.0.1,host.docker.internal,headroom,headroom_headroom
+        image: ghcr.nju.edu.cn/decolua/9router:latest
+        imagePullPolicy: IfNotPresent
+        livenessProbe:
+          httpGet:
+            path: /api/health
+            port: 20133
+          failureThreshold: 5
+          periodSeconds: 10
+          successThreshold: 1
+          timeoutSeconds: 5
+        name: 9router
+        ports:
+        - containerPort: 20133
+          hostPort: 20133
+          name: http
+          protocol: TCP
+        readinessProbe:
+          httpGet:
+            path: /api/health
+            port: 20133
+          failureThreshold: 5
+          periodSeconds: 10
+          successThreshold: 1
+          timeoutSeconds: 5
+        resources: {}
+        terminationMessagePath: /dev/termination-log
+        terminationMessagePolicy: File
+        volumeMounts:
+        - mountPath: /app/data
+          name: data
+      dnsPolicy: ClusterFirstWithHostNet
+      hostNetwork: true
+      nodeSelector:
+        kubernetes.io/hostname: ubuntu-home
+      restartPolicy: Always
+      schedulerName: default-scheduler
+      securityContext: {}
+      terminationGracePeriodSeconds: 20
+      volumes:
+      - hostPath:
+          path: /docker-data/9router/data
+          type: Directory
+        name: data
+---
+apiVersion: v1
+kind: Service
+metadata:
+  labels:
+    app: 9router
+  name: 9router
+  namespace: 9router
+spec:
+  ports:
+  - name: http
+    port: 20133
+    protocol: TCP
+    targetPort: 20133
+  selector:
+    app: 9router
+  sessionAffinity: None
+  type: ClusterIP
