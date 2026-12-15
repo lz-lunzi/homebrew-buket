@@ -220,6 +220,7 @@ def check_content(path, line, source, lineno=None):
     if m:
         key, val = m.group(1), m.group(2)
         if not KEY_DENY_SUFFIX.search(key) and not KEY_DENY_PREFIX.match(key) \
+                and key.lower() != "secretname" \
                 and suspicious_value(val):
             hit('secret-env-value', '敏感 KEY 被赋了非空值', FIX_OVERRIDE, m)
 

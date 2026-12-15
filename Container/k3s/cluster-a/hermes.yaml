@@ -1,0 +1,136 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  annotations:
+    cattle.io/status: '{"Conditions":[{"Type":"ResourceQuotaInit","Status":"True","Message":"","LastUpdateTime":"2026-12-13T17:21:12Z"},{"Type":"InitialRolesPopulated","Status":"True","Message":"","LastUpdateTime":"2026-12-13T17:21:12Z"}]}'
+    lifecycle.cattle.io/create.namespace-auth: 'true'
+  labels:
+    kubernetes.io/metadata.name: hermes
+  name: hermes
+spec:
+  finalizers:
+  - kubernetes
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    field.cattle.io/publicEndpoints: '[{"nodeName":":ubuntu-home","addresses":["100.100.36.90"],"port":8642,"protocol":"TCP","podName":"hermes:hermes-7bbfb88cbf-xmrml","allNodes":false},{"nodeName":":ubuntu-home","addresses":["100.100.36.90"],"port":9119,"protocol":"TCP","podName":"hermes:hermes-7bbfb88cbf-xmrml","allNodes":false}]'
+  labels:
+    app: hermes
+  name: hermes
+  namespace: hermes
+spec:
+  progressDeadlineSeconds: 600
+  replicas: 1
+  revisionHistoryLimit: 10
+  selector:
+    matchLabels:
+      app: hermes
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      labels:
+        app: hermes
+    spec:
+      containers:
+      - args:
+        - gateway
+        - run
+        env:
+        - name: API_SERVER_HOST
+          value: 0.0.0.0
+        - name: HERMES_DASHBOARD
+          value: '1'
+        - name: HERMES_DASHBOARD_BASIC_AUTH_USERNAME
+          value: admin
+        - name: HERMES_DASHBOARD_BASIC_AUTH_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              key: HERMES_DASHBOARD_BASIC_AUTH_PASSWORD
+              name: hermes-secrets
+        - name: HERMES_DASHBOARD_BASIC_AUTH_SECRET
+          valueFrom:
+            secretKeyRef:
+              key: HERMES_DASHBOARD_BASIC_AUTH_SECRET
+              name: hermes-secrets
+        - name: HERMES_DASHBOARD_HOST
+          value: 0.0.0.0
+        - name: HERMES_DASHBOARD_PORT
+          value: '9119'
+        - name: HERMES_GID
+          value: '10000'
+        - name: HERMES_UID
+          value: '10000'
+        - name: HTTP_PROXY
+        - name: HTTPS_PROXY
+        - name: http_proxy
+        - name: https_proxy
+        - name: NO_PROXY
+          value: "*"
+        - name: no_proxy
+          value: "*"
+        - name: MEMORY_TENCENTDB_GATEWAY_HOST
+          value: tencentdb-agent-memory_memory-core
+        - name: MEMORY_TENCENTDB_GATEWAY_PORT
+          value: '8420'
+        image: nousresearch/hermes-agent:v1.0.0
+        imagePullPolicy: IfNotPresent
+        livenessProbe:
+          exec:
+            command:
+            - curl
+            - "-fsS"
+            - "-m"
+            - '5'
+            - http://127.0.0.1:8642/health
+          failureThreshold: 3
+          periodSeconds: 30
+          successThreshold: 1
+          timeoutSeconds: 10
+        name: hermes
+        ports:
+        - containerPort: 8642
+          hostPort: 8642
+          name: api
+          protocol: TCP
+        - containerPort: 9119
+          hostPort: 9119
+          name: dashboard
+          protocol: TCP
+        resources: {}
+        startupProbe:
+          exec:
+            command:
+            - curl
+            - "-fsS"
+            - "-m"
+            - '5'
+            - http://127.0.0.1:8642/health
+          failureThreshold: 36
+          periodSeconds: 5
+          successThreshold: 1
+          timeoutSeconds: 1
+        terminationMessagePath: "/dev/termination-log"
+        terminationMessagePolicy: File
+        volumeMounts:
+        - mountPath: "/opt/data"
+          name: data
+      dnsPolicy: ClusterFirstWithHostNet
+      hostAliases:
+      - hostnames:
+        - host.docker.internal
+        ip: 100.100.36.90
+      hostNetwork: true
+      nodeSelector:
+        kubernetes.io/hostname: ubuntu-home
+      restartPolicy: Always
+      schedulerName: default-scheduler
+      securityContext: {}
+      terminationGracePeriodSeconds: 30
+      volumes:
+      - hostPath:
+          path: "/docker-data/hermes/data"
+          type: Directory
+        name: data

@@ -1,0 +1,191 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  annotations:
+    cattle.io/status: '{"Conditions":[{"Type":"ResourceQuotaInit","Status":"True","Message":"","LastUpdateTime":"2026-12-13T17:21:13Z"},{"Type":"InitialRolesPopulated","Status":"True","Message":"","LastUpdateTime":"2026-12-13T17:21:13Z"}]}'
+    lifecycle.cattle.io/create.namespace-auth: 'true'
+  labels:
+    kubernetes.io/metadata.name: omniroute
+  name: omniroute
+spec:
+  finalizers:
+  - kubernetes
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: omniroute-redis
+  name: omniroute-redis
+  namespace: omniroute
+spec:
+  progressDeadlineSeconds: 600
+  replicas: 1
+  revisionHistoryLimit: 10
+  selector:
+    matchLabels:
+      app: omniroute-redis
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      labels:
+        app: omniroute-redis
+    spec:
+      containers:
+      - args:
+        - redis-server
+        - "--save"
+        - '60'
+        - '1'
+        - "--loglevel"
+        - warning
+        image: redis:7-alpine
+        imagePullPolicy: IfNotPresent
+        livenessProbe:
+          exec:
+            command:
+            - redis-cli
+            - ping
+          failureThreshold: 3
+          periodSeconds: 10
+          successThreshold: 1
+          timeoutSeconds: 5
+        name: redis
+        resources: {}
+        terminationMessagePath: "/dev/termination-log"
+        terminationMessagePolicy: File
+        volumeMounts:
+        - mountPath: "/data"
+          name: redis
+      dnsPolicy: ClusterFirstWithHostNet
+      hostNetwork: true
+      nodeSelector:
+        kubernetes.io/hostname: ubuntu-home
+      restartPolicy: Always
+      schedulerName: default-scheduler
+      securityContext: {}
+      terminationGracePeriodSeconds: 30
+      volumes:
+      - hostPath:
+          path: "/docker-data/omniroute/redis"
+          type: Directory
+        name: redis
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    field.cattle.io/publicEndpoints: '[{"nodeName":":ubuntu-home","addresses":["100.100.36.90"],"port":20128,"protocol":"TCP","podName":"omniroute:omniroute-7d64f47b49-mcbmd","allNodes":false},{"nodeName":":ubuntu-home","addresses":["100.100.36.90"],"port":20129,"protocol":"TCP","podName":"omniroute:omniroute-7d64f47b49-mcbmd","allNodes":false},{"nodeName":":ubuntu-home","addresses":["100.100.36.90"],"port":20130,"protocol":"TCP","podName":"omniroute:omniroute-7d64f47b49-mcbmd","allNodes":false}]'
+  labels:
+    app: omniroute
+  name: omniroute
+  namespace: omniroute
+spec:
+  progressDeadlineSeconds: 600
+  replicas: 1
+  revisionHistoryLimit: 10
+  selector:
+    matchLabels:
+      app: omniroute
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      labels:
+        app: omniroute
+    spec:
+      containers:
+      - env:
+        - name: MASTER_KEY
+          valueFrom:
+            secretKeyRef:
+              key: MASTER_KEY
+              name: omniroute-secrets
+        - name: OMNIROUTE_MEMORY_MB
+          value: '2048'
+        - name: DASHBOARD_PORT
+          value: '20128'
+        - name: ENABLE_CACHE
+          value: 'true'
+        - name: CACHE_TTL
+          value: '3600'
+        - name: API_HOST
+          value: 0.0.0.0
+        - name: REQUIRE_API_KEY
+          value: 'true'
+        - name: DATA_DIR
+          value: "/app/data"
+        - name: NODE_OPTIONS
+          value: "--import /app/data/zylo-compat.mjs"
+        - name: MAX_CONCURRENT_REQUESTS
+          value: '100'
+        - name: REDIS_URL
+          value: redis://127.0.0.1:6379
+        - name: DB_BACKUP_MAX_FILES
+          value: '7'
+        - name: API_PORT
+          value: '20129'
+        - name: PORT
+          value: '20128'
+        - name: LOG_LEVEL
+          value: info
+        image: diegosouzapw/omniroute:3.8.55@sha256:ab8c54293d086ebf2398de6c254e1722d9a0b846aed226723f3ca1cbdd4b16fb
+        imagePullPolicy: IfNotPresent
+        livenessProbe:
+          exec:
+            command:
+            - node
+            - healthcheck.mjs
+          failureThreshold: 5
+          periodSeconds: 30
+          successThreshold: 1
+          timeoutSeconds: 30
+        name: omniroute
+        ports:
+        - containerPort: 20128
+          hostPort: 20128
+          name: dashboard
+          protocol: TCP
+        - containerPort: 20129
+          hostPort: 20129
+          name: api
+          protocol: TCP
+        - containerPort: 20130
+          hostPort: 20130
+          name: extra
+          protocol: TCP
+        resources: {}
+        startupProbe:
+          exec:
+            command:
+            - node
+            - healthcheck.mjs
+          failureThreshold: 36
+          periodSeconds: 5
+          successThreshold: 1
+          timeoutSeconds: 1
+        terminationMessagePath: "/dev/termination-log"
+        terminationMessagePolicy: File
+        volumeMounts:
+        - mountPath: "/app/data"
+          name: data
+        - mountPath: "/app/logs"
+          name: logs
+      dnsPolicy: ClusterFirstWithHostNet
+      hostNetwork: true
+      nodeSelector:
+        kubernetes.io/hostname: ubuntu-home
+      restartPolicy: Always
+      schedulerName: default-scheduler
+      securityContext: {}
+      terminationGracePeriodSeconds: 30
+      volumes:
+      - hostPath:
+          path: "/docker-data/omniroute/data"
+          type: Directory
+        name: data
+      - hostPath:
+          path: "/docker-data/omniroute/logs"
+          type: Directory
+        name: logs

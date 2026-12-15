@@ -1,0 +1,94 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    field.cattle.io/publicEndpoints: '[{"nodeName":":ubuntu-home","addresses":["100.100.36.90"],"port":8080,"protocol":"TCP","podName":"default:llama-embed-5d6d6b969b-qpr59","allNodes":false}]'
+  labels:
+    app: llama-embed
+  name: llama-embed
+  namespace: default
+spec:
+  progressDeadlineSeconds: 600
+  replicas: 1
+  revisionHistoryLimit: 10
+  selector:
+    matchLabels:
+      app: llama-embed
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      labels:
+        app: llama-embed
+    spec:
+      containers:
+      - args:
+        - "-m"
+        - "/models/Qwen3-Embedding-0.6B-Q8_0.gguf"
+        - "--host"
+        - 0.0.0.0
+        - "--port"
+        - '8080'
+        - "-ngl"
+        - '99'
+        - "-c"
+        - '16384'
+        - "--jinja"
+        - "--embeddings"
+        command:
+        - "/app/llama-server"
+        image: ghcr.io/ggml-org/llama.cpp:server-cuda12
+        imagePullPolicy: IfNotPresent
+        livenessProbe:
+          failureThreshold: 3
+          httpGet:
+            path: "/health"
+            port: 8080
+            scheme: HTTP
+          initialDelaySeconds: 30
+          periodSeconds: 30
+          successThreshold: 1
+          timeoutSeconds: 1
+        name: llama-server
+        ports:
+        - containerPort: 8080
+          hostPort: 8080
+          protocol: TCP
+        readinessProbe:
+          failureThreshold: 3
+          httpGet:
+            path: "/health"
+            port: 8080
+            scheme: HTTP
+          initialDelaySeconds: 10
+          periodSeconds: 10
+          successThreshold: 1
+          timeoutSeconds: 1
+        resources:
+          limits:
+            nvidia.com/gpu: '1'
+          requests:
+            nvidia.com/gpu: '1'
+        terminationMessagePath: "/dev/termination-log"
+        terminationMessagePolicy: File
+        volumeMounts:
+        - mountPath: "/models"
+          name: models
+          readOnly: true
+      dnsPolicy: ClusterFirst
+      nodeName: ubuntu-home
+      nodeSelector:
+        kubernetes.io/hostname: ubuntu-home
+      restartPolicy: Always
+      runtimeClassName: nvidia
+      schedulerName: default-scheduler
+      securityContext: {}
+      terminationGracePeriodSeconds: 30
+      tolerations:
+      - key: CriticalAddonsOnly
+        operator: Exists
+      volumes:
+      - hostPath:
+          path: "/mnt/docker-ext4/docker-data/llama/embed-models"
+          type: Directory
+        name: models

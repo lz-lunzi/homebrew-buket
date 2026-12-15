@@ -1,0 +1,186 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  annotations:
+    cattle.io/status: '{"Conditions":[{"Type":"ResourceQuotaInit","Status":"True","Message":"","LastUpdateTime":"2026-12-13T17:21:13Z"},{"Type":"InitialRolesPopulated","Status":"True","Message":"","LastUpdateTime":"2026-12-13T17:21:13Z"}]}'
+    lifecycle.cattle.io/create.namespace-auth: 'true'
+  labels:
+    kubernetes.io/metadata.name: openviking
+  name: openviking
+spec:
+  finalizers:
+  - kubernetes
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    field.cattle.io/publicEndpoints: '[{"nodeName":":ubuntu-home","addresses":["100.100.36.90"],"port":1933,"protocol":"TCP","podName":"openviking:openviking-59d9dcc799-zpjm4","allNodes":false},{"nodeName":":ubuntu-home","addresses":["100.100.36.90"],"port":18791,"protocol":"TCP","podName":"openviking:openviking-59d9dcc799-zpjm4","allNodes":false}]'
+  labels:
+    app: openviking
+  name: openviking
+  namespace: openviking
+spec:
+  progressDeadlineSeconds: 600
+  replicas: 1
+  revisionHistoryLimit: 10
+  selector:
+    matchLabels:
+      app: openviking
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      annotations:
+        kubectl.kubernetes.io/restartedAt: '2026-12-14T00:12:15+08:00'
+      labels:
+        app: openviking
+    spec:
+      containers:
+      - command:
+        - sh
+        - "-ec"
+        - |
+          ensure_pip() {
+            /app/.venv/bin/python -m ensurepip >/dev/null 2>&1 || true
+          }
+          install_offline() {
+            /app/.venv/bin/python -m pip install --no-cache-dir --no-index --find-links /wheels 'psycopg==3.3.10' 'psycopg-binary==3.3.10' >/dev/null 2>&1
+          }
+          install_online() {
+            /app/.venv/bin/python -m pip install --no-cache-dir -i https://pypi.tuna.tsinghua.edu.cn/simple 'psycopg==3.3.10' 'psycopg-binary==3.3.10'
+          }
+          ensure_pip
+          install_offline || true
+          if ! /app/.venv/bin/python -c 'import psycopg' >/dev/null 2>&1; then
+            echo '[entrypoint-wrapper] offline install failed, trying tuna mirror'
+            install_online
+          fi
+          exec openviking-entrypoint openviking-server --host 0.0.0.0 --port 1933 --with-bot --bot-port 18791
+        env:
+        - name: OV_POSTGRES_DSN
+          valueFrom:
+            secretKeyRef:
+              name: openviking-postgres
+              key: OV_POSTGRES_DSN
+        - name: OPENVIKING_GATEWAY_ENABLED
+          value: 'true'
+        - name: OPENVIKING_PUBLIC_BASE_URL
+          value: https://openviking.r9zbjcb.dpdns.org
+        - name: HOME
+          value: "/app"
+        - name: OPENVIKING_TREE_SITTER_CACHE_DIR
+          value: "/app/.cache/tree-sitter-language-pack"
+        - name: OPENVIKING_CONFIG_FILE
+          value: "/app/.openviking/ov.conf"
+        - name: OPENVIKING_CLI_CONFIG_FILE
+          value: "/app/.openviking/ovcli.conf"
+        - name: https_proxy
+          value: http://100.86.160.17:7891
+        - name: http_proxy
+          value: http://100.86.160.17:7891
+        - name: no_proxy
+          value: localhost,127.0.0.1,100.100.36.90,10.0.0.0/8,172.16.0.0/12,.svc,.cluster.local
+        image: ghcr.nju.edu.cn/volcengine/openviking:v0.5.8
+        imagePullPolicy: IfNotPresent
+        livenessProbe:
+          exec:
+            command:
+            - openviking-entrypoint
+            - "--healthcheck"
+          failureThreshold: 8
+          initialDelaySeconds: 60
+          periodSeconds: 30
+          successThreshold: 1
+          timeoutSeconds: 10
+        name: openviking
+        ports:
+        - containerPort: 1933
+          hostPort: 1933
+          name: web
+          protocol: TCP
+        - containerPort: 18791
+          hostPort: 18791
+          name: bot
+          protocol: TCP
+        readinessProbe:
+          exec:
+            command:
+            - openviking-entrypoint
+            - "--healthcheck"
+          failureThreshold: 8
+          initialDelaySeconds: 20
+          periodSeconds: 30
+          successThreshold: 1
+          timeoutSeconds: 10
+        resources: {}
+        terminationMessagePath: "/dev/termination-log"
+        terminationMessagePolicy: File
+        volumeMounts:
+        - mountPath: "/wheels"
+          name: wheels
+          readOnly: true
+        - mountPath: "/app/.openviking"
+          name: data
+        - mountPath: "/app/.openviking/data/_system/queue"
+          name: queue
+        - mountPath: "/app/.openviking/data/_system/usage_audit"
+          name: usage
+        - mountPath: "/app/.venv/lib/python3.13/site-packages/openviking/models/embedder/litellm_embedders.py"
+          name: patch
+          readOnly: true
+      dnsPolicy: ClusterFirstWithHostNet
+      hostAliases:
+      - hostnames:
+        - host.docker.internal
+        ip: 100.100.36.90
+      hostNetwork: true
+      nodeSelector:
+        kubernetes.io/hostname: ubuntu-home
+      restartPolicy: Always
+      schedulerName: default-scheduler
+      securityContext: {}
+      terminationGracePeriodSeconds: 30
+      volumes:
+      - hostPath:
+          path: "/docker-data/openviking/wheels"
+          type: Directory
+        name: wheels
+      - hostPath:
+          path: "/docker-data/openviking"
+          type: Directory
+        name: data
+      - hostPath:
+          path: "/docker-data/openviking/queue"
+          type: Directory
+        name: queue
+      - hostPath:
+          path: "/docker-data/openviking/usage_audit"
+          type: Directory
+        name: usage
+      - hostPath:
+          path: "/docker-data/openviking/patches/litellm_embedders.py"
+          type: File
+        name: patch
+---
+apiVersion: v1
+kind: Service
+metadata:
+  labels:
+    app: openviking
+  name: openviking
+  namespace: openviking
+spec:
+  ports:
+  - name: web
+    port: 1933
+    protocol: TCP
+    targetPort: 1933
+  - name: bot
+    port: 18791
+    protocol: TCP
+    targetPort: 18791
+  selector:
+    app: openviking
+  sessionAffinity: None
+  type: ClusterIP

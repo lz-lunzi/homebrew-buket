@@ -1,0 +1,199 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  annotations:
+    cattle.io/status: '{"Conditions":[{"Type":"ResourceQuotaInit","Status":"True","Message":"","LastUpdateTime":"2026-12-14T08:54:54Z"},{"Type":"InitialRolesPopulated","Status":"True","Message":"","LastUpdateTime":"2026-12-14T08:54:55Z"}]}'
+    lifecycle.cattle.io/create.namespace-auth: 'true'
+  labels:
+    kubernetes.io/metadata.name: workbench
+  name: workbench
+spec:
+  finalizers:
+  - kubernetes
+---
+apiVersion: v1
+data:
+  EVOLVE_CYCLE_SLEEP: '120'
+  EVOLVE_IDLE_SLEEP: '14400'
+  EVOLVE_LLM_ATTEMPTS: '2'
+  S3_BUCKET: work-sym-lake
+  TZ: Asia/Shanghai
+  WORK_SYM_GIT_PUSH: '1'
+  WORK_SYM_ROOT: "/work"
+kind: ConfigMap
+metadata:
+  name: workbench-config
+  namespace: workbench
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  finalizers:
+  - kubernetes.io/pvc-protection
+  name: workbench-work
+  namespace: workbench
+spec:
+  accessModes:
+  - ReadWriteOnce
+  resources:
+    requests:
+      storage: 20Gi
+  storageClassName: local-path
+  volumeMode: Filesystem
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    field.cattle.io/publicEndpoints: '[{"port":30066,"protocol":"TCP","serviceName":"workbench:workbench-ui","allNodes":true}]'
+  labels:
+    app: workbench
+  name: workbench
+  namespace: workbench
+spec:
+  progressDeadlineSeconds: 600
+  replicas: 1
+  revisionHistoryLimit: 10
+  selector:
+    matchLabels:
+      app: workbench
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      annotations:
+        kubectl.kubernetes.io/restartedAt: '2026-12-15T12:21:39+08:00'
+      labels:
+        app: workbench
+    spec:
+      containers:
+      - command:
+        - python
+        - src/main.py
+        - "--runtime"
+        env:
+        - name: HOME
+          value: "/work/.home"
+        envFrom:
+        - configMapRef:
+            name: workbench-config
+        - secretRef:
+            name: workbench-secrets
+        image: ghcr.io/lz-lunzi/workbench:dev
+        imagePullPolicy: IfNotPresent
+        livenessProbe:
+          failureThreshold: 3
+          httpGet:
+            path: "/api/snapshot"
+            port: 8766
+            scheme: HTTP
+          initialDelaySeconds: 90
+          periodSeconds: 30
+          successThreshold: 1
+          timeoutSeconds: 1
+        name: workbench
+        ports:
+        - containerPort: 8766
+          name: http
+          protocol: TCP
+        readinessProbe:
+          failureThreshold: 3
+          httpGet:
+            path: "/api/snapshot"
+            port: 8766
+            scheme: HTTP
+          initialDelaySeconds: 15
+          periodSeconds: 10
+          successThreshold: 1
+          timeoutSeconds: 1
+        resources:
+          limits:
+            cpu: '2'
+            memory: 3Gi
+          requests:
+            cpu: 200m
+            memory: 1Gi
+        terminationMessagePath: "/dev/termination-log"
+        terminationMessagePolicy: File
+        volumeMounts:
+        - mountPath: "/work"
+          name: work
+        - mountPath: "/gitcred"
+          name: gitcred
+          readOnly: true
+        workingDir: "/work"
+      dnsPolicy: ClusterFirst
+      initContainers:
+      - args:
+        - |
+          set -eu
+          mkdir -p /work/.home
+          printf 'https://%s%s%s\n' 'x-access-token:' "$GIT_PAT" '@github.com' > /gitcred/git_cred
+          chmod 600 /gitcred/git_cred
+          cat > /work/.home/.gitconfig <<'EOF'
+          [user]
+              name = workbench
+              email = workbench@local
+          [credential]
+              helper = store --file=/gitcred/git_cred
+          [safe]
+              directory = /work
+          EOF
+          cd /work
+          # 开发版：本地源码即真相源，启动不 fetch（避免把本地未提交改动覆盖）。
+          git update-index --assume-unchanged src/plugins.yml 2>/dev/null || true
+        command:
+        - "/bin/sh"
+        - "-c"
+        env:
+        - name: HOME
+          value: "/work/.home"
+        envFrom:
+        - secretRef:
+            name: workbench-secrets
+        image: ghcr.io/lz-lunzi/workbench:dev
+        imagePullPolicy: IfNotPresent
+        name: git-sync
+        resources: {}
+        terminationMessagePath: "/dev/termination-log"
+        terminationMessagePolicy: File
+        volumeMounts:
+        - mountPath: "/work"
+          name: work
+        - mountPath: "/gitcred"
+          name: gitcred
+        workingDir: "/work"
+      restartPolicy: Always
+      schedulerName: default-scheduler
+      securityContext:
+        fsGroup: 10001
+        runAsGroup: 10001
+        runAsUser: 10001
+      terminationGracePeriodSeconds: 30
+      volumes:
+      - hostPath:
+          path: "/opt/workbench-dev"
+          type: Directory
+        name: work
+      - emptyDir: {}
+        name: gitcred
+---
+apiVersion: v1
+kind: Service
+metadata:
+  annotations:
+    field.cattle.io/publicEndpoints: '[{"port":30066,"protocol":"TCP","serviceName":"workbench:workbench-ui","allNodes":true}]'
+  name: workbench-ui
+  namespace: workbench
+spec:
+  externalTrafficPolicy: Cluster
+  ports:
+  - name: http
+    nodePort: 30066
+    port: 8766
+    protocol: TCP
+    targetPort: 8766
+  selector:
+    app: workbench
+  sessionAffinity: None
+  type: NodePort

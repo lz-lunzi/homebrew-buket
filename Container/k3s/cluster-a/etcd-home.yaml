@@ -1,0 +1,94 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  annotations:
+    cattle.io/status: '{"Conditions":[{"Type":"ResourceQuotaInit","Status":"True","Message":"","LastUpdateTime":"2026-12-13T17:21:12Z"},{"Type":"InitialRolesPopulated","Status":"True","Message":"","LastUpdateTime":"2026-12-13T17:21:12Z"}]}'
+    lifecycle.cattle.io/create.namespace-auth: 'true'
+  labels:
+    kubernetes.io/metadata.name: etcd-home
+  name: etcd-home
+spec:
+  finalizers:
+  - kubernetes
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: etcd-home
+  name: etcd-home
+  namespace: etcd-home
+spec:
+  progressDeadlineSeconds: 600
+  replicas: 1
+  revisionHistoryLimit: 10
+  selector:
+    matchLabels:
+      app: etcd-home
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      labels:
+        app: etcd-home
+    spec:
+      containers:
+      - args:
+        - etcd
+        - "--name"
+        - etcd-home
+        - "--listen-client-urls"
+        - http://127.0.0.1:12379,http://100.100.36.90:12379
+        - "--advertise-client-urls"
+        - http://100.100.36.90:12379
+        - "--listen-peer-urls"
+        - http://100.100.36.90:12380
+        - "--initial-advertise-peer-urls"
+        - http://100.100.36.90:12380
+        - "--data-dir"
+        - "/etcd-data"
+        - "--initial-cluster"
+        - etcd-ubuntu=http://100.82.246.114:2380,etcd-home=http://100.100.36.90:12380,etcd-mac=http://100.123.159.113:2380
+        - "--initial-cluster-token"
+        - pg-etcd
+        - "--initial-cluster-state"
+        - new
+        - "--auto-compaction-mode"
+        - periodic
+        - "--auto-compaction-retention"
+        - 1h
+        - "--quota-backend-bytes"
+        - '1073741824'
+        image: quay.nju.edu.cn/coreos/etcd:v3.5.21@sha256:a3ccd299377af4b9968d8cbaaf9722fe354297f11908f74a846075e1e5f4ee89
+        imagePullPolicy: IfNotPresent
+        livenessProbe:
+          exec:
+            command:
+            - etcdctl
+            - "--endpoints=http://127.0.0.1:12379"
+            - endpoint
+            - health
+          failureThreshold: 5
+          periodSeconds: 30
+          successThreshold: 1
+          timeoutSeconds: 5
+        name: etcd
+        resources: {}
+        terminationMessagePath: "/dev/termination-log"
+        terminationMessagePolicy: File
+        volumeMounts:
+        - mountPath: "/etcd-data"
+          name: data
+      dnsPolicy: ClusterFirstWithHostNet
+      hostNetwork: true
+      nodeSelector:
+        kubernetes.io/hostname: ubuntu-home
+      restartPolicy: Always
+      schedulerName: default-scheduler
+      securityContext: {}
+      terminationGracePeriodSeconds: 30
+      volumes:
+      - hostPath:
+          path: "/var/lib/etcd"
+          type: Directory
+        name: data

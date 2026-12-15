@@ -1,0 +1,91 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  annotations:
+    cattle.io/status: '{"Conditions":[{"Type":"ResourceQuotaInit","Status":"True","Message":"","LastUpdateTime":"2026-12-13T17:21:12Z"},{"Type":"InitialRolesPopulated","Status":"True","Message":"","LastUpdateTime":"2026-12-13T17:21:12Z"}]}'
+    lifecycle.cattle.io/create.namespace-auth: 'true'
+  labels:
+    kubernetes.io/metadata.name: freellmapi
+  name: freellmapi
+spec:
+  finalizers:
+  - kubernetes
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    field.cattle.io/publicEndpoints: '[{"nodeName":":ubuntu-home","addresses":["100.100.36.90"],"port":3001,"protocol":"TCP","podName":"freellmapi:freellmapi-78987854f-vrmsg","allNodes":false}]'
+  labels:
+    app: freellmapi
+  name: freellmapi
+  namespace: freellmapi
+spec:
+  progressDeadlineSeconds: 600
+  replicas: 1
+  revisionHistoryLimit: 10
+  selector:
+    matchLabels:
+      app: freellmapi
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      labels:
+        app: freellmapi
+    spec:
+      containers:
+      - env:
+        - name: AUTO_BACKUP_DUMP_RETENTION
+          value: '10'
+        - name: ENCRYPTION_KEY
+          valueFrom:
+            secretKeyRef:
+              key: ENCRYPTION_KEY
+              name: freellmapi-secrets
+        - name: FREEAPI_DB_BACKUP_INTERVAL_MS
+          value: '300000'
+        - name: FREEAPI_DB_BACKUP_PATH
+          value: "/app/server/data/freellmapi.db.backup"
+        - name: NODE_ENV
+          value: production
+        - name: PORT
+          value: '3001'
+        image: ghcr.nju.edu.cn/tashfeenahmed/freellmapi:v0.16.70
+        imagePullPolicy: IfNotPresent
+        livenessProbe:
+          exec:
+            command:
+            - node
+            - "-e"
+            - fetch('http://127.0.0.1:3001/api/ping').then((res) => { if (!res.ok)
+              process.exit(1); }).catch(() => process.exit(1));
+          failureThreshold: 3
+          periodSeconds: 30
+          successThreshold: 1
+          timeoutSeconds: 5
+        name: freellmapi
+        ports:
+        - containerPort: 3001
+          hostPort: 3001
+          name: http
+          protocol: TCP
+        resources: {}
+        terminationMessagePath: "/dev/termination-log"
+        terminationMessagePolicy: File
+        volumeMounts:
+        - mountPath: "/app/server/data"
+          name: data
+      dnsPolicy: ClusterFirstWithHostNet
+      hostNetwork: true
+      nodeSelector:
+        kubernetes.io/hostname: ubuntu-home
+      restartPolicy: Always
+      schedulerName: default-scheduler
+      securityContext: {}
+      terminationGracePeriodSeconds: 30
+      volumes:
+      - hostPath:
+          path: "/docker-data/freellmapi/data"
+          type: Directory
+        name: data

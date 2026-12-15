@@ -1,0 +1,193 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  annotations:
+    cattle.io/status: '{"Conditions":[{"Type":"ResourceQuotaInit","Status":"True","Message":"","LastUpdateTime":"2026-12-13T17:21:13Z"},{"Type":"InitialRolesPopulated","Status":"True","Message":"","LastUpdateTime":"2026-12-13T17:21:13Z"}]}'
+    lifecycle.cattle.io/create.namespace-auth: 'true'
+  labels:
+    kubernetes.io/metadata.name: magpie
+  name: magpie
+spec:
+  finalizers:
+  - kubernetes
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    field.cattle.io/publicEndpoints: '[{"nodeName":":ubuntu-home","addresses":["100.100.36.90"],"port":3430,"protocol":"TCP","podName":"magpie:magpie-5569b6dfcd-rsw56","allNodes":false},{"nodeName":":ubuntu-home","addresses":["100.100.36.90"],"port":3425,"protocol":"TCP","podName":"magpie:magpie-5569b6dfcd-rsw56","allNodes":false},{"nodeName":":ubuntu-home","addresses":["100.100.36.90"],"port":3489,"protocol":"TCP","podName":"magpie:magpie-5569b6dfcd-rsw56","allNodes":false},{"nodeName":":ubuntu-home","addresses":["100.100.36.90"],"port":4080,"protocol":"TCP","podName":"magpie:magpie-5569b6dfcd-rsw56","allNodes":false}]'
+  labels:
+    app: magpie
+  name: magpie
+  namespace: magpie
+spec:
+  progressDeadlineSeconds: 600
+  replicas: 1
+  revisionHistoryLimit: 10
+  selector:
+    matchLabels:
+      app: magpie
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      labels:
+        app: magpie
+    spec:
+      containers:
+      - command:
+        - "/magpie"
+        - web
+        - "--addr"
+        - 0.0.0.0:3430
+        - "--no-open"
+        env:
+        - name: ORCATERM_CAPTURE_HOST
+          value: 0.0.0.0
+        - name: TZ
+          value: Asia/Shanghai
+        - name: ORCATERM_CAPTURE_PORT
+          value: '4080'
+        - name: ORCATERM_CAPTURE_BASE
+          value: https://magpie.r9zbjcb.dpdns.org/orcaterm-auth
+        - name: MARVIS_HOST_API
+          value: http://172.18.0.1:10123
+        - name: MAGPIE_ADDR
+          value: 0.0.0.0:3425
+        - name: MAGPIE_PUBLIC_URL
+          value: https://magpie.r9zbjcb.dpdns.org
+        - name: MAGPIE_WEB_KEY
+          valueFrom:
+            secretKeyRef:
+              key: MAGPIE_WEB_KEY
+              name: magpie-secrets
+        - name: PATH
+          value: "/config/home/.local/bin:/config/google-cloud-sdk/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+        - name: CLOUDSDK_ROOT_DIR
+          value: "/config/google-cloud-sdk"
+        - name: HTTP_PROXY
+          value: http://100.86.160.17:7891
+        - name: HTTPS_PROXY
+          value: http://100.86.160.17:7891
+        - name: http_proxy
+          value: http://100.86.160.17:7891
+        - name: https_proxy
+          value: http://100.86.160.17:7891
+        - name: NO_PROXY
+          value: localhost,127.0.0.1,::1,openviking,magpie,9router,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,100.100.36.90,100.86.160.17
+        - name: no_proxy
+          value: localhost,127.0.0.1,::1,openviking,magpie,9router,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,100.100.36.90,100.86.160.17
+        - name: HOME
+          value: "/config/home"
+        - name: XDG_CONFIG_HOME
+          value: "/config"
+        - name: XDG_CACHE_HOME
+          value: "/config/cache"
+        - name: XDG_DATA_HOME
+          value: "/config/data"
+        - name: XDG_STATE_HOME
+          value: "/config/state"
+        - name: MAGPIE_UPDATE_HOOK
+          value: http://127.0.0.1:9876/v1/update
+        - name: MAGPIE_UPDATE_HOOK_TOKEN
+          valueFrom:
+            secretKeyRef:
+              key: MAGPIE_UPDATE_HOOK_TOKEN
+              name: magpie-secrets
+        image: ghcr.io/yetone/magpie:0.1.6157
+        imagePullPolicy: IfNotPresent
+        livenessProbe:
+          exec:
+            command:
+            - "/magpie"
+            - healthcheck
+          failureThreshold: 3
+          initialDelaySeconds: 10
+          periodSeconds: 30
+          successThreshold: 1
+          timeoutSeconds: 5
+        name: magpie
+        ports:
+        - containerPort: 3430
+          hostPort: 3430
+          name: web
+          protocol: TCP
+        - containerPort: 3425
+          hostPort: 3425
+          name: api
+          protocol: TCP
+        - containerPort: 3489
+          hostPort: 3489
+          name: extra
+          protocol: TCP
+        - containerPort: 4080
+          hostPort: 4080
+          name: orcaterm
+          protocol: TCP
+        readinessProbe:
+          exec:
+            command:
+            - "/magpie"
+            - healthcheck
+          failureThreshold: 3
+          initialDelaySeconds: 10
+          periodSeconds: 30
+          successThreshold: 1
+          timeoutSeconds: 5
+        resources: {}
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+        terminationMessagePath: "/dev/termination-log"
+        terminationMessagePolicy: File
+        volumeMounts:
+        - mountPath: "/config"
+          name: config
+      dnsPolicy: ClusterFirstWithHostNet
+      hostNetwork: true
+      nodeSelector:
+        kubernetes.io/hostname: ubuntu-home
+      restartPolicy: Always
+      schedulerName: default-scheduler
+      securityContext:
+        runAsGroup: 65532
+        runAsNonRoot: true
+        runAsUser: 65532
+      terminationGracePeriodSeconds: 30
+      volumes:
+      - hostPath:
+          path: "/docker-data/magpie/config"
+          type: Directory
+        name: config
+---
+apiVersion: v1
+kind: Service
+metadata:
+  labels:
+    app: magpie
+  name: magpie
+  namespace: magpie
+spec:
+  ports:
+  - name: web
+    port: 3430
+    protocol: TCP
+    targetPort: 3430
+  - name: api
+    port: 3425
+    protocol: TCP
+    targetPort: 3425
+  - name: extra
+    port: 3489
+    protocol: TCP
+    targetPort: 3489
+  - name: orcaterm
+    port: 4080
+    protocol: TCP
+    targetPort: 4080
+  selector:
+    app: magpie
+  sessionAffinity: None
+  type: ClusterIP
