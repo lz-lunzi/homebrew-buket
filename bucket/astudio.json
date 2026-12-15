@@ -1,12 +1,12 @@
 {
-    "version": "3.7.4",
+    "version": "3.7.5",
     "description": "讯飞 AStudio - 新一代全场景 AI 生产力工作台，描述目标即可完成网页开发、数据分析、行业调研等任务",
     "homepage": "https://agent.xfyun.cn/",
     "license": "Freeware",
     "architecture": {
         "64bit": {
-            "url": "https://astudio-cdn.xf-yun.com/downloads/astroncode_package/AStudio-3.7.4-windows.exe",
-            "hash": "308402fb3067cc64ff0a71ed2d4862588575669819773d3fdf7ea8a6151bc219"
+            "url": "https://astudio-cdn.xf-yun.com/downloads/astroncode_package/AStudio-3.7.5-windows.exe",
+            "hash": "eac01c9b560b8627a27ae64372b9d8196127d0f6502c8a3d81fd7146a218cc51"
         }
     },
     "installer": {

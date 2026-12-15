@@ -1,12 +1,12 @@
 {
-    "version": "1.7.0",
+    "version": "1.9.0",
     "description": "High performance coding agent harness written in Rust, built for heavy multi-agent dev workflows",
     "homepage": "https://github.com/1jehuang/jcode",
     "license": "Apache-2.0",
     "architecture": {
         "64bit": {
-            "url": "https://github.com/1jehuang/jcode/releases/download/v1.7.0/jcode-windows-x86_64.tar.gz",
-            "hash": "eb6eb551e7f48562ac36875dcbfdbe8cdb543f8f0fd7511ff208f4568d405b84",
+            "url": "https://github.com/1jehuang/jcode/releases/download/v1.9.0/jcode-windows-x86_64.tar.gz",
+            "hash": "39ef8f4901cd181b04ca910367a435e941377bd71a5eab6f64958c680a7aa216",
             "bin": [
                 [
                     "jcode-windows-x86_64.exe",
@@ -15,8 +15,8 @@
             ]
         },
         "arm64": {
-            "url": "https://github.com/1jehuang/jcode/releases/download/v1.7.0/jcode-windows-aarch64.tar.gz",
-            "hash": "43d9c3fe837533b28cadc1ab673ee60b0ce979c761828c705cdeaaad4c070615",
+            "url": "https://github.com/1jehuang/jcode/releases/download/v1.9.0/jcode-windows-aarch64.tar.gz",
+            "hash": "1c40d5b9b77cfa146c1ccf4144305478dce99d1ebc31a016d9a43f5358f0f6a9",
             "bin": [
                 [
                     "jcode-windows-aarch64.exe",
