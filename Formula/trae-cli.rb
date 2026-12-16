@@ -1,7 +1,7 @@
 class TraeCli < Formula
   desc "AI-powered coding assistant for terminal"
   homepage "https://trae.cn"
-  version "0.221.0"
+  version "0.223.0"
   license :cannot_represent
 
   # 顶层 url/sha256 仅为 tap 解析及 brew readall 模拟 macOS x86_64 提供占位；
