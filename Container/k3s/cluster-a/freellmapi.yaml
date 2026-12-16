@@ -70,7 +70,13 @@ spec:
           hostPort: 3001
           name: http
           protocol: TCP
-        resources: {}
+        resources:
+          limits:
+            cpu: "500m"
+            memory: 512Mi
+          requests:
+            cpu: 50m
+            memory: 64Mi
         terminationMessagePath: "/dev/termination-log"
         terminationMessagePolicy: File
         volumeMounts:

@@ -6927,6 +6927,13 @@ spec:
                   fieldPath: metadata.uid
             - name: OPERATOR_SHARED_ACME_ACCOUNT_KEY
               value: "false"
+          resources:
+            limits:
+              cpu: "500m"
+              memory: 256Mi
+            requests:
+              cpu: 20m
+              memory: 32Mi
           volumeMounts:
             - name: oauth
               mountPath: /oauth

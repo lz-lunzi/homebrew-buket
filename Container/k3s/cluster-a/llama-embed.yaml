@@ -66,8 +66,12 @@ spec:
           timeoutSeconds: 1
         resources:
           limits:
+            cpu: "1"
+            memory: 1536Mi
             nvidia.com/gpu: '1'
           requests:
+            cpu: 100m
+            memory: 512Mi
             nvidia.com/gpu: '1'
         terminationMessagePath: "/dev/termination-log"
         terminationMessagePolicy: File

@@ -627,7 +627,13 @@ spec:
         image: k8s.m.daocloud.io/sig-storage/csi-provisioner:v2.2.2
         imagePullPolicy: IfNotPresent
         name: csi-provisioner
-        resources: {}
+        resources:
+          limits:
+            cpu: "200m"
+            memory: 128Mi
+          requests:
+            cpu: 10m
+            memory: 16Mi
         terminationMessagePath: "/dev/termination-log"
         terminationMessagePolicy: File
         volumeMounts:
@@ -644,7 +650,13 @@ spec:
         image: k8s.m.daocloud.io/sig-storage/csi-resizer:v1.9.0
         imagePullPolicy: IfNotPresent
         name: csi-resizer
-        resources: {}
+        resources:
+          limits:
+            cpu: "200m"
+            memory: 128Mi
+          requests:
+            cpu: 10m
+            memory: 16Mi
         terminationMessagePath: "/dev/termination-log"
         terminationMessagePolicy: File
         volumeMounts:
@@ -661,7 +673,13 @@ spec:
         image: k8s.m.daocloud.io/sig-storage/livenessprobe:v2.11.0
         imagePullPolicy: IfNotPresent
         name: liveness-probe
-        resources: {}
+        resources:
+          limits:
+            cpu: "200m"
+            memory: 128Mi
+          requests:
+            cpu: 10m
+            memory: 16Mi
         terminationMessagePath: "/dev/termination-log"
         terminationMessagePolicy: File
         volumeMounts:
@@ -820,7 +838,13 @@ spec:
         image: k8s.m.daocloud.io/sig-storage/csi-node-driver-registrar:v2.9.0
         imagePullPolicy: IfNotPresent
         name: node-driver-registrar
-        resources: {}
+        resources:
+          limits:
+            cpu: "200m"
+            memory: 128Mi
+          requests:
+            cpu: 10m
+            memory: 16Mi
         terminationMessagePath: "/dev/termination-log"
         terminationMessagePolicy: File
         volumeMounts:
@@ -839,7 +863,13 @@ spec:
         image: k8s.m.daocloud.io/sig-storage/livenessprobe:v2.11.0
         imagePullPolicy: IfNotPresent
         name: liveness-probe
-        resources: {}
+        resources:
+          limits:
+            cpu: "200m"
+            memory: 128Mi
+          requests:
+            cpu: 10m
+            memory: 16Mi
         terminationMessagePath: "/dev/termination-log"
         terminationMessagePolicy: File
         volumeMounts:

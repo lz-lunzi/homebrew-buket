@@ -45,7 +45,13 @@ spec:
         image: openlistteam/openlist:v4.2.3
         imagePullPolicy: IfNotPresent
         name: openlist
-        resources: {}
+        resources:
+          limits:
+            cpu: "500m"
+            memory: 512Mi
+          requests:
+            cpu: 50m
+            memory: 64Mi
         securityContext:
           runAsGroup: 0
           runAsUser: 0

@@ -70,7 +70,13 @@ spec:
           hostPort: 3080
           name: http
           protocol: TCP
-        resources: {}
+        resources:
+          limits:
+            cpu: "500m"
+            memory: 1Gi
+          requests:
+            cpu: 50m
+            memory: 128Mi
         startupProbe:
           exec:
             command:

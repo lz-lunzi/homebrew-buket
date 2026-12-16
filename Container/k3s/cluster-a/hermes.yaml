@@ -99,7 +99,13 @@ spec:
           hostPort: 9119
           name: dashboard
           protocol: TCP
-        resources: {}
+        resources:
+          limits:
+            cpu: "1"
+            memory: 2Gi
+          requests:
+            cpu: 50m
+            memory: 256Mi
         startupProbe:
           exec:
             command:

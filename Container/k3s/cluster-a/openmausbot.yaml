@@ -50,7 +50,13 @@ spec:
           hostPort: 8790
           name: http
           protocol: TCP
-        resources: {}
+        resources:
+          limits:
+            cpu: "200m"
+            memory: 128Mi
+          requests:
+            cpu: 10m
+            memory: 16Mi
         terminationMessagePath: "/dev/termination-log"
         terminationMessagePolicy: File
         volumeMounts:

@@ -113,7 +113,13 @@ spec:
           periodSeconds: 30
           successThreshold: 1
           timeoutSeconds: 10
-        resources: {}
+        resources:
+          limits:
+            cpu: "1"
+            memory: 2Gi
+          requests:
+            cpu: 100m
+            memory: 512Mi
         terminationMessagePath: "/dev/termination-log"
         terminationMessagePolicy: File
         volumeMounts:

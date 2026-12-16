@@ -36,7 +36,13 @@ spec:
         image: nvcr.io/nvidia/k8s-device-plugin:v0.17.4
         imagePullPolicy: IfNotPresent
         name: nvidia-device-plugin-ctr
-        resources: {}
+        resources:
+          limits:
+            cpu: "200m"
+            memory: 128Mi
+          requests:
+            cpu: 10m
+            memory: 16Mi
         securityContext:
           allowPrivilegeEscalation: true
           privileged: true

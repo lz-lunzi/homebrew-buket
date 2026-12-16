@@ -52,7 +52,13 @@ spec:
           successThreshold: 1
           timeoutSeconds: 5
         name: redis
-        resources: {}
+        resources:
+          limits:
+            cpu: "200m"
+            memory: 256Mi
+          requests:
+            cpu: 20m
+            memory: 32Mi
         terminationMessagePath: "/dev/termination-log"
         terminationMessagePolicy: File
         volumeMounts:
@@ -155,7 +161,13 @@ spec:
           hostPort: 20130
           name: extra
           protocol: TCP
-        resources: {}
+        resources:
+          limits:
+            cpu: "1"
+            memory: 2Gi
+          requests:
+            cpu: 50m
+            memory: 512Mi
         startupProbe:
           exec:
             command:
