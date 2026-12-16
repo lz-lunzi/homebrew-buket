@@ -115,10 +115,10 @@ spec:
           timeoutSeconds: 10
         resources:
           limits:
-            cpu: "1"
-            memory: 2Gi
+            cpu: "2"
+            memory: 3Gi
           requests:
-            cpu: 100m
+            cpu: 200m
             memory: 512Mi
         terminationMessagePath: "/dev/termination-log"
         terminationMessagePolicy: File
