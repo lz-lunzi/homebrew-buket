@@ -1,5 +1,5 @@
 cask "nyro" do
-  version "1.8.3"
+  version "2.0.0"
   sha256 :no_check
 
   on_arm do
