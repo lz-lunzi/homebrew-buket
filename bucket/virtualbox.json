@@ -1,12 +1,12 @@
 {
-    "version": "7.2.22",
+    "version": "7.2.24",
     "description": "功能强大的开源虚拟机软件",
     "homepage": "https://www.virtualbox.org/",
     "license": "GPL-2.0-only",
     "architecture": {
         "64bit": {
-            "url": "https://mirrors.tuna.tsinghua.edu.cn/virtualbox/7.2.22/VirtualBox-7.2.22-175245-Win.exe",
-            "hash": "afd0ff1656cbe04ed88ce619594ae021419d97cce89fa9bdc443e9a963f1713f",
+            "url": "https://mirrors.tuna.tsinghua.edu.cn/virtualbox/7.2.24/VirtualBox-7.2.24-175303-Win.exe",
+            "hash": "689ce8e01977ebbc083ff2b7ba330f827d96e4a2d571738ef7882edf2a454bb5",
             "extract_dir": "VirtualBox"
         }
     },
