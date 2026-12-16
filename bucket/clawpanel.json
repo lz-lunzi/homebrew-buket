@@ -1,12 +1,12 @@
 {
-    "version": "0.22.5",
+    "version": "0.22.14",
     "description": "ClawPanel - 跨平台 AI 助手桌面客户端，基于 Tauri + React + TypeScript 构建",
     "homepage": "https://github.com/qingchencloud/clawpanel",
     "license": "MIT",
     "architecture": {
         "64bit": {
-            "url": "https://github.com/qingchencloud/clawpanel/releases/download/v0.22.5/ClawPanel_0.22.5_x64-setup.exe",
-            "hash": "9be88a0bb83dc4a86be30b6f045483928b2de387d1bb3e255f9fd052fedf2252"
+            "url": "https://github.com/qingchencloud/clawpanel/releases/download/v0.22.14/ClawPanel_0.22.14_x64-setup.exe",
+            "hash": "e3a67847076fe0f6b14703e8b20d2f2ed0df64f5bbddde9d26e0562035fe940b"
         }
     },
     "pre_install": [

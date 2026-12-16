@@ -1,12 +1,12 @@
 {
-    "version": "3.0.76",
+    "version": "3.0.77",
     "description": "Autonomous coding agent CLI by Cline — creates/edits files, runs commands, uses the browser",
     "homepage": "https://cline.bot",
     "license": "Apache-2.0",
     "architecture": {
         "64bit": {
-            "url": "https://registry.npmjs.org/@cline/cli-windows-x64/-/cli-windows-x64-3.0.76.tgz",
-            "hash": "09c154d3fa1d5529311c7f37656470fcfaedb35e81d0c969f53df1774f8f74b5"
+            "url": "https://registry.npmjs.org/@cline/cli-windows-x64/-/cli-windows-x64-3.0.77.tgz",
+            "hash": "40c9f7c23e3b03caeb8191b83f4bb1da99d8fe55a4f468d06078270f5906d0cf"
         }
     },
     "bin": "bin\\cline.exe",
