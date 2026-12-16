@@ -1,6 +1,6 @@
 # 9router 依赖的 headroom（HEADROOM_URL=http://headroom:8787）。
 # 放在 namespace 9router，Service 名 headroom，9router 用短名即可解析。
-# 配置对齐 Container/docker_service/headroom/stack.yml。
+# 配置对齐 Container/docker_service/headroom/stack.yml；内存上限从 256Mi 提到 512Mi，256Mi 启动时会被 OOMKilled。
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -62,7 +62,7 @@ spec:
         resources:
           limits:
             cpu: "500m"
-            memory: 256Mi
+            memory: 512Mi
         volumeMounts:
         - mountPath: /root/.headroom
           name: data
