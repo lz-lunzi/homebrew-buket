@@ -1,0 +1,89 @@
+# 9router 依赖的 headroom（HEADROOM_URL=http://headroom:8787）。
+# 放在 namespace 9router，Service 名 headroom，9router 用短名即可解析。
+# 配置对齐 Container/docker_service/headroom/stack.yml。
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: headroom
+  name: headroom
+  namespace: 9router
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: headroom
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      labels:
+        app: headroom
+    spec:
+      containers:
+      - name: headroom
+        image: ghcr.milu.moe/headroomlabs-ai/headroom:main
+        imagePullPolicy: IfNotPresent
+        env:
+        - name: HEADROOM_HOST
+          value: "0.0.0.0"
+        - name: HEADROOM_MODE
+          value: token
+        - name: HEADROOM_ALLOW_UNAUTHENTICATED_BIND
+          value: "1"
+        ports:
+        - containerPort: 8787
+          name: http
+          protocol: TCP
+        startupProbe:
+          httpGet:
+            path: /health
+            port: 8787
+          periodSeconds: 5
+          timeoutSeconds: 5
+          failureThreshold: 24
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8787
+          periodSeconds: 30
+          timeoutSeconds: 5
+          failureThreshold: 3
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8787
+          periodSeconds: 30
+          timeoutSeconds: 5
+          failureThreshold: 3
+        resources:
+          limits:
+            cpu: "500m"
+            memory: 256Mi
+        volumeMounts:
+        - mountPath: /root/.headroom
+          name: data
+      nodeSelector:
+        kubernetes.io/hostname: ubuntu-home
+      volumes:
+      - hostPath:
+          path: /docker-data/headroom/data
+          type: Directory
+        name: data
+---
+apiVersion: v1
+kind: Service
+metadata:
+  labels:
+    app: headroom
+  name: headroom
+  namespace: 9router
+spec:
+  type: ClusterIP
+  selector:
+    app: headroom
+  ports:
+  - name: http
+    port: 8787
+    protocol: TCP
+    targetPort: 8787
