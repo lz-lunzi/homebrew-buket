@@ -31,6 +31,9 @@ spec:
           value: token
         - name: HEADROOM_ALLOW_UNAUTHENTICATED_BIND
           value: "1"
+        # Service 名 headroom 会注入 HEADROOM_PORT=tcp://...，与应用的 --port 冲突，这里显式指定
+        - name: HEADROOM_PORT
+          value: "8787"
         ports:
         - containerPort: 8787
           name: http
