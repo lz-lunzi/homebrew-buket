@@ -60,6 +60,14 @@ class Cindy < Formula
       (share/"icons/hicolor"/size/"apps").install icon
     end
     largest = icons.max_by { |p| (p.dirname.dirname.basename.to_s[/\d+/] || "0").to_i }
+    # 实际 deb 未在 /usr/share/icons 放图标（图标在 libexec/resources/icon.png, 512x512）。
+    # 为 hicolor 无图标时回退到内置图标，保证 desktop 的 Icon= 能解析。
+    if icons.empty? && (fb = libexec/"resources/icon.png").exist?
+      dst_icon = share/"icons/hicolor/512x512/apps/cindy.png"
+      dst_icon.dirname.mkpath
+      FileUtils.cp(fb, dst_icon)
+      largest = dst_icon
+    end
 
     desktops = Dir[pkg/"usr/share/applications/*.desktop"].map { |p| Pathname(p) }
     if (desktop = desktops.first)
@@ -72,7 +80,7 @@ class Cindy < Formula
         size = largest.dirname.dirname.basename
         body.sub!(/^Icon=.*$/, "Icon=#{opt_share}/icons/hicolor/#{size}/apps/#{largest.basename}")
       end
-      dst.write body
+      File.write(dst, body)
     end
   end
 
