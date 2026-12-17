@@ -1,5 +1,5 @@
 {
-    "version": "1.0.0",
+    "version": "1.1.0",
     "description": "为您喜爱的终端提供华丽的 AI 编程智能体",
     "homepage": "https://github.com/charmbracelet/crush",
     "license": {
@@ -8,12 +8,12 @@
     },
     "architecture": {
         "64bit": {
-            "url": "https://github.com/charmbracelet/crush/releases/download/v1.0.0/crush_1.0.0_Windows_x86_64.zip",
-            "hash": "2559de9c0992cdd2e0da60a150d5cfa38ac1fded21a779c5608c5c3d3e5678de"
+            "url": "https://github.com/charmbracelet/crush/releases/download/v1.1.0/crush_1.1.0_Windows_x86_64.zip",
+            "hash": "5bfcb9bbe2884f9f6df87e839905b24109ec1158e9560ce83ac2e78aec43cafc"
         },
         "arm64": {
-            "url": "https://github.com/charmbracelet/crush/releases/download/v1.0.0/crush_1.0.0_Windows_arm64.zip",
-            "hash": "771ef5b7dc8d9080e42e6617f3b3ee31780f1ceadfe5dab82d1556ecab26cc38"
+            "url": "https://github.com/charmbracelet/crush/releases/download/v1.1.0/crush_1.1.0_Windows_arm64.zip",
+            "hash": "c9e4272107366b52167e6f44add081ce86d16d43ac04652f753ea15b0be01c96"
         }
     },
     "bin": "crush.exe",
