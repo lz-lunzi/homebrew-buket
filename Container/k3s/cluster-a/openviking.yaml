@@ -80,7 +80,9 @@ spec:
         - name: http_proxy
           value: http://100.86.160.17:7891
         - name: no_proxy
-          value: localhost,127.0.0.1,100.100.36.90,10.0.0.0/8,172.16.0.0/12,.svc,.cluster.local
+          value: localhost,127.0.0.1,100.100.36.90,100.80.115.123,10.0.0.0/8,172.16.0.0/12,.svc,.cluster.local
+        - name: NO_PROXY
+          value: localhost,127.0.0.1,100.100.36.90,100.80.115.123,10.0.0.0/8,172.16.0.0/12,.svc,.cluster.local
         image: ghcr.nju.edu.cn/volcengine/openviking:v0.5.8
         imagePullPolicy: IfNotPresent
         livenessProbe:
