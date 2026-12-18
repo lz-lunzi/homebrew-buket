@@ -1,11 +1,11 @@
 {
-    "version": "7.9.0",
+    "version": "7.10.0",
     "description": "Kilo Code CLI - 终端 AI 编程助手",
     "homepage": "https://github.com/Kilo-Org/kilo",
     "license": "MIT",
     "depends": "nodejs-lts",
-    "url": "https://registry.npmjs.org/@kilocode/cli/-/cli-7.9.0.tgz",
-    "hash": "8abfacc0b57405e267b7550e8e5d88ec1bf02abb982a974f9655511e29a4bcdc",
+    "url": "https://registry.npmjs.org/@kilocode/cli/-/cli-7.10.0.tgz",
+    "hash": "bbcdc4495d56fb29aa47328dc9e1d92949c2b4af6799a62700fb316d0c0eab46",
     "installer": {
         "script": "npm install --global --prefix $dir $dir\\cli-$version.tgz"
     },
