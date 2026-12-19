@@ -4,9 +4,9 @@ class Vscode < Formula
 
   # Linux-only。顶层 url/sha256 必须存在（tap 解析要求），指向 linux-x64 包；
   # arm64 在 on_linux on_arm 中 override。
-  url "https://vscode.download.prss.microsoft.com/dbazure/download/stable/b0a88f1ae0e77a6c2f8c67a67ff4f514ab307a97/code-stable-x64-1797317908.tar.gz"
-  version "1.151.0"
-  sha256 "ce460d23c1e556c9f14030c19fbd056ca0224f1028c05b8833fcd9933472eac2"
+  url "https://vscode.download.prss.microsoft.com/dbazure/download/stable/5333c1dd678257d8b3d71cbd683e0923ad2d3d0d/code-stable-x64-1797643138.tar.gz"
+  version "1.151.1"
+  sha256 "c1deb877948ed2fc6245ed022871e965c75111387ca7a379006008d5386e8255"
 
   license "MIT"
 
@@ -22,12 +22,12 @@ class Vscode < Formula
 
   on_linux do
     on_arm do
-      url "https://vscode.download.prss.microsoft.com/dbazure/download/stable/b0a88f1ae0e77a6c2f8c67a67ff4f514ab307a97/code-stable-arm64-1797317844.tar.gz"
-      sha256 "e41f406aa7294882294dc1a91f2e52fb0882e56f632a12e8c5c64fe00ee8cfda"
+      url "https://vscode.download.prss.microsoft.com/dbazure/download/stable/5333c1dd678257d8b3d71cbd683e0923ad2d3d0d/code-stable-arm64-1797642897.tar.gz"
+      sha256 "29b3a13fb1e730602330c96406a97a3afb57f95c9ec5d20e9fb59acd4b639404"
     end
     on_intel do
-      url "https://vscode.download.prss.microsoft.com/dbazure/download/stable/b0a88f1ae0e77a6c2f8c67a67ff4f514ab307a97/code-stable-x64-1797317908.tar.gz"
-      sha256 "ce460d23c1e556c9f14030c19fbd056ca0224f1028c05b8833fcd9933472eac2"
+      url "https://vscode.download.prss.microsoft.com/dbazure/download/stable/5333c1dd678257d8b3d71cbd683e0923ad2d3d0d/code-stable-x64-1797643138.tar.gz"
+      sha256 "c1deb877948ed2fc6245ed022871e965c75111387ca7a379006008d5386e8255"
     end
   end
 

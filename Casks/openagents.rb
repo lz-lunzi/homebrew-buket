@@ -1,9 +1,9 @@
 cask "openagents" do
   arch arm: "arm64", intel: "x64"
 
-  version "1.1.20"
-  sha256 arm:   "6bd3ff3daced71fd6565f368ec9a73f0abb6a9b3c074222a1c0de458f82244ae",
-         intel: "89ac7ac87888ecd980617395a8b1342c3b57a0075b3b49ccee5153a81ff2b7bf"
+  version "1.1.21"
+  sha256 arm:   "9a9a5996e680b8947b823721de1c74218303a182a2c1a678506cc4e3c20f8869",
+         intel: "c00573f8a0639106306a05fc98a4a678563f7b2ea891595c2915f930bb372633"
 
   # 上游 release：https://github.com/openagents-org/openagents/releases/tag/launcher-v1.1.12
   url "https://github.com/openagents-org/openagents/releases/download/launcher-v#{version}/OpenAgents-#{version}-mac-#{arch}.dmg"
