@@ -1,12 +1,12 @@
 {
-    "version": "1.4.312",
+    "version": "1.4.315",
     "description": "IDE for orchestrating AI coding agents across terminals and worktrees",
     "homepage": "https://onorca.dev/",
     "license": "MIT",
     "architecture": {
         "64bit": {
-            "url": "https://github.com/stablyai/orca/releases/download/v1.4.312/orca-windows-setup.exe#/dl.7z",
-            "hash": "621832ba4ea89ef1003d4c9c058722b999f292f0d0bbd2ea131adb56623c3cfe",
+            "url": "https://github.com/stablyai/orca/releases/download/v1.4.315/orca-windows-setup.exe#/dl.7z",
+            "hash": "7415dfa5891ae5a28d07b7e7a3fb4c2b961057cf9f672a6d0379b41af1aa0457",
             "pre_install": [
                 "Expand-7zipArchive \"$dir\\`$PLUGINSDIR\\app-64.7z\" \"$dir\"",
                 "Remove-Item \"$dir\\`$*\", \"$dir\\Uninstall*\" -Force -Recurse"
