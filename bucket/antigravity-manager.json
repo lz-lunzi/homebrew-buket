@@ -1,12 +1,12 @@
 {
-    "version": "5.0.7",
+    "version": "5.0.8",
     "description": "Antigravity 的现代跨平台账户管理器，支持一键切换账户、自动备份，使用 Flet 构建的精美 GUI",
     "homepage": "https://github.com/lbjlaq/Antigravity-Manager",
     "license": "MIT",
     "architecture": {
         "64bit": {
-            "url": "https://github.com/lbjlaq/Antigravity-Manager/releases/download/v5.0.7/Antigravity.Tools_5.0.7_x64_en-US.msi",
-            "hash": "102236cf17610e6459814687acabdd7850f1c414853e7f53bffe8a5533197109"
+            "url": "https://github.com/lbjlaq/Antigravity-Manager/releases/download/v5.0.8/Antigravity.Tools_5.0.8_x64_en-US.msi",
+            "hash": "1ea8f824d0be84168d7df9747e07a4dd1633ef4f67c1f70ae48a03703784b8db"
         }
     },
     "bin": [

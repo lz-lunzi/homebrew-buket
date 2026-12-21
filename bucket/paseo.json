@@ -1,5 +1,5 @@
 {
-    "version": "0.22.1",
+    "version": "0.22.2",
     "description": "Paseo - AI desktop application",
     "homepage": "https://github.com/getpaseo/paseo",
     "license": {
@@ -7,8 +7,8 @@
     },
     "architecture": {
         "64bit": {
-            "url": "https://github.com/getpaseo/paseo/releases/download/v0.22.1/Paseo-Setup-0.22.1-x64.exe",
-            "hash": "797dc5f1d09357c85f00ffe22b1aff6360fa7f3ac55fc0873f8e873045326bc2",
+            "url": "https://github.com/getpaseo/paseo/releases/download/v0.22.2/Paseo-Setup-0.22.2-x64.exe",
+            "hash": "52eff097e65cea4ba24f1104d6f0b003123b5048d61f8c1b5b9eea40ce1535be",
             "installer": {
                 "script": [
                     "7z x -o\"$dir\\_tmp\" \"$dir\\$fname\" | Out-Null",
