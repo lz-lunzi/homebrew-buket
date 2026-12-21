@@ -1,7 +1,7 @@
 class Orca < Formula
   desc "IDE for orchestrating AI coding agents across terminals and worktrees"
   homepage "https://onorca.dev/"
-  version "1.4.316"
+  version "1.4.317"
   revision 1
   license "MIT"
 
@@ -12,23 +12,23 @@ class Orca < Formula
 
   on_macos do
     on_arm do
-      url "https://github.com/stablyai/orca/releases/download/v1.4.316/Orca-1.4.316-arm64-mac.zip"
-      sha256 "ebf40594ca4a3809dea241ae7a4a3284331738e6f38e70e7e80de9347d9c572d"
+      url "https://github.com/stablyai/orca/releases/download/v1.4.317/Orca-1.4.317-arm64-mac.zip"
+      sha256 "6953a374ba6d1d1f9befd5b6cbd4d39f0813e5a906621643ee9a7d433dbfc609"
     end
     on_intel do
-      url "https://github.com/stablyai/orca/releases/download/v1.4.316/Orca-1.4.316-mac.zip"
-      sha256 "6b51a8fdd72583921b70cddd5ccac901f1ad7520039aafc7460c0f0c4cb7fdbd"
+      url "https://github.com/stablyai/orca/releases/download/v1.4.317/Orca-1.4.317-mac.zip"
+      sha256 "3de598847b7fef659f42a4bd84ff07f53b422fda8a341f553540a9301980b956"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/stablyai/orca/releases/download/v1.4.316/orca-linux-arm64.AppImage"
-      sha256 "a6103adae8393745d3c5d66fbd866b83f34ad7c4f391f43f65e35b3b692b4f23"
+      url "https://github.com/stablyai/orca/releases/download/v1.4.317/orca-linux-arm64.AppImage"
+      sha256 "7138823f9f32ccad978601ea0d2f5d4645fab0e1e7bc3818cf1ce965f447ec95"
     end
     on_intel do
-      url "https://github.com/stablyai/orca/releases/download/v1.4.316/orca-linux.AppImage"
-      sha256 "e7263e7290d5887feeefba1b11810c69dedbef8a4d83120debac7f0b305cd911"
+      url "https://github.com/stablyai/orca/releases/download/v1.4.317/orca-linux.AppImage"
+      sha256 "5150d066bcf76ab5cb2fa65d78fe76420ae4d5e0694aad2c41b7148d35753fed"
     end
   end
 

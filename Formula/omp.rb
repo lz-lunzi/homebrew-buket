@@ -10,23 +10,23 @@ class Omp < Formula
 
   on_macos do
     on_arm do
-      url "https://github.com/can1357/oh-my-pi/releases/download/v19.8.6/omp-darwin-arm64"
-      sha256 "de4fa2003e334dcf82eaef09349a62117fb0d822e4d280b785dfa7560f52e26f"
+      url "https://github.com/can1357/oh-my-pi/releases/download/v19.8.8/omp-darwin-arm64"
+      sha256 "15df795bb7a5220d33936df5c3696826a134e110a580d38bce32703a4bc3d8ad"
     end
     on_intel do
-      url "https://github.com/can1357/oh-my-pi/releases/download/v19.8.6/omp-darwin-x64"
-      sha256 "cd9315fb929cfd2028ce9e1538c92184465e6e3fe5ab3b2b8e8ea944f9bc658e"
+      url "https://github.com/can1357/oh-my-pi/releases/download/v19.8.8/omp-darwin-x64"
+      sha256 "4be907add6403ca2625d4a3e165893cdfbc7c023a3313319609a1d9e97745efb"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/can1357/oh-my-pi/releases/download/v19.8.6/omp-linux-arm64"
-      sha256 "f10129bb10f23627e532d045ea83163c5e6d02ed6d9c2579377f43488cc2f1db"
+      url "https://github.com/can1357/oh-my-pi/releases/download/v19.8.8/omp-linux-arm64"
+      sha256 "6aed84be2ba49110eaae078edf0b4a7be1e9a7a77a034b0824ebaabcc88e9163"
     end
     on_intel do
-      url "https://github.com/can1357/oh-my-pi/releases/download/v19.8.6/omp-linux-x64"
-      sha256 "db61442cb892ff15771242432255121a56adc16f8204dbe0f4fd8dc042e36d14"
+      url "https://github.com/can1357/oh-my-pi/releases/download/v19.8.8/omp-linux-x64"
+      sha256 "a6a53f1c4f9df12cb8d0b26ab323add15ac4e8fb8e1f1f35edfeb81c00d5608b"
     end
   end
 
