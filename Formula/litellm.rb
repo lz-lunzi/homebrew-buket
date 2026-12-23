@@ -3,8 +3,8 @@ class Litellm < Formula
 
   desc "Library to easily interface with LLM API providers"
   homepage "https://github.com/BerriAI/litellm"
-  url "https://files.pythonhosted.org/packages/1a/0c/61f94f47865eb0dc14706030c080f8621497b834f53c9335e4ae82b54e4d/litellm-1.114.2.tar.gz"
-  sha256 "764a5fede67e2a75407ca56e3fb4a53d632a60d43724c927274421c59f885a1c"
+  url "https://files.pythonhosted.org/packages/40/be/afedc2b2f17a7dbe68de88d80976b2b3a9e68249c0590215470a0840964b/litellm-1.115.0.tar.gz"
+  sha256 "d72cde465cfb2491e6707237ff49eb11e065965ca7e5ee25ba1883c914974594"
   license "MIT"
   head "https://github.com/BerriAI/litellm.git", branch: "main"
 

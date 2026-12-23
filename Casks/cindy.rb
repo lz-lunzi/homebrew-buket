@@ -1,9 +1,9 @@
 cask "cindy" do
   arch arm: "arm64", intel: "x64"
 
-  version "0.1.200"
-  sha256 arm:   "2be353e535ecbe3e4cc3355c98dc9f0d3c032687279115913027e782f5a88c07",
-         intel: "17dfbeff41c337c41dff2ba729c21c499e757b010ea710c31804c557742b406f"
+  version "0.1.202"
+  sha256 arm:   "cc8fc390ce0ff5e7cd911676d0f17324a8cd304b048233a9e397b30343c4ee57",
+         intel: "1032c68f716f6947c90c2e30baab09351396de626484169aacf3a37f216f22fb"
 
   url "https://github.com/makecindy/cindy/releases/download/v#{version}/cindy-#{version}-darwin-#{arch}-cn.dmg"
   name "Cindy"
