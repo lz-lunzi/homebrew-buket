@@ -1,16 +1,16 @@
 {
-    "version": "2027.1.8.0",
+    "version": "2027.1.9.0",
     "description": "面向个人、MSP 和 IT 专业人员的远程连接管理软件。",
     "homepage": "https://devolutions.net/remote-desktop-manager/",
     "license": "Proprietary",
     "architecture": {
         "64bit": {
-            "url": "https://cdn.devolutions.net/download/Setup.RemoteDesktopManager.win-x64.2027.1.8.0.msi",
-            "hash": "157e4f01102252eecf12869ab25a4e64bc1ec2ab385ec2b1d437c99a7827d50e"
+            "url": "https://cdn.devolutions.net/download/Setup.RemoteDesktopManager.win-x64.2027.1.9.0.msi",
+            "hash": "0bd547e30be861524dd9e92cf8855ddee0402cd669f96d828ddc3349e1800d23"
         },
         "arm64": {
-            "url": "https://cdn.devolutions.net/download/Setup.RemoteDesktopManager.win-arm64.2027.1.8.0.msi",
-            "hash": "d58dbcea174b0dae92719416872185c7a5a8e3db73c367c32c9ae29eccd29edf"
+            "url": "https://cdn.devolutions.net/download/Setup.RemoteDesktopManager.win-arm64.2027.1.9.0.msi",
+            "hash": "dc0e327f00716860cb5b66fb8b456073c98210c6f1911f9db2d9c94aec6a8f8d"
         }
     },
     "bin": "RemoteDesktopManager.exe",
