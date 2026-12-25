@@ -1,9 +1,6 @@
 apiVersion: v1
 kind: Namespace
 metadata:
-  annotations:
-    cattle.io/status: '{"Conditions":[{"Type":"ResourceQuotaInit","Status":"True","Message":"","LastUpdateTime":"2026-12-13T17:21:13Z"},{"Type":"InitialRolesPopulated","Status":"True","Message":"","LastUpdateTime":"2026-12-13T17:21:13Z"}]}'
-    lifecycle.cattle.io/create.namespace-auth: 'true'
   labels:
     kubernetes.io/metadata.name: magpie
   name: magpie
@@ -14,8 +11,6 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  annotations:
-    field.cattle.io/publicEndpoints: '[{"nodeName":":ubuntu-home","addresses":["100.100.36.90"],"port":3430,"protocol":"TCP","podName":"magpie:magpie-5569b6dfcd-rsw56","allNodes":false},{"nodeName":":ubuntu-home","addresses":["100.100.36.90"],"port":3425,"protocol":"TCP","podName":"magpie:magpie-5569b6dfcd-rsw56","allNodes":false},{"nodeName":":ubuntu-home","addresses":["100.100.36.90"],"port":3489,"protocol":"TCP","podName":"magpie:magpie-5569b6dfcd-rsw56","allNodes":false},{"nodeName":":ubuntu-home","addresses":["100.100.36.90"],"port":4080,"protocol":"TCP","podName":"magpie:magpie-5569b6dfcd-rsw56","allNodes":false}]'
   labels:
     app: magpie
   name: magpie
@@ -94,7 +89,7 @@ spec:
             secretKeyRef:
               key: MAGPIE_UPDATE_HOOK_TOKEN
               name: magpie-secrets
-        image: ghcr.io/yetone/magpie:0.1.6157
+        image: ghcr.io/yetone/magpie:0.1.6651
         imagePullPolicy: IfNotPresent
         livenessProbe:
           exec:

@@ -719,8 +719,6 @@ spec:
 apiVersion: apps/v1
 kind: DaemonSet
 metadata:
-  annotations:
-    deprecated.daemonset.template.generation: '3'
   labels:
     app.kubernetes.io/component: node
     app.kubernetes.io/instance: juicefs-csi-driver

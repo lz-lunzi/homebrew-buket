@@ -2,8 +2,6 @@
 apiVersion: apps/v1
 kind: DaemonSet
 metadata:
-  annotations:
-    deprecated.daemonset.template.generation: '25'
   name: nvidia-device-plugin-daemonset
   namespace: kube-system
 spec:

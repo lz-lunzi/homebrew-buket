@@ -1,8 +1,6 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  annotations:
-    field.cattle.io/publicEndpoints: '[{"nodeName":":ubuntu-home","addresses":["100.100.36.90"],"port":8080,"protocol":"TCP","podName":"default:llama-embed-5d6d6b969b-qpr59","allNodes":false}]'
   labels:
     app: llama-embed
   name: llama-embed

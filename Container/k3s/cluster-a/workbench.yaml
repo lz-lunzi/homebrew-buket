@@ -1,9 +1,6 @@
 apiVersion: v1
 kind: Namespace
 metadata:
-  annotations:
-    cattle.io/status: '{"Conditions":[{"Type":"ResourceQuotaInit","Status":"True","Message":"","LastUpdateTime":"2026-12-14T08:54:54Z"},{"Type":"InitialRolesPopulated","Status":"True","Message":"","LastUpdateTime":"2026-12-14T08:54:55Z"}]}'
-    lifecycle.cattle.io/create.namespace-auth: 'true'
   labels:
     kubernetes.io/metadata.name: workbench
   name: workbench
@@ -44,8 +41,6 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  annotations:
-    field.cattle.io/publicEndpoints: '[{"port":30066,"protocol":"TCP","serviceName":"workbench:workbench-ui","allNodes":true}]'
   labels:
     app: workbench
   name: workbench
@@ -187,8 +182,6 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
-  annotations:
-    field.cattle.io/publicEndpoints: '[{"port":30066,"protocol":"TCP","serviceName":"workbench:workbench-ui","allNodes":true}]'
   name: workbench-ui
   namespace: workbench
 spec:

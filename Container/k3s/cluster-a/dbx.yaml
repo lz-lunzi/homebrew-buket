@@ -1,9 +1,6 @@
 apiVersion: v1
 kind: Namespace
 metadata:
-  annotations:
-    cattle.io/status: '{"Conditions":[{"Type":"ResourceQuotaInit","Status":"True","Message":"","LastUpdateTime":"2026-12-13T17:21:12Z"},{"Type":"InitialRolesPopulated","Status":"True","Message":"","LastUpdateTime":"2026-12-13T17:21:12Z"}]}'
-    lifecycle.cattle.io/create.namespace-auth: 'true'
   labels:
     kubernetes.io/metadata.name: dbx
   name: dbx
@@ -14,8 +11,6 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  annotations:
-    field.cattle.io/publicEndpoints: '[{"nodeName":":ubuntu-home","addresses":["100.100.36.90"],"port":4224,"protocol":"TCP","podName":"dbx:dbx-78646bc864-28bmf","allNodes":false}]'
   labels:
     app: dbx
   name: dbx
