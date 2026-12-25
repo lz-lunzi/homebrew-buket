@@ -164,6 +164,8 @@ spec:
         - mountPath: "/gitcred"
           name: gitcred
         workingDir: "/work"
+      nodeSelector:
+        kubernetes.io/hostname: mini-server
       restartPolicy: Always
       schedulerName: default-scheduler
       securityContext:

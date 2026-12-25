@@ -60,7 +60,7 @@ spec:
       dnsPolicy: ClusterFirstWithHostNet
       hostNetwork: true
       nodeSelector:
-        kubernetes.io/hostname: mini-server
+        kubernetes.io/hostname: ubuntu-home
       restartPolicy: Always
       schedulerName: default-scheduler
       securityContext: {}
