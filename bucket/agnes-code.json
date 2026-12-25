@@ -1,13 +1,13 @@
 {
     "##": "版本与 hash 由 homebrew/scripts/update_agnes.rb 统一 bump：版本/hash 取自 electron-updater 的 latest.yml（官方 sha512 base64 转 hex），不下载安装包计算；上游只有 unversioned latest 固定 URL，不配 autoupdate。",
-    "version": "2.0.3",
+    "version": "2.0.4",
     "description": "爱思 Agnes Code - AI 编程桌面应用，连接本地项目、专家模式、技能扩展与应用连接/MCP",
     "homepage": "https://agnes-ai.cn/agnescode",
     "license": "Freeware",
     "architecture": {
         "64bit": {
             "url": "https://cos-agnes-code.agnes-ai.cn/release-cn/latest/AgnesCode-Setup.exe#/dl.7z",
-            "hash": "sha512:92975b8f14d36b666332bd2884d58a091b61cce81b2286fde27db4d1f71de8d4fca3fddcee0e2fce8f1aa015f2f0361c38d302d15756267ecc8d0ec4c7512896",
+            "hash": "sha512:2e23854d5e8be1a7e5b136fe747b112fab46b8fa4f9ccb4f82f205099f0dac4e6715755da3221edb02018eaa13c56179f3c93e7026e7a3e86815750e15736c22",
             "pre_install": [
                 "Expand-7zipArchive \"$dir\\`$PLUGINSDIR\\app-64.7z\" \"$dir\"",
                 "Remove-Item \"$dir\\`$*\", \"$dir\\Uninstall*\" -Force -Recurse"

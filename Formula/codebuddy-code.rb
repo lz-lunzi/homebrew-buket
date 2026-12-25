@@ -1,8 +1,8 @@
 class CodebuddyCode < Formula
   desc "Use CodeBuddy, Tencent's AI assistant, right from your terminal"
   homepage "https://cnb.cool/codebuddy/codebuddy-code"
-  url "https://registry.npmjs.org/@tencent-ai/codebuddy-code/-/codebuddy-code-2.191.9.tgz"
-  sha256 "9af5050688d0282d7fc0268a196a237c581ebb5500c50b2d9b7835280d195ded"
+  url "https://registry.npmjs.org/@tencent-ai/codebuddy-code/-/codebuddy-code-2.192.0.tgz"
+  sha256 "23d04dc01e08998ff3cf00428c8d0191d21aac2e8d292700992c88241e658e41"
   license "MIT"
 
   livecheck do

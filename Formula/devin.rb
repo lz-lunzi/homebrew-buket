@@ -12,23 +12,23 @@ class Devin < Formula
   # 静态 CDN 分发（非 GitHub releases），tarball 内含 bin/devin + share/man + share/devin/docs。
   on_macos do
     on_arm do
-      url "https://static.devin.ai/cli/3000.18.2/devin-3000.18.2-aarch64-apple-darwin.tar.gz"
-      sha256 "3a2952389d27a556a68e197db58ecd4d1c642a660276ee3c32cb7fcdc0961b28"
+      url "https://static.devin.ai/cli/3000.18.13/devin-3000.18.13-aarch64-apple-darwin.tar.gz"
+      sha256 "c917e3f7e070fa4166ef56caef1797e8298e40003c747079a639c97dbb26440a"
     end
     on_intel do
-      url "https://static.devin.ai/cli/3000.18.2/devin-3000.18.2-x86_64-apple-darwin.tar.gz"
-      sha256 "4a2551003cc6e6ea2f2952ee16629e4016855a684735cc9dfd8bc66c540b7459"
+      url "https://static.devin.ai/cli/3000.18.13/devin-3000.18.13-x86_64-apple-darwin.tar.gz"
+      sha256 "3641e2a8815b182fecbfb0ad172456d35bcaf33e87122e754c7aef116d32d30b"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://static.devin.ai/cli/3000.18.2/devin-3000.18.2-aarch64-unknown-linux.tar.gz"
-      sha256 "e882c8fec54338cbb93cbe1c56e3d6c107c7c620d07f3f983ba7d3dc2990c2eb"
+      url "https://static.devin.ai/cli/3000.18.13/devin-3000.18.13-aarch64-unknown-linux.tar.gz"
+      sha256 "b21fd1d1fb0f00bdc05adb81cd9e0ef535e96ae35ca8a3f7ade008b7391b400f"
     end
     on_intel do
-      url "https://static.devin.ai/cli/3000.18.2/devin-3000.18.2-x86_64-unknown-linux.tar.gz"
-      sha256 "62ce560074330aee1276a6823c1793660f040e91ecd3b289fbf70f8bcc8fe8a4"
+      url "https://static.devin.ai/cli/3000.18.13/devin-3000.18.13-x86_64-unknown-linux.tar.gz"
+      sha256 "1edcb419fd3b1327624c2458d7d08db653a7619a6b57831076a7fe6c89f3589d"
     end
   end
 
