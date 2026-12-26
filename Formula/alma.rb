@@ -39,16 +39,23 @@ class Alma < Formula
 
     # /opt/alma（Tauri 应用目录）整体进 libexec
     libexec.install pkg/"opt/alma"
-    bin.install_symlink libexec/"alma" => "alma"
+    # deb 的 /opt/alma 整目录进 libexec/alma，可执行二进制为 libexec/alma/alma
+    bin.install_symlink libexec/"alma/alma" => "alma"
 
-    # 图标：hicolor 全尺寸照装 + 最大尺寸进 pixmaps 供 desktop 稳定引用
+    # 图标：hicolor 全尺寸照装 + 最大尺寸进 pixmaps 供 desktop 稳定引用。
+    # 用显式 cp —— brew 的 install 是 mv 语义，同一源文件只能 install 一次。
     icons = Dir.glob(pkg/"usr/share/icons/hicolor/*/apps/alma.png")
     biggest = icons.max_by { |i| File.basename(File.dirname(File.dirname(i))).sub("@2x", "").to_i }
     icons.each do |icon|
       size = File.basename(File.dirname(File.dirname(icon)))
-      (share/"icons/hicolor/#{size}/apps").install icon
+      dir = share/"icons/hicolor/#{size}/apps"
+      dir.mkpath
+      FileUtils.cp icon, dir/"alma.png"
     end
-    (share/"pixmaps").install biggest => "alma.png" if biggest
+    if biggest
+      (share/"pixmaps").mkpath
+      FileUtils.cp biggest, (share/"pixmaps")/"alma.png"
+    end
 
     # 桌面入口重写 Exec/Icon 为 opt_* 稳定软链（deb 自带的绝对路径在 upgrade 后失效）
     (share/"applications").mkpath
