@@ -1,5 +1,5 @@
 cask "alma" do
-  version "0.4.3091"
+  version "0.4.3093"
 
   on_arm do
     sha256 "0d10915007d641da1dde2bed792459cfc184f3b7d4ba2610bd80ac5efa6b4f54"
