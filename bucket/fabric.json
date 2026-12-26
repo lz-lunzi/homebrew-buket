@@ -1,20 +1,20 @@
 {
-    "version": "1.4.653",
+    "version": "1.4.668",
     "description": "Fabric 是一个开源的 AI 增强人类框架。它提供模块化系统，使用众包的 AI 提示词集解决特定问题，可在任何地方使用。",
     "homepage": "https://github.com/danielmiessler/Fabric",
     "license": "MIT",
     "architecture": {
         "64bit": {
-            "url": "https://github.com/danielmiessler/Fabric/releases/download/v1.4.653/fabric_Windows_x86_64.zip",
-            "hash": "4a3d20b215bd4d792b69f9ca03305161e1853857a98c8a4581d2162f0beeab67"
+            "url": "https://github.com/danielmiessler/Fabric/releases/download/v1.4.668/fabric_Windows_x86_64.zip",
+            "hash": "f9d9745fd24b460cca5e97a31720dc77ebbd70268ea5daddc3f03388390133d2"
         },
         "arm64": {
-            "url": "https://github.com/danielmiessler/Fabric/releases/download/v1.4.653/fabric_Windows_arm64.zip",
-            "hash": "b441713da98a16567caaaf4c7607ae2201f3d63495e9faba8743190570baa334"
+            "url": "https://github.com/danielmiessler/Fabric/releases/download/v1.4.668/fabric_Windows_arm64.zip",
+            "hash": "0610844cfd8472903893945f1e1b673bbff08a6df1d0604a6e11d3dfeffbd0b3"
         },
         "32bit": {
-            "url": "https://github.com/danielmiessler/Fabric/releases/download/v1.4.653/fabric_Windows_i386.zip",
-            "hash": "6e2004403a84b4dc4414497ae6d55e20d14daa6e0e670c48427b104ccc75fd88"
+            "url": "https://github.com/danielmiessler/Fabric/releases/download/v1.4.668/fabric_Windows_i386.zip",
+            "hash": "fd3dbddc0e49d932b865c977f2630e509cb8f45422c6ef0ef56118a5c20d6a44"
         }
     },
     "extract_dir": "fabric",
