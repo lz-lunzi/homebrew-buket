@@ -3,7 +3,7 @@ class Paseo < Formula
   homepage "https://paseo.sh/"
   url "https://github.com/getpaseo/paseo/releases/download/v0.22.4/Paseo-x86_64.AppImage"
   version "0.22.4"
-  sha256 "90142017f50078ebfdbf54a723242cd617dc9aae27379bb78e6c2e39c1cf79c7"
+  sha256 "637ef91f633a00f28675555b0683fc86de27961ee5414dfebd2bdf9e6740e63f"
 
   livecheck do
     url :stable
