@@ -2,7 +2,7 @@ class Alma < Formula
   desc "AI agent harness and the GUI client for herdr（Tauri deb 解包）"
   homepage "https://alma.now"
   url "https://github.com/yetone/alma-releases/releases/download/v0.4.3091/alma-0.4.3091-linux-amd64.deb"
-  version "0.4.3110"
+  version "0.4.3148"
   sha256 "293713fcf2ed14d5f0bcd2ff45227091fa17dd32bd2186c07a8f604c4cdc1a83"
   license "MIT"
 
@@ -16,8 +16,8 @@ class Alma < Formula
   # 顶层给 amd64，ARM 在 on_linux/on_arm 中覆盖（上游发 arm64 deb）。
   on_linux do
     on_arm do
-      url "https://github.com/yetone/alma-releases/releases/download/v0.4.3110/alma-0.4.3110-linux-arm64.deb"
-      sha256 "ec02183074db5688ae5b5e9505f9c63a7eef3e2818e08c7ae86c40e3cbbd6386"
+      url "https://github.com/yetone/alma-releases/releases/download/v0.4.3148/alma-0.4.3148-linux-arm64.deb"
+      sha256 "5cb7d6b8870e9065b2dde6409408aab36cd2e6bcd82f3b48e059851fbf11b050"
     end
   end
 
