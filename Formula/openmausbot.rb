@@ -12,19 +12,19 @@ class Openmausbot < Formula
   # macOS 安装走 Casks/openmausbot.rb（dmg），formula 的 mac 条目仅满足 readall 全平台解析。
   on_macos do
     on_arm do
-      url "https://github.com/milind-soni/OpenMausBot/releases/download/v0.1.225/OpenMausBot-0.1.225-arm64.dmg"
-      sha256 "7490033e97d75112d36964b5c85f18e7628ad0733ed0fc93d961be6fa06063f9"
+      url "https://github.com/milind-soni/OpenMausBot/releases/download/v0.1.227/OpenMausBot-0.1.227-arm64.dmg"
+      sha256 "5748aa4f0da84f7007ae1ccff3c5875c26705972575debd58f62f929daba585b"
     end
     on_intel do
-      url "https://github.com/milind-soni/OpenMausBot/releases/download/v0.1.225/OpenMausBot-0.1.225-x64.dmg"
-      sha256 "ac88f29f223c563fe5d1cd0c719484334f9ffabebcdc92dc0fe1b8ede9ec4938"
+      url "https://github.com/milind-soni/OpenMausBot/releases/download/v0.1.227/OpenMausBot-0.1.227-x64.dmg"
+      sha256 "35f7b67341fcb22af5c626a5ca815144b78e69eaf8e496428b755b9bb2a4e94a"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/milind-soni/OpenMausBot/releases/download/v0.1.225/OpenMausBot-0.1.225-x86_64.AppImage"
-      sha256 "538874e6614ac6a1528823d641293b2082b6d6dd6f7ca49715856dfb79a60e2a"
+      url "https://github.com/milind-soni/OpenMausBot/releases/download/v0.1.227/OpenMausBot-0.1.227-x86_64.AppImage"
+      sha256 "8eee8a868a04033e2abb0576937f180e6badf8d03b5666ee4fec5a65381941cf"
     end
     on_intel do
       url "https://github.com/milind-soni/OpenMausBot/releases/download/v#{version}/OpenMausBot-#{version}-x86_64.AppImage"
