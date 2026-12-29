@@ -1,8 +1,8 @@
 class Relayplane < Formula
   desc "Cost intelligence proxy for AI agents with smart model routing"
   homepage "https://relayplane.com"
-  url "https://registry.npmjs.org/@relayplane/proxy/-/proxy-1.9.72.tgz"
-  sha256 "7f45cbe89f6578dcedea2cd0e900f18027f8a5f71ef9046eef3762afa74945e4"
+  url "https://registry.npmjs.org/@relayplane/proxy/-/proxy-1.9.73.tgz"
+  sha256 "afcb5a8c4b8105ee9ad5bd22501c6fe6a282e11408cb075cc02e0717a78efff9"
   license "MIT"
 
   livecheck do
