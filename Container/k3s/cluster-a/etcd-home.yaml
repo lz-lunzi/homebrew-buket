@@ -56,6 +56,8 @@ spec:
         - 1h
         - "--quota-backend-bytes"
         - '1073741824'
+        - "--election-timeout"
+        - "5000"
         image: quay.nju.edu.cn/coreos/etcd:v3.5.21@sha256:a3ccd299377af4b9968d8cbaaf9722fe354297f11908f74a846075e1e5f4ee89
         imagePullPolicy: IfNotPresent
         livenessProbe:
