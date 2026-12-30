@@ -1,8 +1,8 @@
 class Cumora < Formula
   desc "AI agent 团队聊天桌面应用（Linux 官方仅 amd64，deb 解包）"
   homepage "https://cumora.ai"
-  url "https://github.com/yetone/cumora-releases/releases/download/v0.21.1/cumora_0.21.1_amd64.deb"
-  version "0.21.1"
+  url "https://github.com/yetone/cumora-releases/releases/download/v0.22.0/cumora_0.22.0_amd64.deb"
+  version "0.22.0"
   sha256 "000c9b5bf67ce4df65f6e4d3a3a87f25d002eaefe61018a4bce9362adbd7e93c"
   license "MIT"
 

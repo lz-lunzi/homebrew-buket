@@ -1,5 +1,5 @@
 cask "cumora" do
-  version "0.21.1"
+  version "0.22.0"
 
   on_arm do
     sha256 "95f94e14440183aa99c99fe4bd15e0f20c94a7b8ccf441cd3852516015a586d4"
