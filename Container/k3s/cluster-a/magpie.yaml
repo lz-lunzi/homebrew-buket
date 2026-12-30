@@ -26,6 +26,8 @@ spec:
     type: Recreate
   template:
     metadata:
+      annotations:
+        kubectl.kubernetes.io/restartedAt: '2026-12-30T10:27:38+08:00'
       labels:
         app: magpie
     spec:
@@ -89,7 +91,7 @@ spec:
             secretKeyRef:
               key: MAGPIE_UPDATE_HOOK_TOKEN
               name: magpie-secrets
-        image: ghcr.io/yetone/magpie:0.1.6651
+        image: ghcr.io/yetone/magpie:0.1.8045
         imagePullPolicy: IfNotPresent
         livenessProbe:
           exec:
