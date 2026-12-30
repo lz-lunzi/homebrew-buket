@@ -27,7 +27,7 @@ spec:
   template:
     metadata:
       annotations:
-        kubectl.kubernetes.io/restartedAt: '2026-12-14T00:12:15+08:00'
+        kubectl.kubernetes.io/restartedAt: '2026-12-26T23:02:12+08:00'
       labels:
         app: openviking
     spec:
