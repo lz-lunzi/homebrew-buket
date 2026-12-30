@@ -57,7 +57,7 @@ spec:
         - "--quota-backend-bytes"
         - '1073741824'
         - "--election-timeout"
-        - "5000"
+        - "10000"
         image: quay.nju.edu.cn/coreos/etcd:v3.5.21@sha256:a3ccd299377af4b9968d8cbaaf9722fe354297f11908f74a846075e1e5f4ee89
         imagePullPolicy: IfNotPresent
         livenessProbe:
@@ -67,10 +67,10 @@ spec:
             - "--endpoints=http://127.0.0.1:12379"
             - endpoint
             - health
-          failureThreshold: 5
+          failureThreshold: 10
           periodSeconds: 30
           successThreshold: 1
-          timeoutSeconds: 15
+          timeoutSeconds: 20
         name: etcd
         resources:
           limits:
