@@ -91,6 +91,8 @@ spec:
             secretKeyRef:
               key: MAGPIE_UPDATE_HOOK_TOKEN
               name: magpie-secrets
+        - name: MAGPIE_ALLOW_IPS
+          value: "127.0.0.1,100.100.36.90,10.42.0.0/16,100.82.15.45,100.86.160.17,100.123.159.113,100.80.115.123,100.82.246.114,172.18.0.1,10.0.1.18"
         image: ghcr.io/yetone/magpie:0.1.8045
         imagePullPolicy: IfNotPresent
         livenessProbe:
