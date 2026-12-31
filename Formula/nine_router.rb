@@ -1,8 +1,8 @@
 class NineRouter < Formula
   desc "Start and manage 9Router server"
   homepage "https://github.com/decolua/9router"
-  url "https://registry.npmjs.org/9router/-/9router-0.6.5.tgz"
-  sha256 "f83b017c4d1cd5c7915f1fd08113d9d6b9da515475431a7d58e657942a3cd49e"
+  url "https://registry.npmjs.org/9router/-/9router-0.6.13.tgz"
+  sha256 "228c7df32a001b2edfb96fe7f33a1e98e6fabc5eddb3cc3dba9b7e8d802ae78a"
   license "MIT"
 
   livecheck do

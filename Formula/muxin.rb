@@ -2,7 +2,7 @@ class Muxin < Formula
   desc "All your machines in one app, for you and your AI agents (Linux AppImage)"
   homepage "https://muxin.dev/"
   url "https://github.com/LumaryLabsLLC/muxin/releases/download/v0.6.0/Muxin-0.6.0-linux-x86_64.AppImage"
-  version "0.20.7"
+  version "0.21.0"
   sha256 "10675923d71c797616e1cab41c63efc0a3a5a906ea56c8f44b720c6eb07c6697"
   license "Apache-2.0"
 
@@ -15,8 +15,8 @@ class Muxin < Formula
 
   on_linux do
     on_arm do
-      url "https://github.com/LumaryLabsLLC/muxin/releases/download/v0.20.7/Muxin-0.20.7-linux-aarch64.AppImage"
-      sha256 "310ea50d9c3f58c126c979cfe5d448cd15871a6948c29b719d0a5e7e478829fd"
+      url "https://github.com/LumaryLabsLLC/muxin/releases/download/v0.21.0/Muxin-0.21.0-linux-aarch64.AppImage"
+      sha256 "0cfd917ffb51d5868de9ba19ceebc7b991a6a34b8c1202981b9703d90b86b4f5"
     end
   end
 
