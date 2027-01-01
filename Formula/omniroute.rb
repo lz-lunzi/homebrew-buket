@@ -1,8 +1,8 @@
 class Omniroute < Formula
   desc "Free AI gateway: one endpoint, 160+ providers, RTK+Caveman compression"
   homepage "https://github.com/diegosouzapw/OmniRoute"
-  url "https://registry.npmjs.org/omniroute/-/omniroute-3.8.56.tgz"
-  sha256 "4387dbcbff2ff0f8d7b703dd8488a2aebbf166d482b13cf6d8dd63f57adf6b49"
+  url "https://registry.npmjs.org/omniroute/-/omniroute-3.8.57.tgz"
+  sha256 "fe4619b485b2a30b1fc1304718053005964940cdfaccc88c0da53d008a01fae6"
   license "MIT"
 
   livecheck do

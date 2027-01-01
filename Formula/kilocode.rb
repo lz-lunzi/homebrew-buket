@@ -21,23 +21,23 @@ class Kilocode < Formula
 
   on_macos do
     on_arm do
-      url "https://github.com/Kilo-Org/kilocode/releases/download/v7.11.3/kilo-darwin-arm64.zip"
-      sha256 "2a6a4bba0988cfc0265ac5b5e30810bb9f060961769315b860708d6c49015e18"
+      url "https://github.com/Kilo-Org/kilocode/releases/download/v7.11.5/kilo-darwin-arm64.zip"
+      sha256 "c0810664a1301506299cc35c9b2b928862110008db6c9d6c8cbf6dedd2736d52"
     end
     on_intel do
-      url "https://github.com/Kilo-Org/kilocode/releases/download/v7.11.3/kilo-darwin-x64.zip"
-      sha256 "d5d4e7de73d236abf0aba6e57d9efa540e7760f58e2f16180cd6574f9ab417c1"
+      url "https://github.com/Kilo-Org/kilocode/releases/download/v7.11.5/kilo-darwin-x64.zip"
+      sha256 "b51666c1cad64fdc240b414b0c3667a795b8eb6db420e38845796f1524b8344b"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/Kilo-Org/kilocode/releases/download/v7.11.3/kilo-linux-arm64.tar.gz"
-      sha256 "ba7dbae84493a5bf18327d008ff02bba216d33fe41440f9aa998bde83ce41c00"
+      url "https://github.com/Kilo-Org/kilocode/releases/download/v7.11.5/kilo-linux-arm64.tar.gz"
+      sha256 "2a2c2d69d8ac0725afeccccbd7cfe6a9228b311e43518f48d8a675c449eaf4e0"
     end
     on_intel do
-      url "https://github.com/Kilo-Org/kilocode/releases/download/v7.11.3/kilo-linux-x64.tar.gz"
-      sha256 "691aa2c5ce50cdfe9f3f9ae0f1f2dc31453a65092a5dbf684bfeec3cf9314b97"
+      url "https://github.com/Kilo-Org/kilocode/releases/download/v7.11.5/kilo-linux-x64.tar.gz"
+      sha256 "549591cf2e6c5a87990d40f7e84127c49c155f3ae27d10acf0488892974935d4"
     end
   end
 
